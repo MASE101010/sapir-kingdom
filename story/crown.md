@@ -26,3 +26,11 @@ Michael approved on 11.11. From day 30 every reel is an episode of one season. T
 Then one clue a day, open ended, with red herrings (the dragon, a ghost with a triangle head from @mo_nkey363's comment,
 a shadow, new suspects). Clues are HARD: small, ambiguous, each one fits more than one suspect. The reveal happens ONLY
 when Michael says so, never on a planned day.
+
+## The end (day 45, Saturday 28.11 19:00)
+Season 1 is over. The thief was the court jester (ליצן החצר), someone from inside the kingdom who wanted to be king for a day.
+He was caught by the net over the stage door behind the scenes (מאחורי הקלעים, day 44), had hidden the crown in his hat, said
+sorry and was forgiven: from now on he is the kingdom's show jester (ליצן ההופעות). The crown is back on the statue
+(kingdom.json states.castle.stolen = 0). Only turtle.595985 guessed ליצן before the reveal (day 36): honours.given.detective
+(בלש הממלכה 🔍) and a wish from the king. The teaser for season 2: a giant glowing egg by the lake (props.js 'egg', (-38, 160)).
+
