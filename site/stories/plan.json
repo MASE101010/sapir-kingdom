@@ -934,5 +934,25 @@
   "image": "stories/day45-3.jpg",
   "after": "reel:45",
   "about": "תודה לבלשים + turtle.595985 בלש הממלכה + הביצה"
+ },
+ {
+  "id": "day46-1",
+  "at": "2026-11-29T08:00:00Z",
+  "image": "stories/day46-1.jpg",
+  "about": "10:00 בוקר טוב: משהו מקבל צבע חדש היום (בלי לחשוף)"
+ },
+ {
+  "id": "day46-2",
+  "at": "2026-11-29T12:45:00Z",
+  "image": "stories/day46-2.jpg",
+  "after": "reel:46",
+  "about": "המטוס של הפועל + מפתח הזהב _itamarlandau_"
+ },
+ {
+  "id": "day46-3",
+  "at": "2026-11-29T16:30:00Z",
+  "image": "stories/day46-3.jpg",
+  "after": "reel:46",
+  "about": "הביצה זזה! מה יצא ממנה?"
  }
 ]
