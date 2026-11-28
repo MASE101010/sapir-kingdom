@@ -18,6 +18,16 @@ in the kingdom. Residents appear only as their Instagram handle and their genera
 | ~17:30 | publish.yml | voice (ElevenLabs), render, deploy, post the reel, move the API to the new day |
 | 18:30 | you | confirm it posted, tell Michael in three lines |
 
+## Michael's priorities (28.11, every reel)
+
+1. The Hebrew must be correct: grammar, gender and number agreement, nikud on every word the voice could misread.
+   Read every line twice before dubbing.
+2. The dub must be right: run STT on every dub and compare it line by line with the script. Listen for misread words
+   (SUPER, names, loanwords) and re-voice only the lines that came out wrong.
+3. Get people to follow and to take part: every reel names commenters on screen and asks something easy to answer
+   (pick a side, guess, vote). It ends with a follow CTA ("תעקבו") and a reason to come back tomorrow. Answer comments
+   and put the ideas that win on screen with the handle.
+
 ## Your run
 
 1. `git pull`. Read `site/data/kingdom.json` (today is `day` = N) and `inbox/dayN.json`. If the inbox is missing or
