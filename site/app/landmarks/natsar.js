@@ -77,11 +77,31 @@ export function natsarLive(group) {
   group.add(sign('המראות ✈️ נחיתות', { w: 7, h: 1.2, bg: '#fffaf0', fg: '#13213b', border: '#0f6f73' }).at(-9, 3.6, 10.75));
   group.add(sign('דרושים טייסים! ✈️', { w: 6.6, h: 1.4, bg: '#e8b323', fg: '#13213b', border: '#13213b' }).at(9, 3.6, 10.75));
   group.add(sign('נתס"ר', { w: 5, h: 1.3, bg: '#0f6f73', fg: '#ffffff', border: '#ffffff', both: true }).at(21, 21.7, 9.1));
+  // day 46 (@eilam.lev99: "graffiti of הפועל ספיר on one of the planes"): the plane at the runway's end in הפועל ספיר red,
+  // with graffiti that sprays on piece by piece (state 'hapoel' 0..1): red stripes, stars, a ball, splashes and the name
+  const pr = new Pen(); plane(pr, 0, 0, 0, 0, .9, RED); const gr = pr.build(new THREE.Group());
+  const red = new THREE.Group(); red.add(gr); gr.rotation.y = Math.PI / 2; red.visible = false; group.add(red);
+  const art = [], add = m => { m.visible = false; art.push(m); gr.add(m); };
+  const mat = c => new THREE.MeshLambertMaterial({ color: c });
+  for (const sd of [-1, 1]) {
+    for (const [z, c] of [[-3.6, 0xc8102e], [-2.6, 0xf7f7f2], [-1.6, 0xc8102e]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.06, 1.9, .7), mat(c)); b.position.set(sd * 1.12, 1.1, z); add(b); }
+    for (const [z, y, r, c] of [[2.2, 1.5, .5, 0xe8b323], [3.4, .8, .35, 0x7a5cc4], [-5, 1.6, .45, 0x2f8fd8], [.6, .6, .3, 0x45b36b], [4.4, 1.6, .3, 0xf29bb7]]) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mat(c)); b.scale.set(.18, 1, 1.3); b.position.set(sd * 1.1, y, z); add(b); }
+    const ball = new THREE.Group(); ball.position.set(sd * 1.13, 1.2, 4.6);
+    const wb = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 10), mat(0xf7f7f2)); wb.scale.x = .2; ball.add(wb);
+    for (const [y, z] of [[0, 0], [.3, .25], [-.3, .25], [.3, -.25], [-.3, -.25]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), mat(0x222222)); d.scale.x = .3; d.position.set(sd * .06, y, z); ball.add(d); }
+    add(ball);
+    const t = sign('הפועל ספיר ⚽', { w: 5.4, h: 1.1, bg: '#c8102e', fg: '#ffffff', border: '#ffffff', font: '900 {px}px "Secular One", Rubik' });
+    t.position.set(sd * 1.15, 1.25, -.4); t.rotation.y = sd * Math.PI / 2; add(t);
+  }
+  const fin = sign('⚽', { w: 1.2, h: 1.2, bg: '#c8102e', fg: '#ffffff', border: '#c8102e', both: true }); fin.position.set(0, 3.3, -6.6); fin.rotation.y = Math.PI / 2; add(fin);
+  group.userData.hapoel = k => { const on = k > .01; red.visible = on; holder.visible = !on && holder.visible; group.userData.plane = on ? red : holder;
+    if (on) holder.visible = false; art.forEach((m, i) => { m.visible = k >= (i + 1) / art.length * .98; }); };
   natsarTick(group, 0);
 }
 /** a reel cues the take-off (group.userData.cue, in tick's clock); on the site the plane takes off every PERIOD seconds */
 export function natsarTick(group, t) {
-  const h = group.userData.plane; if (!h) return;
+  const h = group.userData.plane; if (!h) return;   // day 46: the red הפועל plane once it is painted
   const cue = group.userData.cue, f = flight(cue != null ? t - cue : (t % PERIOD) - 6);
   h.visible = f.show; if (!f.show) return;
   h.position.set(f.x, f.y, -17); h.rotation.z = f.pitch;
