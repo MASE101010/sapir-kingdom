@@ -1,0 +1,490 @@
+{
+ "day": 46,
+ "top": 330,
+ "mix": "day46.mix.mp3",
+ "thumbOffset": 30000,
+ "lines": [
+  "[excited] SPRAY אדום על מטוס? בממלכה הכל אפשרי!",
+  "[excited] יום ארבעים ושישה בממלכה!",
+  "[excited] כבר ארבע מאות חמישים ושישה תושבים!",
+  "[excited] Eilam ביקש: GRAFFITI של הפועל Sapir על מטוס!",
+  "[excited] אז הצַיָּירִים יצאו לנמל התעופה עם SPRAY...",
+  "[excited] פסים אדומים, כוכבים, כדור... והשם הגדול!",
+  "[excited] המטוס של הפועל Sapir מוכן לְהַמְרָאָה!",
+  "[excited] והנה הוא ממריא מעל הממלכה!",
+  "[excited] Eilam, אתה האדריכל של היום! כל הכבוד!",
+  "[excited] מַפְתֵּחַ הזהב של היום הולך ל-Itamar!",
+  "[excited] ואוהדי מכבי וביתר? גם אתם רוצים מטוס? כתבו בתגובות!",
+  "[excited] ורגע... הביצה ליד האגם... זזה!",
+  "[excited] מה בונים מחר? תגיבו בתגובות, ותעקבו!"
+ ],
+ "say": {
+  "Eilam": "עילם",
+  "Sapir": "ספיר",
+  "-Itamar": "איתמר",
+  "SPRAY": "ספריי",
+  "GRAFFITI": "גרפיטי"
+ },
+ "states": [
+  {
+   "key": "natsar",
+   "kind": "hapoel",
+   "line": 0,
+   "dt": 0.2,
+   "dur": 1.6,
+   "from": 0,
+   "to": 0.25
+  },
+  {
+   "key": "natsar",
+   "kind": "hapoel",
+   "line": 4,
+   "dt": 0.4,
+   "dur": 2.6,
+   "from": 0.25,
+   "to": 0.7
+  },
+  {
+   "key": "natsar",
+   "kind": "hapoel",
+   "line": 5,
+   "dur": 3.0,
+   "from": 0.7,
+   "to": 1
+  }
+ ],
+ "cue": {
+  "key": "natsar",
+  "line": 7,
+  "dt": -4.5
+ },
+ "props": [
+  {
+   "id": "egg",
+   "kind": "egg",
+   "x": -38,
+   "z": 160,
+   "ry": 0,
+   "scale": 1.6,
+   "keys": [
+    {
+     "line": 0,
+     "rise": 1,
+     "wobble": 0
+    },
+    {
+     "line": 11,
+     "dt": 2.6,
+     "wobble": 0
+    },
+    {
+     "line": 11,
+     "dt": 2.9,
+     "wobble": 1
+    }
+   ]
+  }
+ ],
+ "houses": {
+  "from": 449,
+  "to": 456,
+  "line": 2,
+  "dur": 3
+ },
+ "shots": [
+  {
+   "line": 0,
+   "target": [
+    164.77,
+    2.0,
+    135.07
+   ],
+   "dist": 22,
+   "yaw": -140,
+   "pitch": 24,
+   "orbit": 2,
+   "ease": 0.01
+  },
+  {
+   "line": 1,
+   "target": "castle",
+   "dist": 420,
+   "yaw": -20,
+   "pitch": 34,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 3,
+   "target": "landmark:natsar",
+   "dist": 95,
+   "yaw": 10,
+   "pitch": 30,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 4,
+   "target": [
+    164.77,
+    2.0,
+    135.07
+   ],
+   "dist": 26,
+   "yaw": -120,
+   "pitch": 26,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 5,
+   "target": [
+    164.77,
+    2.0,
+    135.07
+   ],
+   "dist": 19,
+   "yaw": -150,
+   "pitch": 22,
+   "orbit": 3,
+   "ease": 0.6
+  },
+  {
+   "line": 6,
+   "target": [
+    164.77,
+    2.0,
+    135.07
+   ],
+   "dist": 26,
+   "yaw": -115,
+   "pitch": 24,
+   "orbit": 4,
+   "ease": 0.6
+  },
+  {
+   "line": 7,
+   "target": [
+    160,
+    10,
+    124
+   ],
+   "dist": 60,
+   "yaw": 150,
+   "pitch": 8,
+   "orbit": 0,
+   "ease": 0.8
+  },
+  {
+   "line": 8,
+   "target": "house:eilam.lev99",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.8
+  },
+  {
+   "line": 9,
+   "target": "house:_itamarlandau_",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.8
+  },
+  {
+   "line": 10,
+   "target": "statue",
+   "dist": 80,
+   "yaw": 0,
+   "pitch": 26,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 11,
+   "target": [
+    -38,
+    3,
+    160
+   ],
+   "dist": 22,
+   "yaw": -160,
+   "pitch": 30,
+   "orbit": 2,
+   "ease": 0.8
+  },
+  {
+   "line": 12,
+   "target": "castle",
+   "dist": 280,
+   "yaw": 20,
+   "pitch": 30,
+   "orbit": 3,
+   "ease": 0.8
+  }
+ ],
+ "cards": [
+  {
+   "type": "title",
+   "line": 1,
+   "dur": 2.4,
+   "text": "יום 46"
+  },
+  {
+   "type": "counter",
+   "line": 2,
+   "dur": 3,
+   "from": 449,
+   "to": 456
+  },
+  {
+   "type": "comment",
+   "line": 3,
+   "dt": 0.1,
+   "dur": 3.4,
+   "u": "eilam.lev99",
+   "text": "אפשר לעשות על אחד המטוסים גרפיטי של הפועל ספיר",
+   "likes": 0
+  },
+  {
+   "type": "label",
+   "line": 6,
+   "dt": 0.2,
+   "dur": 3,
+   "text": "✈️ המטוס של הפועל ספיר"
+  },
+  {
+   "type": "idcard",
+   "line": 8,
+   "dt": 0.2,
+   "dur": 3.4,
+   "u": "eilam.lev99",
+   "honours": [
+    "אדריכל · המטוס של הפועל"
+   ]
+  },
+  {
+   "type": "idcard",
+   "line": 9,
+   "dt": 0.2,
+   "dur": 3,
+   "u": "_itamarlandau_",
+   "honours": [
+    "מפתח זהב 🔑 · וילה מוזהבת"
+   ]
+  },
+  {
+   "type": "cta",
+   "line": 10,
+   "dt": 0.2,
+   "dur": 3.6,
+   "text": "⚽ מכבי? ביתר?",
+   "sub": "כתבו בתגובות איזה מטוס הבא"
+  },
+  {
+   "type": "cta",
+   "line": 12,
+   "dt": 0.1,
+   "dur": 3.4,
+   "text": "מה בונים מחר?",
+   "sub": "תגיבו בתגובות · ועקבו"
+  }
+ ],
+ "homes": {
+  "_itamarlandau_": 8
+ },
+ "fx": [
+  {
+   "type": "punch",
+   "line": 0,
+   "dt": 0.2,
+   "dur": 0.6,
+   "zoom": 0.22
+  },
+  {
+   "type": "sticker",
+   "line": 0,
+   "dt": 0.6,
+   "dur": 1.8,
+   "text": "🎨",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "sticker",
+   "line": 4,
+   "dt": 1.0,
+   "dur": 1.6,
+   "text": "🖌️",
+   "x": 860,
+   "y": 1330,
+   "size": 170
+  },
+  {
+   "type": "confetti",
+   "line": 6,
+   "dt": 0.4,
+   "dur": 1.6
+  },
+  {
+   "type": "flash",
+   "line": 7,
+   "dt": 0.2,
+   "dur": 0.3
+  },
+  {
+   "type": "confetti",
+   "line": 8,
+   "dt": 0.4,
+   "dur": 1.4
+  },
+  {
+   "type": "shake",
+   "line": 11,
+   "dt": 2.7,
+   "dur": 0.5
+  },
+  {
+   "type": "sticker",
+   "line": 11,
+   "dt": 2.7,
+   "dur": 1.8,
+   "text": "🥚",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "punch",
+   "line": 12,
+   "dur": 0.5,
+   "zoom": 0.18
+  }
+ ],
+ "music": {
+  "bpm": 122,
+  "gain": 0.32,
+  "sections": [
+   [
+    0,
+    "happy"
+   ],
+   [
+    {
+     "line": 11
+    },
+    "tense"
+   ],
+   [
+    {
+     "line": 12
+    },
+    "happy"
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "name": "whoosh",
+   "line": 0
+  },
+  {
+   "name": "pop",
+   "line": 0,
+   "dt": 0.6
+  },
+  {
+   "name": "whoosh",
+   "line": 1
+  },
+  {
+   "name": "kaching",
+   "line": 2,
+   "dt": 0.5
+  },
+  {
+   "name": "pop",
+   "line": 3
+  },
+  {
+   "name": "sparkle",
+   "line": 4,
+   "dt": 1.0
+  },
+  {
+   "name": "pop",
+   "line": 5,
+   "dt": 0.6
+  },
+  {
+   "name": "pop",
+   "line": 5,
+   "dt": 1.4
+  },
+  {
+   "name": "tada",
+   "line": 5,
+   "dt": 2.4
+  },
+  {
+   "name": "ding",
+   "line": 6,
+   "dt": 0.4
+  },
+  {
+   "name": "whoosh",
+   "line": 7,
+   "dt": 0.3
+  },
+  {
+   "name": "roar",
+   "line": 7,
+   "dt": 0.6,
+   "gain": 0.5
+  },
+  {
+   "name": "tada",
+   "line": 8,
+   "dt": 0.4
+  },
+  {
+   "name": "sparkle",
+   "line": 9,
+   "dt": 0.3
+  },
+  {
+   "name": "pop",
+   "line": 10
+  },
+  {
+   "name": "sting",
+   "line": 11,
+   "dt": 1.3
+  },
+  {
+   "name": "boing",
+   "line": 11,
+   "dt": 1.6
+  },
+  {
+   "name": "pop",
+   "line": 12
+  }
+ ],
+ "caption": "יום 46 בממלכה ✈️⚽ הרעיון של @eilam.lev99 קרה: גרפיטי של הפועל ספיר על מטוס בנתס\"ר, והוא כבר ממריא מעל הממלכה!\nאוהדי מכבי וביתר, גם אתם רוצים מטוס? כתבו בתגובות 👇 והביצה ליד האגם... זזה 🥚\n🏠 שתפו לסטורי עם תיוג @sapirkingdom ותקבלו בית מוזהב, ותעקבו!\n#משפחתספיר #ממלכה #הפועלספיר #נתסר",
+ "firstComment": "✈️ איזה מטוס צובעים מחר? מכבי? ביתר? משהו אחר? כתבו כאן, הרעיון עם הכי הרבה לייקים ייבנה!",
+ "replies": [
+  {
+   "id": "18177790645394907",
+   "text": "הצבע עוד לא התייבש, והמטוס כבר בשמיים! ✈️❤️ תראה בריל של היום"
+  },
+  {
+   "id": "18121787675006859",
+   "text": "בית זהב מקבלים כששותפים ריל לסטורי ומתייגים אותנו 🏠✨"
+  }
+ ],
+ "notes": "Day 45 brought one idea: eilam.lev99 (0 likes, the only place or thing asked for): הפועל ספיר graffiti on a plane. The rest: a gold house request (avranamyamin, answered how), 'טוב'. No new landmark: natsar's plane gets the state 'hapoel'. No resident joined on day 45, so the gold key went by the fallback rule (citizens without a key, index (46*7919) % 163): _itamarlandau_. eilam.lev99 already lives in a villa (home 8)."
+}
