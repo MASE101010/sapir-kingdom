@@ -19,5 +19,5 @@ jobs:
         run: |
           node reel/publish.mjs --day ${{ inputs.day }} ${{ inputs.kind == 'record' && '--record' || '' }} ${{ inputs.kind == 'trial' && '--trial' || '' }}
           git config user.name "kingdom-bot"; git config user.email "kingdom-bot@users.noreply.github.com"
-          git add site/data/kingdom.json && git commit -m "posted: extra reel ${{ inputs.day }}"
+          git add site/data/kingdom.json && git commit -m "posted: extra reel ${{ inputs.day }}" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin main && git push && break; sleep 5; done
