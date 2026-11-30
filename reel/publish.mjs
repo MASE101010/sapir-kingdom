@@ -21,6 +21,7 @@ if (process.argv.includes('--record')) {
 // --trial: the same reel again as a trial reel (shown to non-followers first), kept as reels["<day>t"]; never falls back to an
 // ordinary post (that would be a duplicate on the profile)
 const asTrial = process.argv.includes('--trial'), key = asTrial ? `${day}t` : String(day);
+{ const k0 = JSON.parse(readFileSync('site/data/kingdom.json', 'utf8')); if (k0.reels?.[key]) { console.log(`::notice title=post::day ${key} already posted (${k0.reels[key]}), skipping`); process.exit(0); } }
 let container;
 if (asTrial) ({ id: container } = await post(`${IG_USER_ID}/media`, { ...base, trial_params: { graduation_strategy: 'SS_PERFORMANCE' } }, 'v23.0'));
 else if (ep.trial) try { ({ id: container } = await post(`${IG_USER_ID}/media`, { ...base, trial_params: { graduation_strategy: 'SS_PERFORMANCE' } }, 'v23.0')); console.log('trial reel'); }
