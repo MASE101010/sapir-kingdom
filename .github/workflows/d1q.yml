@@ -1,0 +1,12 @@
+# One-off D1 query (input sql), for maintenance.
+name: d1q
+on: { workflow_dispatch: { inputs: { sql: { required: true } } } }
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/env.mjs
+        env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
+      - run: npx wrangler@3 d1 execute sapir-kingdom --remote --json --command "$SQL"
+        env: { SQL: '${{ inputs.sql }}' }
