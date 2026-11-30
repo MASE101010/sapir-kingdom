@@ -6,6 +6,7 @@
 // house within seconds), and every few minutes by GitHub (poll.yml) for the people who never open the site.
 // Instagram allows only so many calls an hour, so a sync runs at most once every GAP ms, and backs off after a limit error.
 import { addResident, igToken } from './_lib.js';
+import { smartReply } from './_ai.js';
 import { HOMES, COMMON } from '../site/app/catalog.js';
 import { reply, SOLDIER, SOLDIER_HOME, BAD, teamOf, squadOf, PILOT, CLERK, STUDENT, TEACHER, subjectOf, wishText, wishOk, voteOf } from './_replies.js';
 const G = 'https://graph.instagram.com/v21.0', GAP = 8000, BACKOFF = 10 * 60e3;
@@ -100,7 +101,7 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
   try {
     // the newest posts (asked again every 5 minutes, or when forced)
     let media = JSON.parse(await getState(env, 'sync_media') ?? '{"at":0,"ids":[]}');
-    if (force || now - media.at > 5 * 60e3) { media = { at: now, ids: (await get(`${G}/${user}/media?fields=id&limit=3&access_token=${token}`)).data.map(m => m.id) }; await setState(env, 'sync_media', JSON.stringify(media)); }
+    if (force || now - media.at > 5 * 60e3) { media = { at: now, ids: (await get(`${G}/${user}/media?fields=id&limit=8&access_token=${token}`)).data.map(m => m.id) }; await setState(env, 'sync_media', JSON.stringify(media)); }
     const comments = [];
     const read = (m, d) => comments.push(...(d.data ?? []).map(c => ({ id: c.id, u: c.username ?? c.from?.username, uid: c.from?.id, text: c.text, media: m })).filter(c => c.u));
     for (const [i, m] of media.ids.entries()) {
@@ -120,10 +121,10 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
     const { results: recent } = await env.DB.prepare('SELECT u, text FROM comments WHERE at > ? ORDER BY at').bind(now - 2 * 864e5).all();
     const votes = new Map(); for (const c of recent) { const v = !BAD.test(c.text ?? '') && voteOf(c.text); if (v) votes.set(c.u, v); }
     for (const [u, v] of votes) await env.DB.prepare('UPDATE residents SET vote = ? WHERE u = ? AND COALESCE(vote, \'\') <> ?').bind(v, u, v).run();
-    let invites = 0, replied = 0; const citizens = [];
+    let invites = 0, replied = 0; const citizens = []; const general = await generalPosts(env);
     // 1. every new commenter gets a house at once (one a person); a follower we can already see becomes a citizen, the
     //    others get a private message about citizenship. The word under the comment goes out in step 3.
-    const { results: fresh } = await env.DB.prepare('SELECT c.id, c.u, c.uid, c.dm FROM comments c WHERE c.house = 0 ORDER BY c.at LIMIT ?').bind(replies * 3).all();
+    const { results: fresh } = await env.DB.prepare('SELECT c.id, c.u, c.uid, c.dm, c.media FROM comments c WHERE c.house = 0 ORDER BY c.at LIMIT ?').bind(replies * 3).all();
     const name = u => u.replace(/[._\d]+$/, '').replace(/[._]/g, ' ') || u, once = new Set();
     for (const c of fresh) {
       if (once.has(c.u)) { await env.DB.prepare('UPDATE comments SET house = 3 WHERE id = ?').bind(c.id).run(); continue; }
@@ -132,7 +133,7 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
       await env.DB.batch([env.DB.prepare('UPDATE comments SET house = 1 WHERE id = ?').bind(c.id), env.DB.prepare('UPDATE comments SET house = 3 WHERE u = ? AND house = 0').bind(c.u)]);
       const who = c.uid ? await fetch(`${G}/${c.uid}?fields=username,is_user_follow_business&access_token=${token}`).then(r => r.json()).catch(() => ({})) : {};
       if (who.username && who.is_user_follow_business) { await env.DB.prepare('UPDATE residents SET citizen = 1, changed = ? WHERE u = ?').bind(Date.now(), h.u).run(); citizens.push(h.u); continue; }
-      if (c.dm === 1) continue;                                      // told about citizenship before (an earlier rule)
+      if (c.dm === 1 || (c.media && general[c.media])) continue;   // no kingdom message to someone who came from a general post                                      // told about citizenship before (an earlier rule)
       const r = await dmTo(env, { comment_id: c.id }, `היי ${name(c.u)}! 👑 כאן המלך מיכאל מהממלכה של משפחת ספיר.\nבניתי לך בית בממלכה, מספר ${h.n.toLocaleString('he-IL')}: ${env.SITE_URL ?? 'https://sapir-kingdom.pages.dev'}/?u=${h.u}\nרוצים גם אזרחות? (סימן אזרח בתעודה, השתתפות בהגרלת מפתח הזהב, ובחירת בית מהקטלוג)\nעקבו אחרי @${SELF(env)} וכתבו לי כאן "בית" 🏰`);
       await env.DB.prepare('UPDATE comments SET dm = ? WHERE id = ?').bind(r.error ? -1 : 1, c.id).run(); if (!r.error) invites++;
     }
@@ -147,8 +148,11 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
     }
     if (newest > since) await setState(env, 'dm_since', newest);
     // 3. a welcome under the comments of new citizens, a few each round
-    const { results: queue } = await env.DB.prepare('SELECT c.id, c.u, c.text, c.house, r.n, r.citizen FROM comments c JOIN residents r ON r.u = c.u WHERE (c.replied IS NULL OR c.replied = 2 OR c.replied BETWEEN -2 AND -1) AND c.house IN (1, 3) ORDER BY c.at LIMIT ?').bind(replies).all();
+    const { results: queue } = await env.DB.prepare('SELECT c.id, c.u, c.text, c.house, c.media, r.n, r.citizen FROM comments c JOIN residents r ON r.u = c.u WHERE (c.replied IS NULL OR c.replied = 2 OR c.replied BETWEEN -2 AND -1) AND c.house IN (1, 3) ORDER BY c.at LIMIT ?').bind(replies).all();
     for (const a of queue) {
+      // a comment under a general post (an explainer, a trick): Michael answers about the video, nothing about the kingdom
+      if (a.media && general[a.media]) { const r = await post(env, `${a.id}/replies`, { message: await generalReply(env, a, general[a.media]) });
+        await env.DB.prepare('UPDATE comments SET replied = CASE WHEN ? THEN (CASE WHEN replied > 0 THEN 0 ELSE COALESCE(replied, 0) END) - 1 ELSE 1 END WHERE id = ?').bind(r.error ? 1 : 0, a.id).run(); if (!r.error) replied++; continue; }
       // "המשאלה שלי היא...": a note on the royal wall (shown once they are citizens; a doubtful one waits for the daily run)
       const wt = wishText(a.text); let wish = null;
       if (wt) { wish = wishOk(wt, a.text ?? ''); if (wish >= 0) await env.DB.prepare('INSERT OR IGNORE INTO wishes (id, u, text, at, ok) VALUES (?, ?, ?, ?, ?)').bind(a.id, a.u, wt, Date.now(), wish).run(); else wish = null; }
@@ -201,4 +205,21 @@ export async function stories(env, site) {
       if (tries < 5) await env.DB.prepare('DELETE FROM state WHERE k = ?').bind(`story:${st.id}`).run(); else await setState(env, `story:${st.id}`, `failed: ${JSON.stringify(c.error ?? {}).slice(0, 200)}`); }   // try again next minute, five times
     return;                                                                                       // one a minute
   }
+}
+
+/** the general posts (days 5000 and up in kingdom.json's reels, trial copies too): media id → day */
+async function generalPosts(env) {
+  const site = env.SITE_URL ?? 'https://sapir-kingdom.pages.dev';
+  const k = await fetch(`${site}/data/kingdom.json`, { cf: { cacheTtl: 120 } }).then(r => r.json()).catch(() => ({}));
+  const out = {}; for (const [key, id] of Object.entries(k.reels ?? {})) { const d = parseInt(key, 10); if (d >= 5000) out[id] = d; } return out;
+}
+const GENERAL = [u => `@${u} תודה! שמח שזה עניין אותך 🙌`, u => `@${u} איזה כיף לקרוא את זה, יש עוד הרבה כאלה בדרך`, u => `@${u} בדיוק בשביל תגובות כאלה אני מכין את הסרטונים 😄`, u => `@${u} תודה! איזה נושא בא לך שאסביר בפעם הבאה?`];
+const POLITE = [u => `@${u} בואו נשמור על אווירה טובה פה 🙏`, u => `@${u} פה מדברים על מדע, ומשאירים את השאר בחוץ 😉`];
+async function generalReply(env, a, day) {
+  const h = [...String(a.id)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
+  if (BAD.test(a.text ?? '')) return POLITE[h % POLITE.length](a.u);
+  const site = env.SITE_URL ?? 'https://sapir-kingdom.pages.dev';
+  const ep = await fetch(`${site}/episodes/day${day}.json`, { cf: { cacheTtl: 600 } }).then(r => r.json()).catch(() => ({}));
+  const s = await smartReply(env, { about: [ep.title, ep.caption, ep.about].filter(Boolean).join('\n'), u: a.u, text: a.text });
+  return s ? `@${a.u} ${s}`.slice(0, 300) : GENERAL[h % GENERAL.length](a.u);
 }

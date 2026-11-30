@@ -17,6 +17,8 @@ jobs:
         run: node tools/check.mjs
       - if: env.READY == '1'
         run: npx wrangler@3 d1 migrations apply sapir-kingdom --remote
+      - if: env.READY == '1' && env.ANTHROPIC_API_KEY != ''
+        run: printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler@3 pages secret put ANTHROPIC_API_KEY --project-name sapir-kingdom > /dev/null && echo '::notice::ANTHROPIC_API_KEY set'
       - if: env.READY == '1'
         run: npx wrangler@3 pages deploy site --project-name sapir-kingdom --branch main --commit-dirty=true
       - if: env.READY == '1'

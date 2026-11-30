@@ -7,3 +7,7 @@ compatibility_date = "2026-09-01"
 binding = "DB"
 database_name = "sapir-kingdom"
 database_id = "15beb160-8a38-4b74-b855-4742e1336aa4"
+
+# Workers AI: the fallback writer of answers under the general posts (functions/_ai.js)
+[ai]
+binding = "AI"
