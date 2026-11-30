@@ -4,7 +4,7 @@
 // rise (0..1) lifts it out of the ground, puddle (metres) is the radius of whatever it spills (eased between keys), and
 // fart: true sets it off from that key until a key with fart: false.
 // Kinds: 'chocodragon' (episode 2, @itamarsarusi's idea: a dragon statue that farts chocolate), 'teatable', 'chocoriver',
-// 'mirrornote' and 'dogs' (גנב הכתר episode 8), 'feather' (episode 4: Nehorai tickles the dragon).
+// 'mirrornote' and 'dogs' (גנב הכתר episode 8), 'feather' (episode 4: Nehorai tickles the dragon), 'sufganiyot' (episode 14).
 import * as THREE from 'three';
 
 const mat = new Map(), M = c => { if (!mat.has(c)) mat.set(c, new THREE.MeshLambertMaterial({ color: c })); return mat.get(c); };
@@ -271,7 +271,32 @@ function egg(spec) {
   return root;
 }
 
-const builders = { chocodragon: chocoDragon, teatable: teaTable, chocoriver: chocoRiver, mirrornote: mirrorNote, dogs, feather, board, sockcam: sockCam, bulbs, cable, egg };
+
+/** Hanukkah (Nehorai episode 14): a long table with trays of sufganiyot (jam on top, powdered sugar), and spec.giant: one
+ *  huge doughnut on its own stand with a rolled note sticking out of it. Keys: rise (0..1) brings the table in, note (0..1)
+ *  pulls the note out of the giant one */
+function sufganiyot(spec) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const DOUGH = 0xd99a4a, DOUGH2 = 0xc9863a, SUGAR = 0xfbf7ee, JAM = 0xc8102e, WOOD = 0x8a6240, CLOTH = 0x2f6fd8;
+  const ball = (g, r, c, x, y, z, sy = .72) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), M(c)); m.scale.set(1, sy, 1); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const dough = (g, x, y, z, r = .32) => { ball(g, r, (x * 7 + z * 3) % 2 > 1 ? DOUGH : DOUGH2, x, y, z); ball(g, r * .82, SUGAR, x, y + r * .34, z, .32); ball(g, r * .28, JAM, x, y + r * .58, z, .6); };
+  if (!spec.giant) {
+    box(body, 6.4, .2, 1.8, WOOD, 0, 1.1, 0); for (const sx of [-2.9, 2.9]) for (const sz of [-.7, .7]) box(body, .18, 1.1, .18, WOOD, sx, .55, sz);
+    box(body, 6.6, .04, 2, CLOTH, 0, 1.22, 0); box(body, 6.6, .5, .04, CLOTH, 0, 1, 1.0); for (let k = -3; k <= 3; k++) box(body, .16, .16, .05, 0xffffff, k * .9, 1.05, 1.03);
+    for (const tx of [-2, 0, 2]) { box(body, 1.7, .08, 1.3, 0xd8dce2, tx, 1.28, 0); for (let i = 0; i < 6; i++) dough(body, tx - .52 + (i % 3) * .52, 1.5, -.3 + Math.floor(i / 3) * .6, .24); }
+  } else {
+    box(body, .5, 2.2, .5, 0x9aa3ab, 0, 1.1, 0); box(body, 2.6, .12, 2.6, 0xd8dce2, 0, 2.25, 0);
+    dough(body, 0, 3.15, 0, 1.25);
+    const note = new THREE.Group(); note.position.set(.5, 3.6, .4); body.add(note);
+    box(note, .16, 1.1, .16, 0xf7f0dc, 0, .5, 0); box(note, .18, .12, .18, JAM, 0, .35, 0);
+    root.userData.note = note;
+  }
+  root.userData.update = (t, val) => { const r = val('rise', 1); root.visible = r > .02; body.scale.setScalar(Math.max(.01, r));
+    const n = root.userData.note; if (n) { const k = val('note', 0); n.position.y = 3.6 + k * .9; n.rotation.z = k * .6; } };
+  return root;
+}
+
+const builders = { chocodragon: chocoDragon, teatable: teaTable, chocoriver: chocoRiver, mirrornote: mirrorNote, dogs, feather, board, sockcam: sockCam, bulbs, cable, egg, sufganiyot };
 
 /** the props of a reel: build them, and each frame set them as their keyframes say */
 export function placeProps(scene, list = [], lineAt) {
