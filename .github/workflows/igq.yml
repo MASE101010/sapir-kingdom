@@ -1,0 +1,12 @@
+# One-off Instagram Graph read (input path, e.g. "<comment id>/replies?fields=text,username"), for maintenance.
+name: igq
+on: { workflow_dispatch: { inputs: { path: { required: true } } } }
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/env.mjs
+        env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
+      - run: node -e "fetch('https://graph.instagram.com/v21.0/'+process.env.P+(process.env.P.includes('?')?'&':'?')+'access_token='+process.env.IG_TOKEN).then(r=>r.json()).then(d=>console.log(JSON.stringify(d,null,1)))"
+        env: { P: '${{ inputs.path }}' }
