@@ -1,0 +1,434 @@
+{
+ "day": 48,
+ "top": 330,
+ "lines": [
+  "[excited] פלאפל חם! מי רוצה מנה? תעמדו בתור!",
+  "[excited] יום ארבעים ושמונה בממלכה!",
+  "[excited] ארבע מאות שישים ואחד תושבים, וכולם בתור לפלאפל!",
+  "[excited] אחרי המסעדה של הפועל, אוהד ביתר ביקש: מסעדה גם לביתר!",
+  "[excited] אז ליד הארנה של ביתר, פתחנו את הפלאפל של ביתר!",
+  "[excited] שווארמה מסתובבת, פלאפל בשמן, וסלטים בכל הצבעים!",
+  "[excited] ועל הגג? פיתה ענקית, רואים אותה מכל הממלכה!",
+  "[excited] ועל המגדל, חנוכייה! כי חנוכה מתחילה כבר ביום שישי!",
+  "[excited] ולאוהד שביקש: אתה האדריכל של היום, כבר בפעם השנייה!",
+  "[excited] מַפְתֵּחַ הזהב של היום הולך ל-Tohar!",
+  "[excited] ובקרוב? המחזור השני של ליגת Sapir! מי ינצח?",
+  "[excited] ורגע... הביצה ליד האגם... זזה עוד יותר חזק!",
+  "[excited] מה בונים מחר? תגיבו בתגובות, ותעקבו!"
+ ],
+ "say": {
+  "Sapir": "ספיר",
+  "-Tohar": "טוהר"
+ },
+ "homes": {
+  "toharasis14": 8
+ },
+ "props": [
+  {
+   "id": "egg",
+   "kind": "egg",
+   "x": -38,
+   "z": 160,
+   "ry": 0,
+   "scale": 1.6,
+   "keys": [
+    {
+     "line": 0,
+     "rise": 1,
+     "wobble": 0
+    },
+    {
+     "line": 11,
+     "dt": 2.0,
+     "wobble": 0
+    },
+    {
+     "line": 11,
+     "dt": 2.3,
+     "wobble": 1
+    }
+   ]
+  }
+ ],
+ "houses": {
+  "from": 456,
+  "to": 461,
+  "line": 2,
+  "dur": 3
+ },
+ "rise": {
+  "key": "falafel",
+  "line": 4,
+  "dt": 0.1,
+  "dur": 2.4
+ },
+ "shots": [
+  {
+   "line": 0,
+   "target": "landmark:beitar-arena",
+   "dist": 110,
+   "yaw": 25,
+   "pitch": 30,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 1,
+   "target": "castle",
+   "dist": 420,
+   "yaw": -20,
+   "pitch": 34,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 3,
+   "target": "landmark:beitar-arena",
+   "dist": 150,
+   "yaw": -20,
+   "pitch": 32,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 4,
+   "target": "landmark:falafel",
+   "dist": 70,
+   "yaw": 15,
+   "pitch": 28,
+   "orbit": 5,
+   "ease": 0.8
+  },
+  {
+   "line": 5,
+   "target": "landmark:falafel",
+   "dist": 30,
+   "yaw": 10,
+   "pitch": 16,
+   "orbit": 2,
+   "ease": 0.7
+  },
+  {
+   "line": 6,
+   "target": "landmark:falafel",
+   "dist": 56,
+   "yaw": -30,
+   "pitch": 44,
+   "orbit": 3,
+   "ease": 0.7
+  },
+  {
+   "line": 7,
+   "target": "landmark:falafel",
+   "dist": 40,
+   "yaw": -60,
+   "pitch": 26,
+   "orbit": 2,
+   "ease": 0.7
+  },
+  {
+   "line": 8,
+   "target": "house:mgmgmgkhs",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.8
+  },
+  {
+   "line": 9,
+   "target": "house:toharasis14",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.8
+  },
+  {
+   "line": 10,
+   "target": "statue",
+   "dist": 80,
+   "yaw": 0,
+   "pitch": 26,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 11,
+   "target": [
+    -38,
+    3,
+    160
+   ],
+   "dist": 22,
+   "yaw": -160,
+   "pitch": 30,
+   "orbit": 2,
+   "ease": 0.8
+  },
+  {
+   "line": 12,
+   "target": "castle",
+   "dist": 280,
+   "yaw": 20,
+   "pitch": 30,
+   "orbit": 3,
+   "ease": 0.8
+  }
+ ],
+ "cards": [
+  {
+   "type": "title",
+   "line": 1,
+   "dur": 2.4,
+   "text": "יום 48"
+  },
+  {
+   "type": "counter",
+   "line": 2,
+   "dur": 3,
+   "from": 456,
+   "to": 461
+  },
+  {
+   "type": "comment",
+   "line": 3,
+   "dt": 0.1,
+   "dur": 3.6,
+   "u": "mgmgmgkhs",
+   "text": "כן אני אשמח שיהיה גם מסעדה לבית״ר ושיהיה פרק שני בליגה",
+   "likes": 1
+  },
+  {
+   "type": "label",
+   "line": 4,
+   "dt": 0.3,
+   "dur": 3,
+   "text": "בבנייה · הפלאפל של בית״ר"
+  },
+  {
+   "type": "label",
+   "line": 7,
+   "dt": 0.3,
+   "dur": 3,
+   "text": "🕎 חנוכה שמח"
+  },
+  {
+   "type": "idcard",
+   "line": 8,
+   "dt": 0.2,
+   "dur": 3.4,
+   "u": "mgmgmgkhs",
+   "honours": [
+    "אדריכל · הפלאפל של בית״ר",
+    "אדריכל · מועדון האוהדים"
+   ]
+  },
+  {
+   "type": "idcard",
+   "line": 9,
+   "dt": 0.2,
+   "dur": 3,
+   "u": "toharasis14",
+   "honours": [
+    "מפתח זהב 🔑 · וילה מוזהבת"
+   ]
+  },
+  {
+   "type": "cta",
+   "line": 10,
+   "dt": 0.2,
+   "dur": 3.4,
+   "text": "⚽ ליגת ספיר",
+   "sub": "מחזור 2 בקרוב"
+  },
+  {
+   "type": "cta",
+   "line": 12,
+   "dt": 0.1,
+   "dur": 3.4,
+   "text": "מה בונים מחר?",
+   "sub": "תגיבו בתגובות · ועקבו"
+  }
+ ],
+ "fx": [
+  {
+   "type": "punch",
+   "line": 0,
+   "dt": 0.2,
+   "dur": 0.6,
+   "zoom": 0.22
+  },
+  {
+   "type": "sticker",
+   "line": 0,
+   "dt": 0.6,
+   "dur": 1.8,
+   "text": "🧆",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "confetti",
+   "line": 4,
+   "dt": 2.4,
+   "dur": 1.4
+  },
+  {
+   "type": "sticker",
+   "line": 7,
+   "dt": 0.4,
+   "dur": 1.8,
+   "text": "🕎",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "confetti",
+   "line": 8,
+   "dt": 0.4,
+   "dur": 1.4
+  },
+  {
+   "type": "shake",
+   "line": 11,
+   "dt": 2.3,
+   "dur": 0.5
+  },
+  {
+   "type": "sticker",
+   "line": 11,
+   "dt": 2.3,
+   "dur": 1.8,
+   "text": "🥚",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "punch",
+   "line": 12,
+   "dur": 0.5,
+   "zoom": 0.18
+  }
+ ],
+ "music": {
+  "bpm": 122,
+  "gain": 0.32,
+  "sections": [
+   [
+    0,
+    "happy"
+   ],
+   [
+    {
+     "line": 11
+    },
+    "tense"
+   ],
+   [
+    {
+     "line": 12
+    },
+    "happy"
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "name": "whoosh",
+   "line": 0
+  },
+  {
+   "name": "pop",
+   "line": 0,
+   "dt": 0.6
+  },
+  {
+   "name": "whoosh",
+   "line": 1
+  },
+  {
+   "name": "kaching",
+   "line": 2,
+   "dt": 0.5
+  },
+  {
+   "name": "pop",
+   "line": 3
+  },
+  {
+   "name": "whoosh",
+   "line": 4
+  },
+  {
+   "name": "tada",
+   "line": 4,
+   "dt": 2.4
+  },
+  {
+   "name": "pop",
+   "line": 5,
+   "dt": 0.6
+  },
+  {
+   "name": "pop",
+   "line": 5,
+   "dt": 1.4
+  },
+  {
+   "name": "sparkle",
+   "line": 6,
+   "dt": 0.6
+  },
+  {
+   "name": "ding",
+   "line": 7,
+   "dt": 0.3
+  },
+  {
+   "name": "tada",
+   "line": 8,
+   "dt": 0.4
+  },
+  {
+   "name": "sparkle",
+   "line": 9,
+   "dt": 0.3
+  },
+  {
+   "name": "pop",
+   "line": 10
+  },
+  {
+   "name": "sting",
+   "line": 11,
+   "dt": 1.3
+  },
+  {
+   "name": "boing",
+   "line": 11,
+   "dt": 2.3
+  },
+  {
+   "name": "pop",
+   "line": 12
+  }
+ ],
+ "caption": "יום 48 בממלכה 🧆💛🖤 הרעיון של @mgmgmgkhs קרה: ליד בית\"ר ארנה נפתח הפלאפל של בית\"ר, עם שווארמה, פיתה ענקית על הגג וחנוכייה על המגדל!\nובקרוב, המחזור השני של ליגת ספיר ⚽ והביצה ליד האגם... זזה עוד יותר חזק 🥚\n🏠 שתפו לסטורי עם תיוג @sapirkingdom ותקבלו בית מוזהב, ותעקבו!\n#משפחתספיר #ממלכה #ביתר #פלאפל",
+ "firstComment": "🧆 מה בונים מחר? כתבו כאן, הרעיון עם הכי הרבה לייקים ייבנה!",
+ "replies": [
+  {
+   "id": "18007488555008379",
+   "text": "מסעדה לבית\"ר? נבנתה! 🧆💛🖤 פלאפל, שווארמה ופיתה ענקית על הגג, ואתה האדריכל בפעם השנייה. תראה ביום 48!"
+  },
+  {
+   "id": "18120825739824810",
+   "text": "הבית שלך כבר עומד 🏡 ומחר יש גם פלאפל בשכונה 🧆"
+  }
+ ],
+ "notes": "Winner: mgmgmgkhs (1 like): a restaurant for בית\"ר (he also asked for the league's round 2, which comes on its own day). The only other comment was eliyazirk's 'אפשר בית'. Gold key: nobody new on day 47 is a citizen, so a citizen without a key, (48*7919)%161: toharasis14. New small lot 45 at (-168.9, -97.5), 76 m from בית\"ר ארנה. Hanukkah starts Friday 4.12: a menorah on the tower.",
+ "mix": "day48.mix.mp3"
+}
