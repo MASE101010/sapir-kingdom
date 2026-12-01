@@ -1,0 +1,468 @@
+{
+ "day": 49,
+ "top": 330,
+ "lines": [
+  "[excited] סופגניות חמות! סופגנייה לכל אוהד!",
+  "[excited] יום ארבעים ותשעה בממלכה, והיום הוא יום מיוחד.",
+  "[excited] ארבע מאות ושמונים תושבים, וכולם רוצים סופגנייה!",
+  "[excited] Eilam, אוהד הפועל, ביקש: סופגנייה לכל אוהד!",
+  "[excited] אז פתחנו את הסופגניות של הפועל Sapir!",
+  "[excited] סופגנייה ענקית על הגג, וחנוכייה עם כל הנרות!",
+  "[excited] Eilam, אתה האדריכל של היום, כבר בפעם השנייה!",
+  "[excited] ומַפְתֵּחַ הזהב האחרון הולך ל-Maya! וילה מוזהבת!",
+  "[excited] ורגע... הביצה ליד האגם... היא נפתחת!",
+  "[excited] כוכב זהב לכל הממלכה! זיקוקים!",
+  "[excited] חברים, זה היום האחרון של הסיפור שלנו.",
+  "[excited] תודה שבניתם איתי ממלכה. כל הבתים נשארים לתמיד!",
+  "[excited] והממלכה נשארת פתוחה באתר, הלינק בפרופיל.",
+  "[excited] ומעכשיו, סרטוני ידע חדשים כל יום. תעקבו!"
+ ],
+ "say": {
+  "Sapir": "ספיר",
+  "Eilam": "עילם",
+  "-Maya": "מאיה",
+  "Maya": "מאיה"
+ },
+ "homes": {
+  "maya_peretz17": 8
+ },
+ "props": [
+  {
+   "id": "egg",
+   "kind": "egg",
+   "x": -38,
+   "z": 160,
+   "ry": 0,
+   "scale": 1.6,
+   "keys": [
+    {
+     "line": 0,
+     "rise": 1,
+     "wobble": 0,
+     "open": 0
+    },
+    {
+     "line": 8,
+     "dt": 0.2,
+     "wobble": 1
+    },
+    {
+     "line": 8,
+     "dt": 1.6,
+     "wobble": 1,
+     "open": 0
+    },
+    {
+     "line": 8,
+     "dt": 2.3,
+     "wobble": 0,
+     "open": 1
+    }
+   ]
+  }
+ ],
+ "houses": {
+  "from": 461,
+  "to": 480,
+  "line": 2,
+  "dur": 3
+ },
+ "rise": {
+  "key": "donuts",
+  "line": 4,
+  "dt": 0.1,
+  "dur": 2.4
+ },
+ "shots": [
+  {
+   "line": 0,
+   "target": "landmark:donuts",
+   "dist": 46,
+   "yaw": 20,
+   "pitch": 24,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 1,
+   "target": "castle",
+   "dist": 420,
+   "yaw": -20,
+   "pitch": 34,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 3,
+   "target": "landmark:restaurant",
+   "dist": 90,
+   "yaw": -15,
+   "pitch": 32,
+   "orbit": 3,
+   "ease": 0.8
+  },
+  {
+   "line": 4,
+   "target": "landmark:donuts",
+   "dist": 75,
+   "yaw": 15,
+   "pitch": 30,
+   "orbit": 5,
+   "ease": 0.8
+  },
+  {
+   "line": 5,
+   "target": "landmark:donuts",
+   "dist": 42,
+   "yaw": -20,
+   "pitch": 22,
+   "orbit": 6,
+   "ease": 0.7
+  },
+  {
+   "line": 6,
+   "target": "house:eilam.lev99",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.01
+  },
+  {
+   "line": 7,
+   "target": "house:maya_peretz17",
+   "dist": 40,
+   "yaw": 0,
+   "pitch": 30,
+   "orbit": 4,
+   "ease": 0.8
+  },
+  {
+   "line": 8,
+   "target": [
+    -38,
+    4,
+    160
+   ],
+   "dist": 22,
+   "yaw": -160,
+   "pitch": 28,
+   "orbit": 2,
+   "ease": 0.01
+  },
+  {
+   "line": 9,
+   "target": [
+    -38,
+    7,
+    160
+   ],
+   "dist": 26,
+   "yaw": -165,
+   "pitch": 18,
+   "orbit": 4,
+   "ease": 0.5
+  },
+  {
+   "line": 10,
+   "target": "statue",
+   "dist": 90,
+   "yaw": 20,
+   "pitch": 34,
+   "orbit": 3,
+   "ease": 0.01
+  },
+  {
+   "line": 11,
+   "target": "castle",
+   "dist": 520,
+   "yaw": 30,
+   "pitch": 38,
+   "orbit": 5,
+   "ease": 0.01
+  },
+  {
+   "line": 13,
+   "target": "castle",
+   "dist": 300,
+   "yaw": 60,
+   "pitch": 30,
+   "orbit": 3,
+   "ease": 0.9
+  }
+ ],
+ "cards": [
+  {
+   "type": "title",
+   "line": 1,
+   "dur": 2.4,
+   "text": "יום 49"
+  },
+  {
+   "type": "counter",
+   "line": 2,
+   "dur": 3,
+   "from": 461,
+   "to": 480
+  },
+  {
+   "type": "comment",
+   "line": 3,
+   "dt": 0.1,
+   "dur": 3.6,
+   "u": "eilam.lev99",
+   "text": "אפשר לחלק לכל אוהד הפועל ספיר סופגניה לכבוד המסעדה של עילם",
+   "likes": 1
+  },
+  {
+   "type": "label",
+   "line": 4,
+   "dt": 0.3,
+   "dur": 3,
+   "text": "בבנייה · הסופגניות של הפועל ספיר"
+  },
+  {
+   "type": "idcard",
+   "line": 6,
+   "dt": 0.2,
+   "dur": 3.4,
+   "u": "eilam.lev99",
+   "honours": [
+    "אדריכל · הסופגניות של הפועל ספיר",
+    "אדריכל · המסעדה של עילם"
+   ]
+  },
+  {
+   "type": "idcard",
+   "line": 7,
+   "dt": 0.2,
+   "dur": 3,
+   "u": "maya_peretz17",
+   "honours": [
+    "מפתח זהב 🔑 · וילה מוזהבת"
+   ]
+  },
+  {
+   "type": "label",
+   "line": 10,
+   "dt": 0.3,
+   "dur": 3,
+   "text": "👑 הפרק האחרון"
+  },
+  {
+   "type": "cta",
+   "line": 11,
+   "dt": 0.2,
+   "dur": 4.2,
+   "text": "תודה! 👑",
+   "sub": "שבניתם איתי ממלכה"
+  },
+  {
+   "type": "cta",
+   "line": 13,
+   "dt": 0.1,
+   "dur": 3.6,
+   "text": "סרטוני ידע כל יום",
+   "sub": "עקבו כדי לא לפספס"
+  }
+ ],
+ "fx": [
+  {
+   "type": "punch",
+   "line": 0,
+   "dt": 0.2,
+   "dur": 0.6,
+   "zoom": 0.22
+  },
+  {
+   "type": "sticker",
+   "line": 0,
+   "dt": 0.6,
+   "dur": 1.8,
+   "text": "🍩",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "confetti",
+   "line": 4,
+   "dt": 2.4,
+   "dur": 1.4
+  },
+  {
+   "type": "sticker",
+   "line": 5,
+   "dt": 1.2,
+   "dur": 1.8,
+   "text": "🕎",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "confetti",
+   "line": 6,
+   "dt": 0.4,
+   "dur": 1.4
+  },
+  {
+   "type": "shake",
+   "line": 8,
+   "dt": 1.6,
+   "dur": 0.6
+  },
+  {
+   "type": "flash",
+   "line": 8,
+   "dt": 2.3,
+   "dur": 0.4
+  },
+  {
+   "type": "confetti",
+   "line": 9,
+   "dt": 0.1,
+   "dur": 2.4
+  },
+  {
+   "type": "sticker",
+   "line": 9,
+   "dt": 0.3,
+   "dur": 1.8,
+   "text": "⭐",
+   "x": 860,
+   "y": 1330,
+   "size": 180
+  },
+  {
+   "type": "vignette",
+   "line": 10,
+   "dur": 3
+  },
+  {
+   "type": "confetti",
+   "line": 11,
+   "dt": 0.4,
+   "dur": 2
+  },
+  {
+   "type": "punch",
+   "line": 13,
+   "dur": 0.5,
+   "zoom": 0.18
+  }
+ ],
+ "music": {
+  "bpm": 122,
+  "gain": 0.32,
+  "sections": [
+   [
+    0,
+    "happy"
+   ],
+   [
+    {
+     "line": 8
+    },
+    "tense"
+   ],
+   [
+    {
+     "line": 9
+    },
+    "happy"
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "name": "whoosh",
+   "line": 0
+  },
+  {
+   "name": "pop",
+   "line": 0,
+   "dt": 0.6
+  },
+  {
+   "name": "whoosh",
+   "line": 1
+  },
+  {
+   "name": "kaching",
+   "line": 2,
+   "dt": 0.5
+  },
+  {
+   "name": "pop",
+   "line": 3
+  },
+  {
+   "name": "whoosh",
+   "line": 4
+  },
+  {
+   "name": "tada",
+   "line": 4,
+   "dt": 2.4
+  },
+  {
+   "name": "sparkle",
+   "line": 5,
+   "dt": 0.6
+  },
+  {
+   "name": "pop",
+   "line": 5,
+   "dt": 1.2
+  },
+  {
+   "name": "tada",
+   "line": 6,
+   "dt": 0.4
+  },
+  {
+   "name": "ding",
+   "line": 7,
+   "dt": 0.3
+  },
+  {
+   "name": "sting",
+   "line": 8,
+   "dt": 0.8
+  },
+  {
+   "name": "boom",
+   "line": 8,
+   "dt": 2.3
+  },
+  {
+   "name": "sparkle",
+   "line": 9,
+   "dt": 0.2
+  },
+  {
+   "name": "boom",
+   "line": 9,
+   "dt": 0.9
+  },
+  {
+   "name": "whoosh",
+   "line": 10
+  },
+  {
+   "name": "tada",
+   "line": 11,
+   "dt": 0.4
+  },
+  {
+   "name": "pop",
+   "line": 13
+  }
+ ],
+ "caption": "יום 49, הפרק האחרון של הממלכה 👑🍩 הרעיון של @eilam.lev99 קרה: נפתחו הסופגניות של הפועל ספיר, סופגנייה לכל אוהד! מפתח הזהב האחרון ל-@maya_peretz17, והביצה ליד האגם סוף סוף נפתחה ⭐\nתודה שבניתם איתי ממלכה. כל הבתים נשארים, והממלכה פתוחה באתר (הלינק בפרופיל) 🏠\nומעכשיו: סרטוני ידע חדשים כל יום, עקבו!\n#משפחתספיר #ממלכה #חנוכה #סופגניות",
+ "firstComment": "👑 מה הדבר שהכי אהבתם בממלכה? כתבו כאן",
+ "replies": [],
+ "notes": "Winner: eilam.lev99 (1 like, 12:34, the earlier of two 1-like comments): a sufganiya for every הפועל fan, an event and a stand. Skipped: avichai49 'מסעדה של מכבי תל אביב' (a real club, and a restaurant was built on day 47); maya_peretz17 'איפה הפועל ירושלים' (a real club); eitanshahaf 'תבנו עוד קבוצות' (more teams, not a place). Gold key: the one new citizen of day 48, maya_peretz17. New small lot 46 at (-97.5, -168.9). The last episode of the story (Michael, 1.12): the egg opens into a gold star, thanks to the residents, the kingdom stays open, and from now on daily knowledge videos.",
+ "mix": "day49.mix.mp3"
+}

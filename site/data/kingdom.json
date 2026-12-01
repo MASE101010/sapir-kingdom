@@ -1,6 +1,6 @@
 {
   "note": "The kingdom's state. Written by the daily run (CLAUDE.md). day: today's day number; landmarks: what stands, on which lot, built on which day, at whose asking; history: how many residents stood at the end of each day; upgraded: Instagram name -> extra storeys; visit: whose door Michael walks to today; status: one line about what Michael is doing.",
-  "day": 48,
+  "day": 49,
   "landmarks": [
     {
       "key": "castle",
@@ -355,6 +355,14 @@
       "by": [
         "mgmgmgkhs"
       ]
+    },
+    {
+      "key": "donuts",
+      "lot": 46,
+      "day": 49,
+      "by": [
+        "eilam.lev99"
+      ]
     }
   ],
   "history": [
@@ -404,16 +412,17 @@
     449,
     456,
     456,
-    461
+    461,
+    480
   ],
   "upgraded": {},
-  "status": "ליד בית\"ר ארנה נפתח הפלאפל של בית\"ר 🧆💛🖤 עם פיתה ענקית על הגג וחנוכייה על המגדל, והביצה ליד האגם... עדיין זזה 🥚",
+  "status": "היום האחרון של סיפור הממלכה 👑 נפתחו הסופגניות של הפועל ספיר 🍩 והביצה ליד האגם נפתחה בזיקוקים! תודה שבניתם איתי ממלכה, הבתים נשארים לתמיד 🏠",
   "dm": false,
   "updated": "2026-12-01T17:02:20.992Z",
   "news": {
-    "day": 48,
-    "line": "הפלאפל של בית\"ר: פלאפל ושווארמה בצהוב שחור ליד הארנה 🧆💛🖤",
-    "landmark": "falafel"
+    "day": 49,
+    "line": "ליד הממלכה נפתח דוכן הסופגניות של הפועל ספיר, סופגנייה לכל אוהד, ועם זה נסגר הסיפור של הממלכה",
+    "landmark": "donuts"
   },
   "reels": {
     "1": "18129295480834389",
