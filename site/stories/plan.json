@@ -954,5 +954,173 @@
   "image": "stories/day46-3.jpg",
   "after": "reel:46",
   "about": "הביצה זזה! מה יצא ממנה?"
+ },
+ {
+  "id": "tip-01",
+  "at": "2026-12-01T16:00:00Z",
+  "image": "stories/tip-01.jpg",
+  "about": "fact: לתמנון יש שלושה לבבות"
+ },
+ {
+  "id": "tip-02",
+  "at": "2026-12-01T19:30:00Z",
+  "image": "stories/tip-02.jpg",
+  "about": "riddle: מה נהיה גדול יותר ככל שלוקחים ממנו יותר?"
+ },
+ {
+  "id": "tip-03",
+  "at": "2026-12-02T06:30:00Z",
+  "image": "stories/tip-03.jpg",
+  "about": "tip: באיזה צד מכסה הדלק?"
+ },
+ {
+  "id": "tip-04",
+  "at": "2026-12-02T10:30:00Z",
+  "image": "stories/tip-04.jpg",
+  "about": "trick: 10% בשנייה"
+ },
+ {
+  "id": "tip-05",
+  "at": "2026-12-02T16:00:00Z",
+  "image": "stories/tip-05.jpg",
+  "about": "fact: האור שאתם רואים עכשיו יצא מהשמש לפני 8 דקות"
+ },
+ {
+  "id": "tip-06",
+  "at": "2026-12-02T19:30:00Z",
+  "image": "stories/tip-06.jpg",
+  "about": "riddle: יש לו ידיים, אבל הוא לא יכול למחוא כפיים. מה זה?"
+ },
+ {
+  "id": "tip-07",
+  "at": "2026-12-03T06:30:00Z",
+  "image": "stories/tip-07.jpg",
+  "about": "tip: ביצה טרייה או לא?"
+ },
+ {
+  "id": "tip-08",
+  "at": "2026-12-03T10:30:00Z",
+  "image": "stories/tip-08.jpg",
+  "about": "trick: כפל ב-11 בראש"
+ },
+ {
+  "id": "tip-09",
+  "at": "2026-12-03T16:00:00Z",
+  "image": "stories/tip-09.jpg",
+  "about": "fact: כרישים קיימים לפני שהיו עצים"
+ },
+ {
+  "id": "tip-10",
+  "at": "2026-12-03T19:30:00Z",
+  "image": "stories/tip-10.jpg",
+  "about": "riddle: כמה פעמים אפשר להחסיר 5 מ-25?"
+ },
+ {
+  "id": "tip-11",
+  "at": "2026-12-04T06:30:00Z",
+  "image": "stories/tip-11.jpg",
+  "about": "tip: כלל 20-20-20 לעיניים"
+ },
+ {
+  "id": "tip-12",
+  "at": "2026-12-04T10:30:00Z",
+  "image": "stories/tip-12.jpg",
+  "about": "trick: ריבוע של מספר שנגמר ב-5"
+ },
+ {
+  "id": "tip-13",
+  "at": "2026-12-04T16:00:00Z",
+  "image": "stories/tip-13.jpg",
+  "about": "fact: דבש לא מתקלקל"
+ },
+ {
+  "id": "tip-14",
+  "at": "2026-12-04T19:30:00Z",
+  "image": "stories/tip-14.jpg",
+  "about": "riddle: מה צריך לשבור לפני שמשתמשים בו?"
+ },
+ {
+  "id": "tip-15",
+  "at": "2026-12-05T06:30:00Z",
+  "image": "stories/tip-15.jpg",
+  "about": "tip: צנצנת שלא נפתחת?"
+ },
+ {
+  "id": "tip-16",
+  "at": "2026-12-05T10:30:00Z",
+  "image": "stories/tip-16.jpg",
+  "about": "trick: כפל ב-5 בלי מחשבון"
+ },
+ {
+  "id": "tip-17",
+  "at": "2026-12-05T16:00:00Z",
+  "image": "stories/tip-17.jpg",
+  "about": "fact: מבחינה בוטנית, בננה היא פרי יער"
+ },
+ {
+  "id": "tip-18",
+  "at": "2026-12-05T19:30:00Z",
+  "image": "stories/tip-18.jpg",
+  "about": "riddle: מה נהיה רטוב יותר ככל שהוא מייבש?"
+ },
+ {
+  "id": "tip-19",
+  "at": "2026-12-06T06:30:00Z",
+  "image": "stories/tip-19.jpg",
+  "about": "tip: לקרר פחית תוך כמה דקות"
+ },
+ {
+  "id": "tip-20",
+  "at": "2026-12-06T10:30:00Z",
+  "image": "stories/tip-20.jpg",
+  "about": "trick: כמה ימים יש בחודש?"
+ },
+ {
+  "id": "tip-21",
+  "at": "2026-12-06T16:00:00Z",
+  "image": "stories/tip-21.jpg",
+  "about": "fact: בנוגה, יום ארוך משנה"
+ },
+ {
+  "id": "tip-22",
+  "at": "2026-12-06T19:30:00Z",
+  "image": "stories/tip-22.jpg",
+  "about": "riddle: מה תמיד עולה ואף פעם לא יורד?"
+ },
+ {
+  "id": "tip-23",
+  "at": "2026-12-07T06:30:00Z",
+  "image": "stories/tip-23.jpg",
+  "about": "tip: לחתוך בצל בלי לבכות"
+ },
+ {
+  "id": "tip-24",
+  "at": "2026-12-07T10:30:00Z",
+  "image": "stories/tip-24.jpg",
+  "about": "trick: האם המספר מתחלק ב-3?"
+ },
+ {
+  "id": "tip-25",
+  "at": "2026-12-07T16:00:00Z",
+  "image": "stories/tip-25.jpg",
+  "about": "fact: הציפורניים גדלות כ-3 מילימטר בחודש"
+ },
+ {
+  "id": "tip-26",
+  "at": "2026-12-07T19:30:00Z",
+  "image": "stories/tip-26.jpg",
+  "about": "riddle: יש 3 תפוחים, ואתם לוקחים 2. כמה תפוחים יש לכם?"
+ },
+ {
+  "id": "tip-27",
+  "at": "2026-12-08T06:30:00Z",
+  "image": "stories/tip-27.jpg",
+  "about": "tip: אבוקדו קשה? תבשילו אותו מהר"
+ },
+ {
+  "id": "tip-28",
+  "at": "2026-12-08T10:30:00Z",
+  "image": "stories/tip-28.jpg",
+  "about": "tip: מצאתם עגיל שנפל לשטיח?"
  }
 ]
