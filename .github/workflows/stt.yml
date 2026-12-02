@@ -13,10 +13,12 @@ jobs:
       - run: pip install -q faster-whisper
       - run: |
           python3 - <<'PY'
-          import json
+          import json, subprocess, numpy as np
           from faster_whisper import WhisperModel
+          pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', '${{ inputs.path }}', '-f', 's16le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout
+          audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
           m = WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2', device='cpu', compute_type='int8')
-          segs, info = m.transcribe('${{ inputs.path }}', language='he', word_timestamps=True, beam_size=5)
+          segs, info = m.transcribe(audio, language='he', word_timestamps=True, beam_size=5)
           out = []
           for s in segs:
               out.append({'s': round(s.start, 2), 'e': round(s.end, 2), 't': s.text, 'w': [[w.word, round(w.start, 2), round(w.end, 2)] for w in (s.words or [])]})
