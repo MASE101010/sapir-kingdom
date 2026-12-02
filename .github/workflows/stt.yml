@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: hf-ivrit-turbo-ct2 }
-      - run: pip install -q faster-whisper
+      - run: pip install -q faster-whisper transformers torch --extra-index-url https://download.pytorch.org/whl/cpu
       - run: |
           python3 - <<'PY'
           import json, subprocess, numpy as np
@@ -23,4 +23,22 @@ jobs:
           for s in segs:
               out.append({'s': round(s.start, 2), 'e': round(s.end, 2), 't': s.text, 'w': [[w.word, round(w.start, 2), round(w.end, 2)] for w in (s.words or [])]})
           print('STT>' + json.dumps(out, ensure_ascii=False))
+          PY
+      - name: phonemes (what was actually said, sound by sound)
+        run: |
+          python3 - <<'PY'
+          import json, wave, numpy as np, torch
+          from transformers import AutoProcessor, AutoModelForCTC
+          name = 'facebook/wav2vec2-xlsr-53-espeak-cv-ft'
+          proc = AutoProcessor.from_pretrained(name); model = AutoModelForCTC.from_pretrained(name).eval()
+          w = wave.open('${{ inputs.path }}'); audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+          out = []
+          for s0 in range(0, len(audio), 16000 * 20):          # 20 s windows
+              chunk = audio[s0:s0 + 16000 * 20]
+              with torch.no_grad(): logits = model(proc(chunk, sampling_rate=16000, return_tensors='pt').input_values).logits[0]
+              ids = logits.argmax(-1).tolist(); prev = None
+              for i, k in enumerate(ids):
+                  if k != prev and k != proc.tokenizer.pad_token_id: out.append([proc.tokenizer.convert_ids_to_tokens(k), round(s0 / 16000 + i * .02, 2)])
+                  prev = k
+          print('PH>' + json.dumps(out, ensure_ascii=False))
           PY
