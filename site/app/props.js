@@ -255,19 +255,33 @@ function cable(spec) {
   return root;
 }
 
-/** a giant speckled egg on a nest, glowing a little (day 45: the teaser for the next season). Keys: rise (0..1), wobble (0..1) */
+/** a giant speckled egg on a nest, glowing a little (day 45: the teaser for the next season; day 49: it opens, the last day of
+ *  the story). Keys: rise (0..1), wobble (0..1), open (0..1): the top of the shell lifts off and a golden star climbs out */
 function egg(spec) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; box(root, 1.6, .5, .5, k % 2 ? 0x8a6240 : 0xa77d4f, Math.sin(a) * 2.3, .3, Math.cos(a) * 2.3, 0, a + .3, 0); }
   box(root, 3.6, .3, 3.6, 0xc9a46a, 0, .2, 0);
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1.6, 28, 20), new THREE.MeshStandardMaterial({ color: 0xf3ead6, emissive: 0x2a6fa0, emissiveIntensity: .25, roughness: .4 }));
-  shell.scale.set(1, 1.35, 1); shell.position.y = 2.6; body.add(shell);
+  const SHELL = () => new THREE.MeshStandardMaterial({ color: 0xf3ead6, emissive: 0x2a6fa0, emissiveIntensity: .25, roughness: .4, side: THREE.DoubleSide });
+  const top = new THREE.Group(); top.position.y = 2.6; body.add(top);
+  const low = new THREE.Mesh(new THREE.SphereGeometry(1.6, 28, 12, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5), SHELL()); low.scale.set(1, 1.35, 1); low.position.y = 2.6; body.add(low);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.6, 28, 12, 0, Math.PI * 2, 0, Math.PI * .5), SHELL()); cap.scale.set(1, 1.35, 1); top.add(cap);
+  const teeth = []; for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; const t = new THREE.Mesh(new THREE.ConeGeometry(.28, .5, 4), SHELL()); t.position.set(Math.sin(a) * 1.55, .02, Math.cos(a) * 1.55); t.rotation.x = Math.PI; t.scale.set(1, 1 / 1.35, 1); t.visible = false; low.add(t); teeth.push(t); }   // the jagged crack
   const SP = [0x7a5cc4, 0x0f6f73, 0xe8b323, 0xf3a6b8];
   for (let i = 0; i < 34; i++) { const u = (i * 0.618) % 1, v = .15 + ((i * 0.37) % 1) * .75, a = u * Math.PI * 2, y = Math.cos(v * Math.PI), r = Math.sin(v * Math.PI);
-    const d = new THREE.Mesh(new THREE.SphereGeometry(.2 + (i % 3) * .07, 8, 6), M(SP[i % 4])); d.position.set(Math.sin(a) * r * 1.62, 2.6 + y * 1.35 * 1.62, Math.cos(a) * r * 1.62); d.scale.set(1, 1, .45); d.lookAt(0, 2.6, 0); body.add(d); }
+    const d = new THREE.Mesh(new THREE.SphereGeometry(.2 + (i % 3) * .07, 8, 6), M(SP[i % 4])); const py = y * 1.35 * 1.62;
+    d.position.set(Math.sin(a) * r * 1.62, py, Math.cos(a) * r * 1.62); d.scale.set(1, 1, .45); d.lookAt(0, 0, 0); (py > 0 ? top : (d.position.y += 2.6, body)).add(d); }
   const glow = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: .18, depthWrite: false })); glow.scale.set(1, 1.3, 1); glow.position.y = 2.6; body.add(glow);
-  root.userData = { update(t, val) { const r = val('rise', 1), w = val('wobble', 0); root.visible = r > .02; body.scale.setScalar(Math.max(.01, r));
-    body.rotation.z = Math.sin(t * 11) * .08 * w; body.rotation.x = Math.sin(t * 7) * .05 * w; glow.material.opacity = .14 + Math.sin(t * 3) * .06; } };
+  const star = new THREE.Group(); star.position.y = 2.6; body.add(star);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xf2c14b, emissive: 0xe8b323, emissiveIntensity: .8, metalness: .4, roughness: .3 });
+  const shape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = i % 2 ? .45 : 1.1; shape[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
+  const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .3, bevelEnabled: true, bevelSize: .06, bevelThickness: .06 }), gold); sm.position.z = -.15; star.add(sm);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false })); star.add(halo);
+  root.userData = { update(t, val) { const r = val('rise', 1), w = val('wobble', 0), o = val('open', 0); root.visible = r > .02; body.scale.setScalar(Math.max(.01, r));
+    body.rotation.z = Math.sin(t * 11) * .08 * w; body.rotation.x = Math.sin(t * 7) * .05 * w;
+    for (const t of teeth) t.visible = o > .02; top.position.set(o * 2.4, 2.6 + o * 3.2, o * .6); top.rotation.z = -o * 1.2;
+    star.visible = o > .05; star.position.y = 2.6 + o * 3.4; star.scale.setScalar(.2 + o * 1.1); star.rotation.y = t * 1.6;
+    halo.material.opacity = o * (.16 + Math.sin(t * 5) * .05);
+    glow.material.opacity = .14 + Math.sin(t * 3) * .06 + o * .25; } };
   return root;
 }
 
