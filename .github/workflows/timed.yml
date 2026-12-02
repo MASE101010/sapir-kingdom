@@ -19,14 +19,16 @@ jobs:
           node -e "
             const fs = require('fs'); const f = 'site/data/timed.json'; if (!fs.existsSync(f)) process.exit(0);
             const t = JSON.parse(fs.readFileSync(f, 'utf8')).filter(x => !x.done && Date.parse(x.at) <= Date.now());
-            if (t[0]) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'day=' + t[0].day + '\nbranch=' + (t[0].branch ?? '') + '\ntrial=' + (t[0].trial ? 1 : 0) + '\n');"
+            if (t[0]) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'day=' + t[0].day + '\nbranch=' + (t[0].branch ?? '') + '\ntrial=' + (t[0].trial ? 1 : 0) + '\nkind=' + (t[0].kind ?? '') + '\nat=' + t[0].at + '\n');"
       - if: steps.due.outputs.day
-        env: { GH_TOKEN: '${{ github.token }}', DAY: '${{ steps.due.outputs.day }}', BRANCH: '${{ steps.due.outputs.branch }}', TRIAL: '${{ steps.due.outputs.trial }}' }
+        env: { GH_TOKEN: '${{ github.token }}', DAY: '${{ steps.due.outputs.day }}', BRANCH: '${{ steps.due.outputs.branch }}', TRIAL: '${{ steps.due.outputs.trial }}', KIND: '${{ steps.due.outputs.kind }}', AT: '${{ steps.due.outputs.at }}' }
         run: |
           git config user.name "kingdom-bot"; git config user.email "kingdom-bot@users.noreply.github.com"
           if [ -n "$BRANCH" ]; then git merge --no-ff -m "day $DAY: merged at the planned hour [publish day $DAY]" "origin/$BRANCH"; fi
-          node -e "const fs=require('fs'),f='site/data/timed.json',t=JSON.parse(fs.readFileSync(f,'utf8'));for(const x of t)if(String(x.day)===process.env.DAY&&!x.done)x.done=new Date().toISOString();fs.writeFileSync(f,JSON.stringify(t,null,1)+'\n')"
-          git add site/data/timed.json && git commit -m "timed: day $DAY is going up" && git push origin HEAD:main
+          node -e "const fs=require('fs'),f='site/data/timed.json',t=JSON.parse(fs.readFileSync(f,'utf8'));for(const x of t)if(String(x.day)===process.env.DAY&&x.at===process.env.AT&&(x.kind??'')===process.env.KIND&&!x.done)x.done=new Date().toISOString();fs.writeFileSync(f,JSON.stringify(t,null,1)+'\n')"
+          git add site/data/timed.json && git commit -m "timed: day $DAY $KIND is going up" && git push origin HEAD:main
+          # an explainer (kind reel or trial) goes up through extra.yml as is; a kingdom day through publish.yml
+          if [ -n "$KIND" ]; then gh workflow run extra.yml -f day=$DAY -f kind=$KIND; else
           gh workflow run publish.yml -f day=$DAY
-          if [ "$TRIAL" = 1 ]; then sleep 30; gh workflow run extra.yml -f day=$DAY -f kind=trial; fi
+          if [ "$TRIAL" = 1 ]; then sleep 30; gh workflow run extra.yml -f day=$DAY -f kind=trial; fi; fi
           echo "::notice::timed: day $DAY merged, publish and trial started"
