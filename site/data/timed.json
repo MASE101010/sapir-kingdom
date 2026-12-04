@@ -1,600 +1,601 @@
 [
-  {
-    "day": 13,
-    "at": "2026-10-27T10:00:00Z",
-    "branch": "day13",
-    "trial": true,
-    "about": "12:00 Israel, approved by Michael on 26.10 22:20",
-    "done": "2026-10-27T10:04:56.741Z"
-  },
-  {
-    "day": 14,
-    "at": "2026-10-28T12:00:00Z",
-    "branch": "day14",
-    "trial": true,
-    "about": "14:00 Israel, approved by Michael on 27.10 22:10",
-    "done": "2026-10-28T13:09:09.890Z"
-  },
-  {
-    "day": 15,
-    "at": "2026-10-29T12:00:00Z",
-    "branch": "day15",
-    "trial": true,
-    "about": "14:00 Israel, approved by Michael on 28.10 23:24",
-    "done": "2026-10-29T12:00:40.333Z"
-  },
-  {
-    "day": 16,
-    "at": "2026-10-30T11:00:00Z",
-    "branch": "day16",
-    "trial": true,
-    "about": "13:00 Israel (Friday), approved by Michael on 29.10 21:51",
-    "done": "2026-10-30T11:00:25.219Z"
-  },
-  {
-    "day": 17,
-    "at": "2026-10-31T17:00:00Z",
-    "branch": "day17",
-    "trial": true,
-    "about": "19:00 Israel (Saturday), asked by Michael on 31.10 08:29",
-    "done": "2026-10-31T17:00:28.897Z"
-  },
-  {
-    "day": 18,
-    "at": "2026-11-01T12:00:00Z",
-    "branch": "day18",
-    "trial": true,
-    "about": "14:00 Israel (Sunday), Michael moved it on 1.11 07:36 (built 31.10: ספיר סינמה)",
-    "done": "2026-11-01T12:00:28.658Z"
-  },
-  {
-    "day": 19,
-    "at": "2026-11-02T12:00:00Z",
-    "branch": "day19",
-    "trial": true,
-    "about": "14:00 Israel (Monday), approved by Michael on 2.11 01:40 (built 1.11: חדר כושר ספיר)",
-    "done": "2026-11-02T12:00:43.224Z"
-  },
-  {
-    "day": 20,
-    "at": "2026-11-03T12:00:00Z",
-    "branch": "day20",
-    "trial": true,
-    "about": "14:00 Israel (Tuesday), approved by Michael on 2.11 20:55 (built 2.11: פארק המים ספיר)",
-    "done": "2026-11-03T12:04:23.106Z"
-  },
-  {
-    "day": 21,
-    "at": "2026-11-04T12:00:00Z",
-    "branch": "day21",
-    "trial": true,
-    "about": "14:00 Israel (Wednesday), approved by Michael on 4.11 11:13 (built 3.11: מועדון האוהדים של הפועל ספיר)",
-    "done": "2026-11-04T12:00:59.878Z"
-  },
-  {
-    "day": 22,
-    "at": "2026-11-05T12:00:00Z",
-    "branch": "day22",
-    "trial": true,
-    "about": "14:00 Israel (Thursday), approved by Michael on 5.11 10:06 (built 4.11: מועדון האוהדים של בית\"ר ספיר)",
-    "done": "2026-11-05T12:01:07.377Z"
-  },
-  {
-    "day": 23,
-    "at": "2026-11-06T13:50:00Z",
-    "branch": "day23",
-    "trial": true,
-    "about": "right away (Friday afternoon), approved by Michael on 6.11 15:49",
-    "done": "2026-11-06T13:52:27.410Z"
-  },
-  {
-    "day": 24,
-    "at": "2026-11-07T17:00:00Z",
-    "branch": "day24",
-    "trial": true,
-    "about": "19:00 Israel (Saturday), approved by Michael on 7.11 17:52",
-    "done": "2026-11-07T17:00:57.834Z"
-  },
-  {
-    "day": 25,
-    "at": "2026-11-08T12:00:00Z",
-    "branch": "day25",
-    "trial": true,
-    "about": "14:00 Israel (Sunday), approved by Michael on 8.11 01:16",
-    "done": "2026-11-08T12:02:14.662Z"
-  },
-  {
-    "day": 26,
-    "at": "2026-11-09T12:00:00Z",
-    "branch": "day26",
-    "trial": true,
-    "about": "14:00 Israel (Monday), approved by Michael on 8.11 22:48",
-    "done": "2026-11-09T12:02:20.628Z"
-  },
-  {
-    "day": 27,
-    "at": "2026-11-10T12:00:00Z",
-    "branch": "day27",
-    "trial": true,
-    "about": "14:00 Israel (Tuesday), approved by Michael on 9.11 21:16",
-    "done": "2026-11-10T12:01:54.875Z"
-  },
-  {
-    "day": 28,
-    "at": "2026-11-11T12:00:00Z",
-    "branch": "day28",
-    "trial": true,
-    "about": "14:00 Israel (Wednesday), approved by Michael on 10.11 21:59",
-    "done": "2026-11-11T12:02:33.357Z"
-  },
-  {
-    "day": 29,
-    "at": "2026-11-12T12:00:00Z",
-    "branch": "day29",
-    "trial": true,
-    "about": "14:00 Israel (Thursday), approved by Michael on 11.11 23:07",
-    "done": "2026-11-12T12:02:00.547Z"
-  },
-  {
-    "day": 30,
-    "at": "2026-11-13T12:00:00Z",
-    "branch": "day30",
-    "trial": true,
-    "about": "14:00 Israel (Friday), episode 1 of גנב הכתר, approved by Michael on 13.11 00:39",
-    "done": "2026-11-13T12:02:32.560Z"
-  },
-  {
-    "day": 31,
-    "at": "2026-11-14T12:00:00Z",
-    "branch": "day31",
-    "trial": true,
-    "about": "14:00 Israel (Saturday), episode 2 of גנב הכתר, approved by Michael on 13.11 22:02",
-    "done": "2026-11-14T12:02:06.271Z"
-  },
-  {
-    "day": 32,
-    "at": "2026-11-15T12:00:00Z",
-    "branch": "day32",
-    "trial": true,
-    "about": "14:00 Israel (Sunday), episode 3 of גנב הכתר, approved by Michael on 14.11 20:15",
-    "done": "2026-11-15T12:02:46.099Z"
-  },
-  {
-    "day": 33,
-    "at": "2026-11-16T12:00:00Z",
-    "branch": "day33",
-    "trial": true,
-    "about": "14:00 Israel (Monday), episode 4 of גנב הכתר, approved by Michael on 16.11 11:51",
-    "done": "2026-11-16T12:02:29.004Z"
-  },
-  {
-    "day": 34,
-    "at": "2026-11-17T12:00:00Z",
-    "branch": "day34",
-    "trial": true,
-    "about": "14:00 Israel (Tuesday), episode 5 of גנב הכתר, approved by Michael on 16.11 23:28",
-    "done": "2026-11-17T12:02:13.711Z"
-  },
-  {
-    "day": 35,
-    "at": "2026-11-18T12:00:00Z",
-    "branch": "day35",
-    "trial": true,
-    "about": "14:00 Israel (Wednesday), episode 6 of גנב הכתר, approved by Michael on 17.11 21:42",
-    "done": "2026-11-18T12:02:20.374Z"
-  },
-  {
-    "day": 36,
-    "at": "2026-11-19T16:20:00Z",
-    "branch": "day36",
-    "trial": true,
-    "about": "18:20 Israel (Thursday), episode 7 of גנב הכתר, approved by Michael on 19.11 18:17",
-    "done": "2026-11-19T16:20:32.293Z"
-  },
-  {
-    "day": 37,
-    "at": "2026-11-20T12:00:00Z",
-    "branch": "day37",
-    "trial": true,
-    "about": "14:00 Israel (Friday), episode 8 of גנב הכתר, approved by Michael on 19.11 21:35",
-    "done": "2026-11-20T12:02:35.171Z"
-  },
-  {
-    "day": 38,
-    "at": "2026-11-21T12:00:00Z",
-    "branch": "day38",
-    "trial": true,
-    "about": "14:00 Israel (Saturday), episode 9 of גנב הכתר, approved by Michael on 20.11 20:28",
-    "done": "2026-11-21T12:02:21.154Z"
-  },
-  {
-    "day": 39,
-    "at": "2026-11-22T12:00:00Z",
-    "branch": "day39",
-    "trial": true,
-    "about": "14:00 Israel (Sunday), episode 10 of גנב הכתר, approved by Michael on 21.11 21:35",
-    "done": "2026-11-22T12:03:10.483Z"
-  },
-  {
-    "day": 40,
-    "at": "2026-11-23T12:00:00Z",
-    "branch": "day40",
-    "trial": true,
-    "about": "14:00 Israel (Monday), episode 11 of גנב הכתר, approved by Michael on 22.11 22:53",
-    "done": "2026-11-23T12:02:50.414Z"
-  },
-  {
-    "day": 41,
-    "at": "2026-11-24T12:00:00Z",
-    "branch": "day41",
-    "trial": true,
-    "about": "14:00 Israel (Tuesday), episode 12 of גנב הכתר, approved by Michael on 23.11 22:59",
-    "done": "2026-11-24T12:02:29.793Z"
-  },
-  {
-    "day": 42,
-    "at": "2026-11-25T12:00:00Z",
-    "branch": "day42",
-    "trial": true,
-    "about": "14:00 Israel (Wednesday), episode 13 of גנב הכתר, approved by Michael on 24.11 23:04",
-    "done": "2026-11-25T12:02:44.334Z"
-  },
-  {
-    "day": 43,
-    "at": "2026-11-26T12:00:00Z",
-    "branch": "day43",
-    "trial": true,
-    "about": "14:00 Israel (Thursday), episode 14 of גנב הכתר, approved by Michael on 26.11 09:53",
-    "done": "2026-11-26T12:02:54.490Z"
-  },
-  {
-    "day": 44,
-    "at": "2026-11-28T12:00:00Z",
-    "branch": "day44",
-    "trial": true,
-    "about": "14:00 Israel (Saturday), episode 15 of גנב הכתר, approved by Michael on 27.11 19:02",
-    "done": "2026-11-28T12:02:40.752Z"
-  },
-  {
-    "day": 45,
-    "at": "2026-11-28T17:00:00Z",
-    "branch": "day45",
-    "trial": true,
-    "about": "19:00 Israel (Saturday), episode 16 of גנב הכתר, the reveal; approved by Michael on 27.11 20:11",
-    "done": "2026-11-28T17:01:39.302Z"
-  },
-  {
-    "day": 46,
-    "at": "2026-11-29T12:00:00Z",
-    "branch": "day46",
-    "trial": true,
-    "about": "14:00 Israel (Sunday), the הפועל ספיר plane, approved by Michael on 28.11 21:57",
-    "done": "2026-11-29T12:02:19.637Z"
-  },
-  {
-    "day": 47,
-    "at": "2026-11-30T12:00:00Z",
-    "branch": "day47",
-    "trial": true,
-    "about": "14:00 Israel, approved by Michael on 29.11 21:34",
-    "done": "2026-11-30T12:02:16.168Z"
-  },
-  {
-    "day": 48,
-    "at": "2026-12-01T12:00:00Z",
-    "branch": "day48",
-    "trial": true,
-    "about": "14:00 Israel (Tuesday), הפלאפל של בית\"ר, approved by Michael on 1.12 00:05",
-    "done": "2026-12-01T12:02:57.779Z"
-  },
-  {
-    "day": 49,
-    "at": "2026-12-02T12:00:00Z",
-    "branch": "day49",
-    "trial": true,
-    "about": "14:00 Israel, the last day of the kingdom story, approved by Michael on 1.12 20:24",
-    "done": "2026-12-02T12:03:28.657Z"
-  },
-  {
-    "day": 5004,
-    "kind": "reel",
-    "at": "2026-12-02T18:31:00Z",
-    "about": "20:31 Israel (regular), ידע: למה הים מלוח",
-    "done": "2026-12-02T18:34:52.083Z"
-  },
-  {
-    "day": 5012,
-    "kind": "reel",
-    "at": "2026-12-03T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: מה יקרה אם הירח ייעלם",
-    "done": "2026-12-03T15:19:06.388Z"
-  },
-  {
-    "day": 7001,
-    "kind": "trial",
-    "at": "2026-12-04T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: חוק שתי הדקות"
-  },
-  {
-    "day": 7001,
-    "kind": "reel",
-    "at": "2026-12-04T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: חוק שתי הדקות"
-  },
-  {
-    "day": 6201,
-    "kind": "trial",
-    "at": "2026-12-05T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: כמה זה 15% הנחה בשנייה"
-  },
-  {
-    "day": 6201,
-    "kind": "reel",
-    "at": "2026-12-05T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: כמה זה 15% הנחה בשנייה"
-  },
-  {
-    "day": 5014,
-    "kind": "reel",
-    "at": "2026-12-06T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: למה קרח חלק"
-  },
-  {
-    "day": 7002,
-    "kind": "trial",
-    "at": "2026-12-07T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: 12 הוצאות דחו את הארי פוטר"
-  },
-  {
-    "day": 7002,
-    "kind": "reel",
-    "at": "2026-12-07T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: 12 הוצאות דחו את הארי פוטר"
-  },
-  {
-    "day": 5006,
-    "kind": "reel",
-    "at": "2026-12-08T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: אוזניות מבטלות רעש (moved: credits until 14.12)"
-  },
-  {
-    "day": 5009,
-    "kind": "reel",
-    "at": "2026-12-09T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: מה קורה לגוף בלי לילה שינה"
-  },
-  {
-    "day": 5011,
-    "kind": "reel",
-    "at": "2026-12-10T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: למה פיהוק מדבק"
-  },
-  {
-    "day": 5007,
-    "kind": "reel",
-    "at": "2026-12-11T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: מה בוער בנר (moved: credits until 14.12)"
-  },
-  {
-    "day": 5010,
-    "kind": "reel",
-    "at": "2026-12-12T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: איך הטלפון יודע איפה אתם (moved: credits until 14.12)"
-  },
-  {
-    "day": 5015,
-    "kind": "reel",
-    "at": "2026-12-13T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: מטר הגמינידים (שיא הלילה)"
-  },
-  {
-    "day": 5013,
-    "kind": "reel",
-    "at": "2026-12-14T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: איך מיקרוגל מחמם"
-  },
-  {
-    "day": 6204,
-    "kind": "trial",
-    "at": "2026-12-15T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: להירדם תוך 2 דקות"
-  },
-  {
-    "day": 6204,
-    "kind": "reel",
-    "at": "2026-12-15T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: להירדם תוך 2 דקות"
-  },
-  {
-    "day": 6202,
-    "kind": "trial",
-    "at": "2026-12-16T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: לקפל חולצה ב-2 שניות (moved: credits until 14.12)"
-  },
-  {
-    "day": 6202,
-    "kind": "reel",
-    "at": "2026-12-16T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: לקפל חולצה ב-2 שניות (moved: credits until 14.12)"
-  },
-  {
-    "day": 7003,
-    "kind": "trial",
-    "at": "2026-12-17T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: המייל של 4 דקות (moved: credits until 14.12)"
-  },
-  {
-    "day": 7003,
-    "kind": "reel",
-    "at": "2026-12-17T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: המייל של 4 דקות (moved: credits until 14.12)"
-  },
-  {
-    "day": 7005,
-    "kind": "trial",
-    "at": "2026-12-18T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: חוק 5 ל-1 של זוגות מאושרים"
-  },
-  {
-    "day": 7005,
-    "kind": "reel",
-    "at": "2026-12-18T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: חוק 5 ל-1 של זוגות מאושרים"
-  },
-  {
-    "day": 6205,
-    "kind": "trial",
-    "at": "2026-12-19T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: ביצה טרייה או לא"
-  },
-  {
-    "day": 6205,
-    "kind": "reel",
-    "at": "2026-12-19T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: ביצה טרייה או לא"
-  },
-  {
-    "day": 6203,
-    "kind": "trial",
-    "at": "2026-12-20T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: 3 טריקים שהסופר משתמש בהם כדי שתקנו יותר"
-  },
-  {
-    "day": 6203,
-    "kind": "reel",
-    "at": "2026-12-20T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: 3 טריקים שהסופר משתמש בהם כדי שתקנו יותר"
-  },
-  {
-    "day": 7006,
-    "kind": "trial",
-    "at": "2026-12-21T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: הבמבוק שגדל 5 שנים מתחת לאדמה"
-  },
-  {
-    "day": 7006,
-    "kind": "reel",
-    "at": "2026-12-21T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: הבמבוק שגדל 5 שנים מתחת לאדמה"
-  },
-  {
-    "day": 6206,
-    "kind": "trial",
-    "at": "2026-12-22T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: כפל מספרים קרובים ל-100"
-  },
-  {
-    "day": 6206,
-    "kind": "reel",
-    "at": "2026-12-22T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: כפל מספרים קרובים ל-100"
-  },
-  {
-    "day": 7004,
-    "kind": "trial",
-    "at": "2026-12-23T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: האם הפנים שלכם נדלקות כשהוא נכנס לחדר"
-  },
-  {
-    "day": 7004,
-    "kind": "reel",
-    "at": "2026-12-23T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: האם הפנים שלכם נדלקות כשהוא נכנס לחדר"
-  },
-  {
-    "day": 5005,
-    "kind": "reel",
-    "at": "2026-12-24T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: ליפול לחור שחור"
-  },
-  {
-    "day": 7007,
-    "kind": "trial",
-    "at": "2026-12-25T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: 'אין לי זמן' או 'זה לא בעדיפות'"
-  },
-  {
-    "day": 7007,
-    "kind": "reel",
-    "at": "2026-12-25T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: 'אין לי זמן' או 'זה לא בעדיפות'"
-  },
-  {
-    "day": 6207,
-    "kind": "trial",
-    "at": "2026-12-26T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: לפתוח צנצנת תקועה"
-  },
-  {
-    "day": 6207,
-    "kind": "reel",
-    "at": "2026-12-26T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: לפתוח צנצנת תקועה"
-  },
-  {
-    "day": 5008,
-    "kind": "reel",
-    "at": "2026-12-27T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: למה השמיים כחולים"
-  },
-  {
-    "day": 7008,
-    "kind": "trial",
-    "at": "2026-12-28T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: הפיל והחבל"
-  },
-  {
-    "day": 7008,
-    "kind": "reel",
-    "at": "2026-12-28T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: הפיל והחבל"
-  },
-  {
-    "day": 6208,
-    "kind": "trial",
-    "at": "2026-12-29T09:45:00Z",
-    "about": "11:45 Israel (trial), טריק: כמה ימים בחודש על האצבעות"
-  },
-  {
-    "day": 6208,
-    "kind": "reel",
-    "at": "2026-12-29T10:45:00Z",
-    "about": "12:45 Israel (regular), טריק: כמה ימים בחודש על האצבעות"
-  },
-  {
-    "day": 5017,
-    "kind": "trial",
-    "at": "2026-12-30T09:45:00Z",
-    "about": "11:45 Israel (trial), ידע: הטייס ששאב החוצה מהחלון בגובה 5 קילומטר ושרד"
-  },
-  {
-    "day": 5017,
-    "kind": "reel",
-    "at": "2026-12-30T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: הטייס ששאב החוצה מהחלון בגובה 5 קילומטר ושרד"
-  },
-  {
-    "day": 5018,
-    "kind": "trial",
-    "at": "2026-12-31T09:45:00Z",
-    "about": "11:45 Israel (trial), ידע: למה יש חור קטן בחלון של המטוס"
-  },
-  {
-    "day": 5018,
-    "kind": "reel",
-    "at": "2026-12-31T10:45:00Z",
-    "about": "12:45 Israel (regular), ידע: למה יש חור קטן בחלון של המטוס"
-  },
-  {
-    "day": 7009,
-    "kind": "trial",
-    "at": "2027-01-01T09:45:00Z",
-    "about": "11:45 Israel (trial), העצמה: 1% כל יום = פי 37 בשנה"
-  },
-  {
-    "day": 7009,
-    "kind": "reel",
-    "at": "2027-01-01T10:45:00Z",
-    "about": "12:45 Israel (regular), העצמה: 1% כל יום = פי 37 בשנה"
-  }
+ {
+  "day": 13,
+  "at": "2026-10-27T10:00:00Z",
+  "branch": "day13",
+  "trial": true,
+  "about": "12:00 Israel, approved by Michael on 26.10 22:20",
+  "done": "2026-10-27T10:04:56.741Z"
+ },
+ {
+  "day": 14,
+  "at": "2026-10-28T12:00:00Z",
+  "branch": "day14",
+  "trial": true,
+  "about": "14:00 Israel, approved by Michael on 27.10 22:10",
+  "done": "2026-10-28T13:09:09.890Z"
+ },
+ {
+  "day": 15,
+  "at": "2026-10-29T12:00:00Z",
+  "branch": "day15",
+  "trial": true,
+  "about": "14:00 Israel, approved by Michael on 28.10 23:24",
+  "done": "2026-10-29T12:00:40.333Z"
+ },
+ {
+  "day": 16,
+  "at": "2026-10-30T11:00:00Z",
+  "branch": "day16",
+  "trial": true,
+  "about": "13:00 Israel (Friday), approved by Michael on 29.10 21:51",
+  "done": "2026-10-30T11:00:25.219Z"
+ },
+ {
+  "day": 17,
+  "at": "2026-10-31T17:00:00Z",
+  "branch": "day17",
+  "trial": true,
+  "about": "19:00 Israel (Saturday), asked by Michael on 31.10 08:29",
+  "done": "2026-10-31T17:00:28.897Z"
+ },
+ {
+  "day": 18,
+  "at": "2026-11-01T12:00:00Z",
+  "branch": "day18",
+  "trial": true,
+  "about": "14:00 Israel (Sunday), Michael moved it on 1.11 07:36 (built 31.10: ספיר סינמה)",
+  "done": "2026-11-01T12:00:28.658Z"
+ },
+ {
+  "day": 19,
+  "at": "2026-11-02T12:00:00Z",
+  "branch": "day19",
+  "trial": true,
+  "about": "14:00 Israel (Monday), approved by Michael on 2.11 01:40 (built 1.11: חדר כושר ספיר)",
+  "done": "2026-11-02T12:00:43.224Z"
+ },
+ {
+  "day": 20,
+  "at": "2026-11-03T12:00:00Z",
+  "branch": "day20",
+  "trial": true,
+  "about": "14:00 Israel (Tuesday), approved by Michael on 2.11 20:55 (built 2.11: פארק המים ספיר)",
+  "done": "2026-11-03T12:04:23.106Z"
+ },
+ {
+  "day": 21,
+  "at": "2026-11-04T12:00:00Z",
+  "branch": "day21",
+  "trial": true,
+  "about": "14:00 Israel (Wednesday), approved by Michael on 4.11 11:13 (built 3.11: מועדון האוהדים של הפועל ספיר)",
+  "done": "2026-11-04T12:00:59.878Z"
+ },
+ {
+  "day": 22,
+  "at": "2026-11-05T12:00:00Z",
+  "branch": "day22",
+  "trial": true,
+  "about": "14:00 Israel (Thursday), approved by Michael on 5.11 10:06 (built 4.11: מועדון האוהדים של בית\"ר ספיר)",
+  "done": "2026-11-05T12:01:07.377Z"
+ },
+ {
+  "day": 23,
+  "at": "2026-11-06T13:50:00Z",
+  "branch": "day23",
+  "trial": true,
+  "about": "right away (Friday afternoon), approved by Michael on 6.11 15:49",
+  "done": "2026-11-06T13:52:27.410Z"
+ },
+ {
+  "day": 24,
+  "at": "2026-11-07T17:00:00Z",
+  "branch": "day24",
+  "trial": true,
+  "about": "19:00 Israel (Saturday), approved by Michael on 7.11 17:52",
+  "done": "2026-11-07T17:00:57.834Z"
+ },
+ {
+  "day": 25,
+  "at": "2026-11-08T12:00:00Z",
+  "branch": "day25",
+  "trial": true,
+  "about": "14:00 Israel (Sunday), approved by Michael on 8.11 01:16",
+  "done": "2026-11-08T12:02:14.662Z"
+ },
+ {
+  "day": 26,
+  "at": "2026-11-09T12:00:00Z",
+  "branch": "day26",
+  "trial": true,
+  "about": "14:00 Israel (Monday), approved by Michael on 8.11 22:48",
+  "done": "2026-11-09T12:02:20.628Z"
+ },
+ {
+  "day": 27,
+  "at": "2026-11-10T12:00:00Z",
+  "branch": "day27",
+  "trial": true,
+  "about": "14:00 Israel (Tuesday), approved by Michael on 9.11 21:16",
+  "done": "2026-11-10T12:01:54.875Z"
+ },
+ {
+  "day": 28,
+  "at": "2026-11-11T12:00:00Z",
+  "branch": "day28",
+  "trial": true,
+  "about": "14:00 Israel (Wednesday), approved by Michael on 10.11 21:59",
+  "done": "2026-11-11T12:02:33.357Z"
+ },
+ {
+  "day": 29,
+  "at": "2026-11-12T12:00:00Z",
+  "branch": "day29",
+  "trial": true,
+  "about": "14:00 Israel (Thursday), approved by Michael on 11.11 23:07",
+  "done": "2026-11-12T12:02:00.547Z"
+ },
+ {
+  "day": 30,
+  "at": "2026-11-13T12:00:00Z",
+  "branch": "day30",
+  "trial": true,
+  "about": "14:00 Israel (Friday), episode 1 of גנב הכתר, approved by Michael on 13.11 00:39",
+  "done": "2026-11-13T12:02:32.560Z"
+ },
+ {
+  "day": 31,
+  "at": "2026-11-14T12:00:00Z",
+  "branch": "day31",
+  "trial": true,
+  "about": "14:00 Israel (Saturday), episode 2 of גנב הכתר, approved by Michael on 13.11 22:02",
+  "done": "2026-11-14T12:02:06.271Z"
+ },
+ {
+  "day": 32,
+  "at": "2026-11-15T12:00:00Z",
+  "branch": "day32",
+  "trial": true,
+  "about": "14:00 Israel (Sunday), episode 3 of גנב הכתר, approved by Michael on 14.11 20:15",
+  "done": "2026-11-15T12:02:46.099Z"
+ },
+ {
+  "day": 33,
+  "at": "2026-11-16T12:00:00Z",
+  "branch": "day33",
+  "trial": true,
+  "about": "14:00 Israel (Monday), episode 4 of גנב הכתר, approved by Michael on 16.11 11:51",
+  "done": "2026-11-16T12:02:29.004Z"
+ },
+ {
+  "day": 34,
+  "at": "2026-11-17T12:00:00Z",
+  "branch": "day34",
+  "trial": true,
+  "about": "14:00 Israel (Tuesday), episode 5 of גנב הכתר, approved by Michael on 16.11 23:28",
+  "done": "2026-11-17T12:02:13.711Z"
+ },
+ {
+  "day": 35,
+  "at": "2026-11-18T12:00:00Z",
+  "branch": "day35",
+  "trial": true,
+  "about": "14:00 Israel (Wednesday), episode 6 of גנב הכתר, approved by Michael on 17.11 21:42",
+  "done": "2026-11-18T12:02:20.374Z"
+ },
+ {
+  "day": 36,
+  "at": "2026-11-19T16:20:00Z",
+  "branch": "day36",
+  "trial": true,
+  "about": "18:20 Israel (Thursday), episode 7 of גנב הכתר, approved by Michael on 19.11 18:17",
+  "done": "2026-11-19T16:20:32.293Z"
+ },
+ {
+  "day": 37,
+  "at": "2026-11-20T12:00:00Z",
+  "branch": "day37",
+  "trial": true,
+  "about": "14:00 Israel (Friday), episode 8 of גנב הכתר, approved by Michael on 19.11 21:35",
+  "done": "2026-11-20T12:02:35.171Z"
+ },
+ {
+  "day": 38,
+  "at": "2026-11-21T12:00:00Z",
+  "branch": "day38",
+  "trial": true,
+  "about": "14:00 Israel (Saturday), episode 9 of גנב הכתר, approved by Michael on 20.11 20:28",
+  "done": "2026-11-21T12:02:21.154Z"
+ },
+ {
+  "day": 39,
+  "at": "2026-11-22T12:00:00Z",
+  "branch": "day39",
+  "trial": true,
+  "about": "14:00 Israel (Sunday), episode 10 of גנב הכתר, approved by Michael on 21.11 21:35",
+  "done": "2026-11-22T12:03:10.483Z"
+ },
+ {
+  "day": 40,
+  "at": "2026-11-23T12:00:00Z",
+  "branch": "day40",
+  "trial": true,
+  "about": "14:00 Israel (Monday), episode 11 of גנב הכתר, approved by Michael on 22.11 22:53",
+  "done": "2026-11-23T12:02:50.414Z"
+ },
+ {
+  "day": 41,
+  "at": "2026-11-24T12:00:00Z",
+  "branch": "day41",
+  "trial": true,
+  "about": "14:00 Israel (Tuesday), episode 12 of גנב הכתר, approved by Michael on 23.11 22:59",
+  "done": "2026-11-24T12:02:29.793Z"
+ },
+ {
+  "day": 42,
+  "at": "2026-11-25T12:00:00Z",
+  "branch": "day42",
+  "trial": true,
+  "about": "14:00 Israel (Wednesday), episode 13 of גנב הכתר, approved by Michael on 24.11 23:04",
+  "done": "2026-11-25T12:02:44.334Z"
+ },
+ {
+  "day": 43,
+  "at": "2026-11-26T12:00:00Z",
+  "branch": "day43",
+  "trial": true,
+  "about": "14:00 Israel (Thursday), episode 14 of גנב הכתר, approved by Michael on 26.11 09:53",
+  "done": "2026-11-26T12:02:54.490Z"
+ },
+ {
+  "day": 44,
+  "at": "2026-11-28T12:00:00Z",
+  "branch": "day44",
+  "trial": true,
+  "about": "14:00 Israel (Saturday), episode 15 of גנב הכתר, approved by Michael on 27.11 19:02",
+  "done": "2026-11-28T12:02:40.752Z"
+ },
+ {
+  "day": 45,
+  "at": "2026-11-28T17:00:00Z",
+  "branch": "day45",
+  "trial": true,
+  "about": "19:00 Israel (Saturday), episode 16 of גנב הכתר, the reveal; approved by Michael on 27.11 20:11",
+  "done": "2026-11-28T17:01:39.302Z"
+ },
+ {
+  "day": 46,
+  "at": "2026-11-29T12:00:00Z",
+  "branch": "day46",
+  "trial": true,
+  "about": "14:00 Israel (Sunday), the הפועל ספיר plane, approved by Michael on 28.11 21:57",
+  "done": "2026-11-29T12:02:19.637Z"
+ },
+ {
+  "day": 47,
+  "at": "2026-11-30T12:00:00Z",
+  "branch": "day47",
+  "trial": true,
+  "about": "14:00 Israel, approved by Michael on 29.11 21:34",
+  "done": "2026-11-30T12:02:16.168Z"
+ },
+ {
+  "day": 48,
+  "at": "2026-12-01T12:00:00Z",
+  "branch": "day48",
+  "trial": true,
+  "about": "14:00 Israel (Tuesday), הפלאפל של בית\"ר, approved by Michael on 1.12 00:05",
+  "done": "2026-12-01T12:02:57.779Z"
+ },
+ {
+  "day": 49,
+  "at": "2026-12-02T12:00:00Z",
+  "branch": "day49",
+  "trial": true,
+  "about": "14:00 Israel, the last day of the kingdom story, approved by Michael on 1.12 20:24",
+  "done": "2026-12-02T12:03:28.657Z"
+ },
+ {
+  "day": 5004,
+  "kind": "reel",
+  "at": "2026-12-02T18:31:00Z",
+  "about": "20:31 Israel (regular), ידע: למה הים מלוח",
+  "done": "2026-12-02T18:34:52.083Z"
+ },
+ {
+  "day": 5012,
+  "kind": "reel",
+  "at": "2026-12-03T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: מה יקרה אם הירח ייעלם",
+  "done": "2026-12-03T15:19:06.388Z"
+ },
+ {
+  "day": 7001,
+  "kind": "trial",
+  "at": "2026-12-04T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: חוק שתי הדקות",
+  "done": "2026-12-04T09:48:41.901Z"
+ },
+ {
+  "day": 7001,
+  "kind": "reel",
+  "at": "2026-12-04T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: חוק שתי הדקות"
+ },
+ {
+  "day": 6201,
+  "kind": "trial",
+  "at": "2026-12-05T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: כמה זה 15% הנחה בשנייה"
+ },
+ {
+  "day": 6201,
+  "kind": "reel",
+  "at": "2026-12-05T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: כמה זה 15% הנחה בשנייה"
+ },
+ {
+  "day": 5014,
+  "kind": "reel",
+  "at": "2026-12-06T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: למה קרח חלק"
+ },
+ {
+  "day": 7002,
+  "kind": "trial",
+  "at": "2026-12-07T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: 12 הוצאות דחו את הארי פוטר"
+ },
+ {
+  "day": 7002,
+  "kind": "reel",
+  "at": "2026-12-07T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: 12 הוצאות דחו את הארי פוטר"
+ },
+ {
+  "day": 5006,
+  "kind": "reel",
+  "at": "2026-12-08T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: אוזניות מבטלות רעש (moved: credits until 14.12)"
+ },
+ {
+  "day": 5009,
+  "kind": "reel",
+  "at": "2026-12-09T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: מה קורה לגוף בלי לילה שינה"
+ },
+ {
+  "day": 5011,
+  "kind": "reel",
+  "at": "2026-12-10T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: למה פיהוק מדבק"
+ },
+ {
+  "day": 5007,
+  "kind": "reel",
+  "at": "2026-12-11T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: מה בוער בנר (moved: credits until 14.12)"
+ },
+ {
+  "day": 5010,
+  "kind": "reel",
+  "at": "2026-12-12T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: איך הטלפון יודע איפה אתם (moved: credits until 14.12)"
+ },
+ {
+  "day": 5015,
+  "kind": "reel",
+  "at": "2026-12-13T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: מטר הגמינידים (שיא הלילה)"
+ },
+ {
+  "day": 5013,
+  "kind": "reel",
+  "at": "2026-12-14T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: איך מיקרוגל מחמם"
+ },
+ {
+  "day": 6204,
+  "kind": "trial",
+  "at": "2026-12-15T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: להירדם תוך 2 דקות"
+ },
+ {
+  "day": 6204,
+  "kind": "reel",
+  "at": "2026-12-15T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: להירדם תוך 2 דקות"
+ },
+ {
+  "day": 6202,
+  "kind": "trial",
+  "at": "2026-12-16T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: לקפל חולצה ב-2 שניות (moved: credits until 14.12)"
+ },
+ {
+  "day": 6202,
+  "kind": "reel",
+  "at": "2026-12-16T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: לקפל חולצה ב-2 שניות (moved: credits until 14.12)"
+ },
+ {
+  "day": 7003,
+  "kind": "trial",
+  "at": "2026-12-17T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: המייל של 4 דקות (moved: credits until 14.12)"
+ },
+ {
+  "day": 7003,
+  "kind": "reel",
+  "at": "2026-12-17T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: המייל של 4 דקות (moved: credits until 14.12)"
+ },
+ {
+  "day": 7005,
+  "kind": "trial",
+  "at": "2026-12-18T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: חוק 5 ל-1 של זוגות מאושרים"
+ },
+ {
+  "day": 7005,
+  "kind": "reel",
+  "at": "2026-12-18T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: חוק 5 ל-1 של זוגות מאושרים"
+ },
+ {
+  "day": 6205,
+  "kind": "trial",
+  "at": "2026-12-19T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: ביצה טרייה או לא"
+ },
+ {
+  "day": 6205,
+  "kind": "reel",
+  "at": "2026-12-19T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: ביצה טרייה או לא"
+ },
+ {
+  "day": 6203,
+  "kind": "trial",
+  "at": "2026-12-20T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: 3 טריקים שהסופר משתמש בהם כדי שתקנו יותר"
+ },
+ {
+  "day": 6203,
+  "kind": "reel",
+  "at": "2026-12-20T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: 3 טריקים שהסופר משתמש בהם כדי שתקנו יותר"
+ },
+ {
+  "day": 7006,
+  "kind": "trial",
+  "at": "2026-12-21T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: הבמבוק שגדל 5 שנים מתחת לאדמה"
+ },
+ {
+  "day": 7006,
+  "kind": "reel",
+  "at": "2026-12-21T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: הבמבוק שגדל 5 שנים מתחת לאדמה"
+ },
+ {
+  "day": 6206,
+  "kind": "trial",
+  "at": "2026-12-22T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: כפל מספרים קרובים ל-100"
+ },
+ {
+  "day": 6206,
+  "kind": "reel",
+  "at": "2026-12-22T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: כפל מספרים קרובים ל-100"
+ },
+ {
+  "day": 7004,
+  "kind": "trial",
+  "at": "2026-12-23T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: האם הפנים שלכם נדלקות כשהוא נכנס לחדר"
+ },
+ {
+  "day": 7004,
+  "kind": "reel",
+  "at": "2026-12-23T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: האם הפנים שלכם נדלקות כשהוא נכנס לחדר"
+ },
+ {
+  "day": 5005,
+  "kind": "reel",
+  "at": "2026-12-24T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: ליפול לחור שחור"
+ },
+ {
+  "day": 7007,
+  "kind": "trial",
+  "at": "2026-12-25T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: 'אין לי זמן' או 'זה לא בעדיפות'"
+ },
+ {
+  "day": 7007,
+  "kind": "reel",
+  "at": "2026-12-25T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: 'אין לי זמן' או 'זה לא בעדיפות'"
+ },
+ {
+  "day": 6207,
+  "kind": "trial",
+  "at": "2026-12-26T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: לפתוח צנצנת תקועה"
+ },
+ {
+  "day": 6207,
+  "kind": "reel",
+  "at": "2026-12-26T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: לפתוח צנצנת תקועה"
+ },
+ {
+  "day": 5008,
+  "kind": "reel",
+  "at": "2026-12-27T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: למה השמיים כחולים"
+ },
+ {
+  "day": 7008,
+  "kind": "trial",
+  "at": "2026-12-28T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: הפיל והחבל"
+ },
+ {
+  "day": 7008,
+  "kind": "reel",
+  "at": "2026-12-28T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: הפיל והחבל"
+ },
+ {
+  "day": 6208,
+  "kind": "trial",
+  "at": "2026-12-29T09:45:00Z",
+  "about": "11:45 Israel (trial), טריק: כמה ימים בחודש על האצבעות"
+ },
+ {
+  "day": 6208,
+  "kind": "reel",
+  "at": "2026-12-29T10:45:00Z",
+  "about": "12:45 Israel (regular), טריק: כמה ימים בחודש על האצבעות"
+ },
+ {
+  "day": 5017,
+  "kind": "trial",
+  "at": "2026-12-30T09:45:00Z",
+  "about": "11:45 Israel (trial), ידע: הטייס ששאב החוצה מהחלון בגובה 5 קילומטר ושרד"
+ },
+ {
+  "day": 5017,
+  "kind": "reel",
+  "at": "2026-12-30T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: הטייס ששאב החוצה מהחלון בגובה 5 קילומטר ושרד"
+ },
+ {
+  "day": 5018,
+  "kind": "trial",
+  "at": "2026-12-31T09:45:00Z",
+  "about": "11:45 Israel (trial), ידע: למה יש חור קטן בחלון של המטוס"
+ },
+ {
+  "day": 5018,
+  "kind": "reel",
+  "at": "2026-12-31T10:45:00Z",
+  "about": "12:45 Israel (regular), ידע: למה יש חור קטן בחלון של המטוס"
+ },
+ {
+  "day": 7009,
+  "kind": "trial",
+  "at": "2027-01-01T09:45:00Z",
+  "about": "11:45 Israel (trial), העצמה: 1% כל יום = פי 37 בשנה"
+ },
+ {
+  "day": 7009,
+  "kind": "reel",
+  "at": "2027-01-01T10:45:00Z",
+  "about": "12:45 Israel (regular), העצמה: 1% כל יום = פי 37 בשנה"
+ }
 ]
