@@ -1,0 +1,13 @@
+# One reply under one Instagram comment, by hand (inputs: the comment id and the text). For a question Michael wants
+# answered properly, beyond the automatic answer of functions/_replies.js.
+name: reply
+on: { workflow_dispatch: { inputs: { id: { required: true }, text: { required: true } } } }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/env.mjs
+        env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
+      - run: node -e "fetch('https://graph.instagram.com/v21.0/'+process.env.ID+'/replies',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+process.env.IG_TOKEN},body:JSON.stringify({message:process.env.T})}).then(r=>r.json()).then(d=>{console.log(JSON.stringify(d));if(d.error)process.exit(1)})"
+        env: { ID: '${{ inputs.id }}', T: '${{ inputs.text }}' }
