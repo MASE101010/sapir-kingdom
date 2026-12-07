@@ -1122,5 +1122,173 @@
   "at": "2026-12-08T10:30:00Z",
   "image": "stories/tip-28.jpg",
   "about": "tip: מצאתם עגיל שנפל לשטיח?"
+ },
+ {
+  "id": "tip-29",
+  "at": "2026-12-08T16:00:00Z",
+  "image": "stories/tip-29.jpg",
+  "about": "fact: לג'ירפה יש 7 חוליות בצוואר"
+ },
+ {
+  "id": "tip-30",
+  "at": "2026-12-08T19:30:00Z",
+  "image": "stories/tip-30.jpg",
+  "about": "riddle: מה שייך לכם, אבל אחרים משתמשים בו יותר מכם?"
+ },
+ {
+  "id": "tip-31",
+  "at": "2026-12-09T06:30:00Z",
+  "image": "stories/tip-31.jpg",
+  "about": "tip: אל תשפכו את כל מי הפסטה"
+ },
+ {
+  "id": "tip-32",
+  "at": "2026-12-09T10:30:00Z",
+  "image": "stories/tip-32.jpg",
+  "about": "trick: לחלק ב-5 בראש"
+ },
+ {
+  "id": "tip-33",
+  "at": "2026-12-09T16:00:00Z",
+  "image": "stories/tip-33.jpg",
+  "about": "fact: מגדל אייפל גבוה יותר בקיץ"
+ },
+ {
+  "id": "tip-34",
+  "at": "2026-12-09T19:30:00Z",
+  "image": "stories/tip-34.jpg",
+  "about": "riddle: יש לו מקשים, אבל הוא לא פותח אף דלת. מה זה?"
+ },
+ {
+  "id": "tip-35",
+  "at": "2026-12-10T06:30:00Z",
+  "image": "stories/tip-35.jpg",
+  "about": "tip: לקלף שום בשנייה"
+ },
+ {
+  "id": "tip-36",
+  "at": "2026-12-10T10:30:00Z",
+  "image": "stories/tip-36.jpg",
+  "about": "trick: כפל ב-4 בלי מחשבון"
+ },
+ {
+  "id": "tip-37",
+  "at": "2026-12-10T16:00:00Z",
+  "image": "stories/tip-37.jpg",
+  "about": "fact: לקואלות יש טביעות אצבע כמו לבני אדם"
+ },
+ {
+  "id": "tip-38",
+  "at": "2026-12-10T19:30:00Z",
+  "image": "stories/tip-38.jpg",
+  "about": "riddle: יש לו צוואר, אבל אין לו ראש. מה זה?"
+ },
+ {
+  "id": "tip-39",
+  "at": "2026-12-11T06:30:00Z",
+  "image": "stories/tip-39.jpg",
+  "about": "tip: מקלחת חמה עוזרת להירדם"
+ },
+ {
+  "id": "tip-40",
+  "at": "2026-12-11T10:30:00Z",
+  "image": "stories/tip-40.jpg",
+  "about": "trick: כפל ב-99 בראש"
+ },
+ {
+  "id": "tip-41",
+  "at": "2026-12-11T16:00:00Z",
+  "image": "stories/tip-41.jpg",
+  "about": "fact: לתינוק יש כ-300 עצמות"
+ },
+ {
+  "id": "tip-42",
+  "at": "2026-12-11T19:30:00Z",
+  "image": "stories/tip-42.jpg",
+  "about": "riddle: לאבא של דני יש 3 בנים: ראשון, שני, ו...?"
+ },
+ {
+  "id": "tip-43",
+  "at": "2026-12-12T06:30:00Z",
+  "image": "stories/tip-43.jpg",
+  "about": "tip: שמשה קפואה בבוקר?"
+ },
+ {
+  "id": "tip-44",
+  "at": "2026-12-12T10:30:00Z",
+  "image": "stories/tip-44.jpg",
+  "about": "trick: מתחלק ב-4?"
+ },
+ {
+  "id": "tip-45",
+  "at": "2026-12-12T16:00:00Z",
+  "image": "stories/tip-45.jpg",
+  "about": "fact: ברק חם פי 5 משטח השמש"
+ },
+ {
+  "id": "tip-46",
+  "at": "2026-12-12T19:30:00Z",
+  "image": "stories/tip-46.jpg",
+  "about": "riddle: מלא חורים, ועדיין מחזיק מים. מה זה?"
+ },
+ {
+  "id": "tip-47",
+  "at": "2026-12-13T06:30:00Z",
+  "image": "stories/tip-47.jpg",
+  "about": "tip: האינטרנט איטי בחדרים?"
+ },
+ {
+  "id": "tip-48",
+  "at": "2026-12-13T10:30:00Z",
+  "image": "stories/tip-48.jpg",
+  "about": "trick: מייל לקילומטר בשנייה"
+ },
+ {
+  "id": "tip-49",
+  "at": "2026-12-13T16:00:00Z",
+  "image": "stories/tip-49.jpg",
+  "about": "fact: בערך חצי מהחמצן בעולם מגיע מהים"
+ },
+ {
+  "id": "tip-50",
+  "at": "2026-12-13T19:30:00Z",
+  "image": "stories/tip-50.jpg",
+  "about": "riddle: יש לו עין אחת, אבל הוא לא רואה כלום. מה זה?"
+ },
+ {
+  "id": "tip-51",
+  "at": "2026-12-14T06:30:00Z",
+  "image": "stories/tip-51.jpg",
+  "about": "tip: עשבי תיבול שלא מתקלקלים"
+ },
+ {
+  "id": "tip-52",
+  "at": "2026-12-14T10:30:00Z",
+  "image": "stories/tip-52.jpg",
+  "about": "trick: פרנהייט לצלזיוס בקירוב"
+ },
+ {
+  "id": "tip-53",
+  "at": "2026-12-14T16:00:00Z",
+  "image": "stories/tip-53.jpg",
+  "about": "fact: פרפרים טועמים עם הרגליים"
+ },
+ {
+  "id": "tip-54",
+  "at": "2026-12-14T19:30:00Z",
+  "image": "stories/tip-54.jpg",
+  "about": "riddle: מה אפשר לתפוס, אבל אי אפשר לזרוק?"
+ },
+ {
+  "id": "tip-55",
+  "at": "2026-12-15T06:30:00Z",
+  "image": "stories/tip-55.jpg",
+  "about": "tip: שוכחים איפה חניתם?"
+ },
+ {
+  "id": "tip-56",
+  "at": "2026-12-15T10:30:00Z",
+  "image": "stories/tip-56.jpg",
+  "about": "trick: כפל ב-9 על האצבעות"
  }
 ]
