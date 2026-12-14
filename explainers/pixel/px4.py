@@ -23,6 +23,8 @@ def chaikin(pts, it=2, closed=True):
     return p
 def ease(t): t = min(1.0, max(0.0, t)); return t * t * (3 - 2 * t)
 
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + .5) / 16
+
 class HF:
     def __init__(s, w, h):
         s.w, s.h = w, h
@@ -83,7 +85,7 @@ class HF:
     def decal(s, mask, mat): m = mask & (s.M >= 0); s.M[m] = mat
     def flat(s, mask, rgb): s.post.append((mask, hexrgb(rgb) if isinstance(rgb, str) else rgb))
     # ----- lighting -----
-    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None):
+    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None, dither=0.0):
         Z = s.Z; fg = s.M >= 0
         L = np.array(light, np.float32); L /= np.linalg.norm(L)
         Zc = np.where(fg, Z, np.where(fg, Z, 0).min() - 4 if fg.any() else 0)
@@ -117,9 +119,11 @@ class HF:
             vv = np.clip((v if lit == 1 else amb + (v - amb) * lit) + spec * sp ** shin * (~occ), 0, .9999)
             f = vv * len(R); l = np.floor(f).astype(np.int16)
             if checker: fr = f - l; l = l + ((fr > .86) & chk) - ((fr < .14) & ~chk)
+            if dither: l = np.floor(f + (BAYER[s.yy.astype(int) % 4, s.xx.astype(int) % 4] - .5) * dither).astype(np.int16)   # ordered dithering: soft gradients from few tones
             lvl[m] = np.clip(l, 0, len(R) - 1)[m]
-        lvl2 = median_filter(lvl, size=3); same = median_filter(s.M, size=3) == s.M
-        lvl = np.where(same, lvl2, lvl)
+        if not dither:
+            lvl2 = median_filter(lvl, size=3); same = median_filter(s.M, size=3) == s.M
+            lvl = np.where(same, lvl2, lvl)
         for i, R in enumerate(s.ramps):
             m = s.M == i
             if m.any(): out[m] = R[np.clip(lvl[m], 0, len(R) - 1)]
