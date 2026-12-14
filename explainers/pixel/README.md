@@ -23,6 +23,10 @@ Videos in the "8-bit science" style, made only with code. Michael's bar (14.12):
 - `hand3.py` the hand: a skeleton in centimetres (bone lengths, joint angles, thumb by inverse kinematics, nails on the
   dorsal side), projected from any side as 3D capsules. Poses: pen, fist, relaxed. Never draw a hand as a 2D shape again
   (Michael, 14.12: "this is not what a normal hand looks like, and not in these directions").
+- `face3.py` (work in progress) the head in 3D: signed-distance volumes for skull, jaw, nose, lips, ears, hair; eyes as
+  real balls (iris = the part facing the gaze, lids = outside the opening angles); expressions calm, shock, pain, worry,
+  happy; any yaw from profile (0) to front (90). Still to fix: the far brow and eye bulge past the silhouette at 3/4,
+  the nose is heavy, hair is a smooth cap, the smile.
 - `ear4.py` the video "מה קורה באוזן כשמנקים עם מקלון". `python3 ear4.py OUT --frames 1.5,9` for stills.
 
 ## Rules learned from Michael
