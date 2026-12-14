@@ -22,43 +22,55 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
     sheet = h.mat(SHEET); bl = h.mat(BLANKET); skin = h.mat(RAMP['skin']); nail = h.mat(RAMP['nail'], spec=.4, shin=30)
     folds = 2.6 * np.sin((X * .8 - Y * .45) / 21 + 1.2 * np.sin(Y / 55)) + 1.1 * np.sin((X + Y * .3) / 37 + 2) + 3 * np.exp(-((X - Y * .55 - 40) / 26) ** 2)
     h.add(np.ones((H, W), bool), folds, sheet)
-    def cap(a, b, r0, r1, mat=skin, sq=.7):
-        mk, zc, up, t, n = Hand.cap(h, np.array(a, float), np.array(b, float), r0, r1)
-        z = zc + up * sq; m = mk & (z > h.Z); h.Z[m] = z[m]; h.M[m] = mat; return m, t, n
-    # the leg: knee under the blanket (upper left), ankle lower right. Lengths in pixels, about 7.5 px per cm
-    knee = np.array([36, 108.0]); d = np.array([.50, .866]); n = np.array([-.866, .50])        # n points to the calf side
-    ank = knee + d * 186
-    cap((*knee - d * 80, 30), (*knee, 32), 56, 46)                                          # the thigh end
-    cap((*knee, 32), (*(knee + d * 100), 26), 42, 31)                                       # shin, upper
-    cap((*(knee + d * 100), 26), (*ank, 19), 31, 19.5)                                      # shin, lower
-    b0 = knee + d * 16 + n * (15 + 5 * cramp); b1 = knee + d * (96 - 18 * cramp) + n * (11 + 5 * cramp)
-    cap((*b0, 28), (*b1, 25), 34 + 7 * cramp, 27 + 6 * cramp)                               # the calf: shorter and harder in a cramp
-    cap((*(knee + d * 122), 18), (*(ank + d * 10 + n * 7), 16), 8, 7)                      # Achilles tendon
-    cap((*(ank - n * 15), 21), (*(ank - n * 15 + d * 2), 21), 9.5, 9.5)                     # ankle bone
-    pf = cramp * .55 - stretch * .85                                                        # the foot points (+) or is pulled back (-)
-    fa = math.radians(52) + pf; fd = np.array([math.cos(fa) * 1.0, math.sin(fa)]); fd = np.array([-d[1] * math.cos(pf + .15) + d[0] * math.sin(pf + .15) * -1, d[0] * math.cos(pf + .15) + d[1] * math.sin(pf + .15)]) * np.array([-1, 1])
-    fd = np.array([math.cos(math.radians(38) + pf * .9), math.sin(math.radians(38) + pf * .9)])
-    heel = ank + d * 17 + n * 9
-    cap((*heel, 16), (*(heel + d * 1), 16), 20, 20)                                         # heel
-    ball = ank + d * 10 + fd * 104
-    cap((*(ank + d * 5), 19), (*ball, 15), 21, 18, sq=.6)                                 # the foot
-    cap((*(heel + fd * 10 + n * 2), 12), (*(ball + n * 8), 11), 15, 11, sq=.6)                 # the sole's edge
-    fn = np.array([-fd[1], fd[0]])
-    curl = cramp * .9 - stretch * .3
-    for i, (off, L, r) in enumerate([(-17, 31, 9.6), (-4.5, 27, 6.6), (5, 24, 6.0), (13.5, 20, 5.5), (21, 16, 5.0)]):   # toes, the big one first
-        base = ball + fn * off + fd * (11 - abs(off) * .3 - i * 1.6)
-        td = fd * math.cos(curl) ; tip = base + td * L * (1 - .25 * curl)
-        m, t, nn = cap((*base, 14), (*tip, 14 - 7 * curl), r, r * .9)
-        nm = m & (t > .55) & (nn[2] > .72); h.M[nm] = nail
+    # ----- the leg, from its anatomy (about 6.5 px per cm): a tibia 40 cm long, the calf widest a third of the way down,
+    # a narrow ankle with both malleoli, the heel behind it, five metatarsal rays fanning to the toes -----
+    from scipy.ndimage import gaussian_filter
+    zb = np.full((H, W), -1e4, np.float32)
+    def B(a, b, r0, r1, sq=.7):
+        mk, zc, up, _, _ = Hand.cap(h, np.array(a, float), np.array(b, float), r0, r1)
+        np.maximum(zb, np.where(mk, zc + up * sq, -1e4), out=zb)
+    K = np.array([44.0, 40.0]); d = np.array([.28, .96]); n = np.array([-.96, .28]); LL = 212     # n points to the calf side
+    A = K + d * LL
+    ts = [-.25, 0, .14, .28, .45, .62, .80, .93, 1.0]; ws = [42, 35, 39, 41, 35, 27, 20.5, 18, 19]; os_ = [0, 2, 5, 7, 5, 2, 0, 0, 0]
+    zs_ = [34, 32, 31, 30, 27, 24, 21, 19, 19]
+    P = [K + d * LL * tt + n * o for tt, o in zip(ts, os_)]
+    for i in range(len(ts) - 1): B((*P[i], zs_[i]), (*P[i + 1], zs_[i + 1]), ws[i], ws[i + 1], .62)
+    g0 = K + d * LL * .06 + n * (17 + 5 * cramp); g1 = K + d * LL * (.43 - .07 * cramp) + n * (11 + 6 * cramp)
+    B((*g0, 27), (*g1, 25), 31 + 6 * cramp, 23 + 8 * cramp, .7)                             # the calf muscle: shorter, rounder and harder in a cramp
+    B((*(K + d * LL * .05 - n * 13), 40), (*(K + d * LL * .9 - n * 5), 26), 11, 7, .6)    # the crest of the shin bone
+    B((*(K + d * LL * .58 + n * 15), 20), (*(A + d * 12 + n * 15), 17), 8, 7, .7)          # Achilles tendon
+    pass               # heel
+    B((*(A - n * 17 - d * 3), 21), (*(A - n * 17 - d * 1), 21), 9.5, 9.5, .8)               # outer malleolus
+    B((*(A + n * 15 - d * 6), 20), (*(A + n * 15 - d * 4), 20), 8.5, 8.5, .8)               # inner malleolus
+    # the foot from its outer side: heel behind the ankle, the arch, the ball, five toes stepping back from the little one
+    ph = math.radians(34 + 26 * cramp - 30 * stretch)                                       # how far the foot points away from the shin
+    u = math.cos(ph) * (-n) + math.sin(ph) * d; v = -math.sin(ph) * (-n) + math.cos(ph) * d
+    Fp = lambda a_, b_: A + u * a_ + v * b_
+    B((*Fp(-17, 17), 15), (*Fp(-19, 22), 14), 18, 17, .75)                                  # heel
+    B((*Fp(-4, 2), 19), (*Fp(40, 13), 19), 20, 15, .7); B((*Fp(40, 13), 19), (*Fp(80, 24), 17), 15, 12.5, .7)   # the instep down to the toes
+    B((*Fp(-16, 24), 15), (*Fp(26, 22), 15), 15, 10.5, .7); B((*Fp(26, 22), 15), (*Fp(78, 30), 15), 10.5, 11, .7)   # the outer edge of the sole, with its arch
+    B((*Fp(22, 16), 16), (*Fp(70, 24), 16), 13, 12, .6)
+    lm = zb > -1e3
+    wgt = gaussian_filter(lm.astype(np.float32), 1.7) + 1e-6; zsm = gaussian_filter(np.where(lm, zb, 0), 1.7) / wgt
+    m = lm & (zsm > h.Z); h.Z[m] = zsm[m]; h.M[m] = skin
+    ball = Fp(84, 26); b0, b1 = g0, g1
+    curl = cramp * .95 - stretch * .2
+    for i, (a_, b_, L, r, z_) in enumerate([(100, 15, 27, 9.6, 7), (96, 19, 22, 7.2, 12), (92, 23, 20, 6.6, 17), (87, 27, 17, 6.0, 22), (81, 31, 14, 5.6, 27)]):   # big toe (far) to little toe (near)
+        base = Fp(a_ - 10, b_); td = u * math.cos(curl * 1.1) + v * math.sin(curl * 1.1)
+        tip = base + td * (L + 8) * (1 - .25 * curl)
+        mk, zc, up, tt, nn = Hand.cap(h, np.array((*base, z_)), np.array((*tip, z_ - 1)), r, r * .9)
+        z = zc + up * .75; mm = mk & (z > h.Z); h.Z[mm] = z[mm]; h.M[mm] = skin
+        side = (h.xx - base[0]) * (-v[0]) + (h.yy - base[1]) * (-v[1])                    # toward the top of the toe
+        h.M[mm & (tt > .66) & (side > r * .32) & (nn[2] > .35)] = nail
     # the blanket over the knee
-    bm = h.poly([(-10, -10), (200, -10), (170, 50), (128, 104), (92, 142), (46, 172), (-10, 186)], 3)
-    hb = HF.inflate(bm, 26) + 44 + 3 * np.sin(X / 13 + Y / 9) + 2.5 * np.sin(X / 29 - Y / 21)
+    bm = h.poly([(-10, -10), (215, -10), (200, 30), (166, 62), (116, 82), (56, 92), (-10, 96)], 3)
+    hb = HF.inflate(bm, 26) + 52 + 3 * np.sin(X / 13 + Y / 9) + 2.5 * np.sin(X / 29 - Y / 21)
     h.add(bm, hb, bl)
-    st, _ = h.seg_dist([(200, -10), (170, 50), (128, 104), (92, 142), (46, 172), (-10, 186)])
+    st, _ = h.seg_dist([(215, -10), (200, 30), (166, 62), (116, 82), (56, 92), (-10, 96)])
     h.flat((np.abs(st - 5) < .6) & bm & ((X + Y) % 5 < 3), '#9cc79a')                       # the stitched hem
     if hand > 0:                                                                            # a hand pulls the toes toward the knee
-        g = Hand('relaxed', left=False, cm=9.5).view(205, -20, 10)
-        tp = ball + fd * 14; g.put(g.f['middle']['p'][2], (tp[0] + 90 * (1 - hand), tp[1] + 40 * (1 - hand), 0)); g.draw(h, skin, nail, z0=34)
+        g = Hand('relaxed', left=False, cm=6.8).view(250, -25, 10)
+        tp = ball + u * 22 - v * 4; g.put(g.f['middle']['p'][2], (tp[0] + 60 * (1 - hand), tp[1] - 90 * (1 - hand), 0)); g.draw(h, skin, nail, z0=34)
     img = h.render(ink=(30, 14, 16), crease=1.15, shadow=.5, ao=.35).astype(np.float32)
     if False:                                           # the spasm: short white bolts off the calf
         cx, cy = (b0 + b1) / 2 + n * 50 + d * 30
@@ -75,7 +87,7 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
     lamp = (np.abs(X - 244) < 12 + (Y - 30) * .45) & (Y > 22) & (Y < 52); img[lamp] = (255, 214, 120)
     img[(np.abs(X - 244) < 2) & (Y >= 52) & (Y < 64)] = (60, 44, 30)
     img[(X > 168) & (X < 216) & (Y > 60) & (Y < 80)] = (10, 8, 8)
-    return np.clip(img, 0, 255).astype(np.uint8), (float(b1[0]), float(b1[1] + 10)), ball
+    return np.clip(img, 0, 255).astype(np.uint8), (float(g1[0] + 14), float(g1[1])), ball
 
 # ---------------- inside the muscle ----------------
 p0 = Px(W, H); X, Y = p0.xx.astype(np.float32), p0.yy.astype(np.float32)
@@ -182,7 +194,7 @@ def frame_(t):
         if 1.5 < t < 2.3: img = np.roll(img, R.choice([-2, 0, 2]), 1)
         z = 1 + 1.1 * ease((t - 2.9) / 1.0)
         o = Overlay(kit.mosaic(zoom(img, z, calf[0], calf[1]), t, CUTS), S); clock(o, z)
-        if t < 3.3: o.title(96, 'התכווצות ברגל', 'באמצע הלילה?', size=80)
+        if t < 3.3: o.text(68, 308, 'התכווצות ברגל', 60, (255, 255, 255), 'ma', '800', 9); o.text(68, 326, 'באמצע הלילה?', 60, (255, 208, 70), 'ma', '800', 9)
         return o
     if t < T_FIX:                                                        # 2. why it locks
         s = t - T_IN
@@ -213,7 +225,7 @@ def frame_(t):
         st = ease((s - .8) / 1.0) * (1 - .06 * abs(math.sin(s * 3)))
         img, calf, ball = bed(.9 * (1 - ease((s - 1.0) / 2.2)), st, ease(s / .8))
         o = Overlay(kit.mosaic(img, t, CUTS), S); clock(o)
-        o.title(96, 'מושכים את כף הרגל', 'לכיוון הברך, ומחזיקים', size=66)
+        o.title(318, 'מושכים את כף הרגל', 'לכיוון הברך, ומחזיקים', size=60)
         return o
     s = t - T_END
     img = (BED0 * (1 - .7 * ease(s / .5))).astype(np.uint8)
