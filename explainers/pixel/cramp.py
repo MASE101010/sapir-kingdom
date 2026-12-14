@@ -17,7 +17,7 @@ T_IN, T_FIX, T_OUT, T_END, DUR = 4.0, 16.0, 24.0, 29.6, 33.0
 # ---------------- the bed at night ----------------
 SHEET = ['#6f6a5e', '#8f897a', '#aba594', '#c4beac', '#d9d4c4', '#ebe7da']
 BLANKET = ['#16301f', '#1f4429', '#2a5a35', '#387243', '#4b8a54', '#66a46a']
-def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
+def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0.0):
     h = HF(W, H); X, Y = h.xx, h.yy
     sheet = h.mat(SHEET); bl = h.mat(BLANKET); skin = h.mat(RAMP['skin']); nail = h.mat(RAMP['nail'], spec=.4, shin=30)
     folds = 2.6 * np.sin((X * .8 - Y * .45) / 21 + 1.2 * np.sin(Y / 55)) + 1.1 * np.sin((X + Y * .3) / 37 + 2) + 3 * np.exp(-((X - Y * .55 - 40) / 26) ** 2)
@@ -29,14 +29,14 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
     def B(a, b, r0, r1, sq=.7):
         mk, zc, up, _, _ = Hand.cap(h, np.array(a, float), np.array(b, float), r0, r1)
         np.maximum(zb, np.where(mk, zc + up * sq, -1e4), out=zb)
-    K = np.array([44.0, 40.0]); d = np.array([.28, .96]); n = np.array([-.96, .28]); LL = 212     # n points to the calf side
+    K = np.array([60.0, 66.0]); d = np.array([.28, .96]); n = np.array([-.96, .28]); LL = 188     # n points to the calf side
     A = K + d * LL
-    ts = [-.25, 0, .14, .28, .45, .62, .80, .93, 1.0]; ws = [42, 35, 39, 41, 35, 27, 20.5, 18, 19]; os_ = [0, 2, 5, 7, 5, 2, 0, 0, 0]
+    ts = [-.25, 0, .14, .28, .45, .62, .80, .93, 1.0]; ws = [42, 35, 39 + 5 * cramp, 41 + 7 * cramp, 35 + 3 * cramp, 27, 20.5, 18, 19]; os_ = [0, 2, 5, 7, 5, 2, 0, 0, 0]
     zs_ = [34, 32, 31, 30, 27, 24, 21, 19, 19]
     P = [K + d * LL * tt + n * o for tt, o in zip(ts, os_)]
     for i in range(len(ts) - 1): B((*P[i], zs_[i]), (*P[i + 1], zs_[i + 1]), ws[i], ws[i + 1], .62)
-    g0 = K + d * LL * .06 + n * (17 + 5 * cramp); g1 = K + d * LL * (.43 - .07 * cramp) + n * (11 + 6 * cramp)
-    B((*g0, 27), (*g1, 25), 31 + 6 * cramp, 23 + 8 * cramp, .7)                             # the calf muscle: shorter, rounder and harder in a cramp
+    g0 = K + d * LL * (.06 + .05 * cramp) + n * (17 + 9 * cramp); g1 = K + d * LL * (.43 - .10 * cramp) + n * (11 + 10 * cramp)
+    B((*g0, 27 + 8 * cramp), (*g1, 25 + 8 * cramp), 31 + 9 * cramp, 23 + 13 * cramp, .7); B((*(g0 - n * (30 + 4 * cramp) + d * 8), 30 + 6 * cramp), (*(g1 - n * (22 + 6 * cramp) - d * 6), 27 + 6 * cramp), 22 + 7 * cramp, 17 + 9 * cramp, .7)                             # the calf muscle: shorter, rounder and harder in a cramp
     B((*(K + d * LL * .05 - n * 13), 40), (*(K + d * LL * .9 - n * 5), 26), 11, 7, .6)    # the crest of the shin bone
     B((*(K + d * LL * .58 + n * 15), 20), (*(A + d * 12 + n * 15), 17), 8, 7, .7)          # Achilles tendon
     pass               # heel
@@ -52,6 +52,12 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
     B((*Fp(22, 16), 16), (*Fp(70, 24), 16), 13, 12, .6)
     lm = zb > -1e3
     wgt = gaussian_filter(lm.astype(np.float32), 1.7) + 1e-6; zsm = gaussian_filter(np.where(lm, zb, 0), 1.7) / wgt
+    C = (g0 + g1) / 2 - n * (10 + 2 * cramp)                                                # the middle of the calf
+    if cramp > 0:                                                                           # the knotted muscle: a groove between its two heads, taut fibres
+        along = (X - C[0]) * d[0] + (Y - C[1]) * d[1]; across = (X - C[0]) * n[0] + (Y - C[1]) * n[1]
+        ext = np.clip(1 - (along / (52 - 6 * cramp)) ** 2 - (across / 44) ** 2, 0, 1)
+        zsm = zsm - cramp * 3.2 * np.exp(-((across + 2 + along * .12) / 2.2) ** 2) * (ext > .1)
+        zsm = zsm + cramp * 1.1 * np.sin(across * .55 + along * .16) * ext
     m = lm & (zsm > h.Z); h.Z[m] = zsm[m]; h.M[m] = skin
     ball = Fp(84, 26); b0, b1 = g0, g1
     curl = cramp * .95 - stretch * .2
@@ -63,15 +69,19 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
         side = (h.xx - base[0]) * (-v[0]) + (h.yy - base[1]) * (-v[1])                    # toward the top of the toe
         h.M[mm & (tt > .66) & (side > r * .32) & (nn[2] > .35)] = nail
     # the blanket over the knee
-    bm = h.poly([(-10, -10), (215, -10), (200, 30), (166, 62), (116, 82), (56, 92), (-10, 96)], 3)
+    bm = h.poly([(-10, -10), (178, -10), (160, 26), (124, 50), (64, 64), (-10, 68)], 3)
     hb = HF.inflate(bm, 26) + 52 + 3 * np.sin(X / 13 + Y / 9) + 2.5 * np.sin(X / 29 - Y / 21)
     h.add(bm, hb, bl)
-    st, _ = h.seg_dist([(215, -10), (200, 30), (166, 62), (116, 82), (56, 92), (-10, 96)])
+    st, _ = h.seg_dist([(178, -10), (160, 26), (124, 50), (64, 64), (-10, 68)])
     h.flat((np.abs(st - 5) < .6) & bm & ((X + Y) % 5 < 3), '#9cc79a')                       # the stitched hem
     if hand > 0:                                                                            # a hand pulls the toes toward the knee
         g = Hand('relaxed', left=False, cm=6.8).view(250, -25, 10)
         tp = ball + u * 22 - v * 4; g.put(g.f['middle']['p'][2], (tp[0] + 60 * (1 - hand), tp[1] - 90 * (1 - hand), 0)); g.draw(h, skin, nail, z0=34)
     img = h.render(ink=(30, 14, 16), crease=1.15, shadow=.5, ao=.35).astype(np.float32)
+    if cramp > 0:                                                                           # the cramped calf flushes red
+        along = (X - C[0]) * d[0] + (Y - C[1]) * d[1]; across = (X - C[0]) * n[0] + (Y - C[1]) * n[1]
+        wgt_ = np.clip(1.25 - (along / 62) ** 2 - (across / 50) ** 2, 0, 1) * cramp * .5 * (h.M == skin)
+        img = img * (1 - wgt_[..., None]) + (img * np.array([1.02, .62, .56]) + np.array([24, 0, 0])) * wgt_[..., None]
     if False:                                           # the spasm: short white bolts off the calf
         cx, cy = (b0 + b1) / 2 + n * 50 + d * 30
         for i, (ox, oy, L) in enumerate([(-22, -30, 13), (-2, 2, 17), (14, 34, 13)]):
@@ -82,12 +92,33 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True):
     # night: cool shade, a warm pool of lamp light from the top right
     glow = np.clip(1.15 - np.hypot(X - 250, Y - 40) / 420, 0, 1)[..., None]
     img = img * (np.array([.66, .66, .80]) * (1 - glow) + np.array([1.06, .96, .78]) * glow)
-    wall = Y < 58 + .06 * X
+    wall = (Y < 34 + .04 * X) & ~((h.M == bl) | (h.M == skin))
     img[wall] = np.array([26, 22, 30]) + glow[wall] * np.array([70, 50, 20])
-    lamp = (np.abs(X - 244) < 12 + (Y - 30) * .45) & (Y > 22) & (Y < 52); img[lamp] = (255, 214, 120)
-    img[(np.abs(X - 244) < 2) & (Y >= 52) & (Y < 64)] = (60, 44, 30)
-    img[(X > 168) & (X < 216) & (Y > 60) & (Y < 80)] = (10, 8, 8)
-    return np.clip(img, 0, 255).astype(np.uint8), (float(g1[0] + 14), float(g1[1])), ball
+    stand = (X > 156) & (Y < 94) & (Y >= 34 + .04 * X) & ~((h.M == bl) | (h.M == skin)); img[stand] = (52, 36, 26); img[stand & (Y > 88)] = (30, 20, 16)
+    lamp = (np.abs(X - 244) < 10 + (Y - 30) * .45) & (Y > 26) & (Y < 54); img[lamp] = (255, 214, 120)
+    img[(np.abs(X - 244) < 2) & (Y >= 54) & (Y < 70)] = (90, 66, 40)
+    img[(X > 166) & (X < 216) & (Y > 66) & (Y < 86)] = (10, 8, 8)
+    def line(x0, y0, x1, y1, col, w=1):
+        nn_ = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for k in range(nn_ + 1):
+            xx, yy = int(round(x0 + (x1 - x0) * k / nn_)), int(round(y0 + (y1 - y0) * k / nn_))
+            if 0 <= xx < W - w and 0 <= yy < H - w: img[yy:yy + w, xx:xx + w] = col
+    if spark > 0:                                                                           # the nerve storm: a ring and bolts around the calf
+        rr = 44 + 10 * (1 - spark); rs = random.Random(int(tsec * 12))
+        for k in range(72):
+            an = k * math.pi / 36; line(C[0] + rr * math.cos(an), C[1] + rr * math.sin(an), C[0] + rr * math.cos(an + .09), C[1] + rr * math.sin(an + .09), (255, 244, 214), 2)
+        for k in range(13):
+            an = k * 2 * math.pi / 13 + rs.uniform(-.1, .1); r0 = rr + 3; px_, py_ = C[0] + r0 * math.cos(an), C[1] + r0 * math.sin(an)
+            for j in range(4):
+                r1 = r0 + 7; an2 = an + rs.uniform(-.28, .28); qx, qy = C[0] + r1 * math.cos(an2), C[1] + r1 * math.sin(an2)
+                line(px_, py_, qx, qy, (255, 196, 50), 3); line(px_, py_, qx, qy, (255, 248, 200), 1); px_, py_, r0 = qx, qy, r1
+    if aim > 0:                                                                             # the viewfinder that takes us inside
+        s_ = 13 + 8 * (1 - aim)
+        for sx_ in (-1, 1):
+            for sy_ in (-1, 1):
+                cx_, cy_ = C[0] + sx_ * s_, C[1] + sy_ * s_
+                line(cx_, cy_, cx_ - sx_ * 7, cy_, (255, 255, 255), 2); line(cx_, cy_, cx_, cy_ - sy_ * 7, (255, 255, 255), 2)
+    return np.clip(img, 0, 255).astype(np.uint8), (float(C[0]), float(C[1])), ball
 
 # ---------------- inside the muscle ----------------
 p0 = Px(W, H); X, Y = p0.xx.astype(np.float32), p0.yy.astype(np.float32)
@@ -181,7 +212,7 @@ def arrows(o, y, k, inward=False):
 
 def clock(o, z=1.0):
     if z > 1.05: return
-    o.text(192, 62, '3:00', 34, (255, 150, 40), 'ma', '700', 0)
+    o.text(191, 68.5, '3:00', 36, (255, 150, 40), 'ma', '700', 0)
 CUTS = (T_IN, T_OUT, T_END)
 def frame(t):
     o = frame_(t)
@@ -190,9 +221,9 @@ def frame(t):
 def frame_(t):
     if t < T_IN:                                                         # 1. 3:00, the calf locks
         cr = ease((t - 1.5) / .5) * (1 - .08 * abs(math.sin(t * 9)))
-        img, calf, _ = bed(cr)
+        img, calf, _ = bed(cr, spark=(max(0, 1 - abs(t - 1.75) / .5) if 1.3 < t < 2.3 else 0), aim=ease((t - 2.4) / .4) if t > 2.4 else 0, tsec=t)
         if 1.5 < t < 2.3: img = np.roll(img, R.choice([-2, 0, 2]), 1)
-        z = 1 + 1.1 * ease((t - 2.9) / 1.0)
+        z = 1 + 2.2 * ease((t - 3.0) / .9)
         o = Overlay(kit.mosaic(zoom(img, z, calf[0], calf[1]), t, CUTS), S); clock(o, z)
         if t < 3.3: o.text(68, 308, 'התכווצות ברגל', 60, (255, 255, 255), 'ma', '800', 9); o.text(68, 326, 'באמצע הלילה?', 60, (255, 208, 70), 'ma', '800', 9)
         return o
