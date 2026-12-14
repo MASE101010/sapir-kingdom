@@ -170,8 +170,8 @@ def mos(img, t):
     f = max(0.0, max(1 - abs(t - c) / .2 for c in (T_IN, T_OUT, T_END)))
     b = 1 + int(f * 9)
     if b <= 1: return img
-    small = img[b // 2::b, b // 2::b]
-    return np.repeat(np.repeat(small, b, 0), b, 1)[:H, :W]
+    iy = np.minimum((np.arange(H) // b) * b + b // 2, H - 1); ix = np.minimum((np.arange(W) // b) * b + b // 2, W - 1)
+    return img[iy][:, ix]
 
 def frame(t):
     o = frame_(t)
