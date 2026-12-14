@@ -25,6 +25,7 @@ THUMB = dict(cmc=(2.0, 2.3, -1.0), lens=(4.4, 3.2, 2.7), radii=(1.30, 1.08, .96,
 POSES = dict(   # flexion at MCP, PIP, DIP in degrees
     pen=dict(index=(48, 52, 12), middle=(58, 62, 22), ring=(66, 76, 32), pinky=(70, 82, 36)),
     fist=dict(index=(72, 88, 40), middle=(76, 92, 42), ring=(78, 94, 44), pinky=(80, 94, 44)),
+    flat=dict(index=(7, 8, 4), middle=(5, 7, 4), ring=(7, 8, 4), pinky=(9, 9, 5)),
     relaxed=dict(index=(22, 30, 14), middle=(28, 36, 16), ring=(34, 42, 18), pinky=(40, 46, 20)),
 )
 
@@ -62,11 +63,11 @@ class Hand:
         if pose == 'pen':
             tt = s.pinch + o * (rs + THUMB['radii'][3]) - np.array([.35, 0, 0])
         else:
-            tt = ix['p'][1] + np.array([-.6, 1.2, -1.4]) if pose == 'fist' else cmc + np.array([6.6, 4.2, -2.6])
+            tt = ix['p'][1] + np.array([-.6, 1.2, -1.4]) if pose == 'fist' else cmc + (np.array([5.6, 5.4, -.9]) if pose == 'flat' else np.array([6.6, 4.2, -2.6]))
         lens = list(THUMB['lens']); lens[2] -= THUMB['radii'][3]
         tp = fabrik(cmc, tt, lens, hint=np.array([.0, 1.0, -.25]))
         s.thumb = dict(p=tp, r=THUMB['radii'])
-        s.thumb_n = unit(tp[3] - s.pinch) if pose == 'pen' else unit(np.array([.2, .9, .4]))
+        s.thumb_n = unit(tp[3] - s.pinch) if pose == 'pen' else unit(np.array([.2, .55, .8]) if pose == 'flat' else np.array([.2, .9, .4]))
         # the stick rests in the web between thumb and index and passes through the pinch
         web = np.array(FINGERS['index'][0]) + np.array([-1.3, 1.0, .75])
         s.stick_dir = unit(s.pinch - web); s.web = web
