@@ -11,9 +11,9 @@ CANAL = (159.0, 238.0)                       # the opening of the ear canal on s
 A = np.array([.50, -.866]); N = np.array([.866, .50])   # the hand axis (toward the ear) and its normal (thumb is on -N)
 
 RAMP = dict(
-    skin=['#3f1620', '#6e2a2c', '#a0463c', '#c76a52', '#e39074', '#f4b696', '#fdd8be'],
+    skin=['#6b2f2c', '#b96a54', '#d98f72', '#f2b898', '#f2b898', '#fbd8c0'],
     lip=['#6e2430', '#a84050', '#cc6468', '#e28a86', '#f0a8a0'],
-    hair=['#120b0b', '#23140f', '#382116', '#51301f', '#6c432b', '#8a5a3a'],
+    hair=['#0c0707', '#170e0c', '#170e0c', '#241612', '#3a251b', '#5a3b29'],
     nail=['#b9837a', '#e3b3a6', '#f7d8cd', '#fff0ea'],
     shirt=['#16323a', '#1f4a54', '#2c6670', '#3f8690', '#5aa6ad', '#86c6c8'],
     stick=['#8088a0', '#b9c0d0', '#e4e8f0', '#ffffff'],
@@ -198,7 +198,7 @@ class Head:
         if towel is not None:
             c = np.array(towel, float)
             s.hand(h, c + np.array([-2.0, 34.0]), hold=None); s.towel(h, c)
-        return h.render()
+        return h.render(ink=(30, 14, 16), crease=1.15, shadow=.5, ao=.35)
 
 if __name__ == '__main__':
     import sys

@@ -26,3 +26,18 @@ Videos in the "8-bit science" style, made only with code. Michael's bar (14.12):
 - Real proportions (a hand is about as long as the face; an ear spans brow to nose base).
 - Check every scene zoomed in before rendering; look at stills, fix, then render.
 - No voice needed: the labels carry the story, so these cost no ElevenLabs credits.
+
+## Character look (learned 14.12 from two more reference reels: brain freeze, push-ups)
+- Characters are **ink and cel**, like manhwa panels in pixels: a near-black warm ink line around every silhouette
+  (lit side too), and ink in the grooves (eyelids, nostril, mouth, the inside of the ear, between fingers, jaw).
+  In px4: `render(ink=(30, 14, 16), crease=1.15)`; creases are found from the concavity of the height field.
+- Skin uses few tones: base, one warm shadow, a deep tone for holes, a small highlight. Shadow shapes are graphic
+  (under the jaw, under the nose, eye socket, cast shadow of the hand), not soft gradients.
+- Hair is a dark mass with a few lighter streaks that follow the growth direction, and a clumped silhouette.
+- Eyes carry the expression: a thick upper lid line, visible white, iris with a 1 px highlight, brow close to the eye.
+- Dither only where a shadow fades into light or for an x-ray / see-through effect, never as general texture.
+- Backgrounds are quiet and low contrast (walls, floor, dusk) so the character reads first; the day meadow is the
+  exception for outdoor topics.
+- Staging: the character acts out the topic in the first second (hands to the head, a push-up), three-quarter views
+  when the face matters, then the camera dives into the cross section. Every label has a second line in colour with
+  a number or status ("CLEANUP: +16 / 16 CLEARED"), and a progress bar under the day counter.

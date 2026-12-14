@@ -31,6 +31,7 @@ class HF:
         s.col = np.zeros((h, w, 3), np.uint8)             # the unlit background
         s.ramps, s.props = [], []
         s.post = []                                       # flat decals painted after lighting: (mask, rgb)
+        s.noline = np.zeros((h, w), bool)                  # pixels that never take ink (e.g. soft materials)
     # ----- materials -----
     def mat(s, ramp, spec=0.0, shin=24, lit=1.0):
         s.ramps.append(np.array([hexrgb(c) for c in ramp], np.uint8)); s.props.append((spec, shin, lit)); return len(s.ramps) - 1
@@ -82,7 +83,7 @@ class HF:
     def decal(s, mask, mat): m = mask & (s.M >= 0); s.M[m] = mat
     def flat(s, mask, rgb): s.post.append((mask, hexrgb(rgb) if isinstance(rgb, str) else rgb))
     # ----- lighting -----
-    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False):
+    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None):
         Z = s.Z; fg = s.M >= 0
         L = np.array(light, np.float32); L /= np.linalg.norm(L)
         Zc = np.where(fg, Z, np.where(fg, Z, 0).min() - 4 if fg.any() else 0)
@@ -135,6 +136,21 @@ class HF:
                 if not m.any(): continue
                 out[m & dark] = R[0]
                 ms = m & soft; out[ms] = R[np.clip(lvl[ms] - 2, 0, len(R) - 1)]
+        if crease is not None:                               # line art in the grooves: where the surface is sharply concave
+            lap = gaussian_filter(Zc, .8, mode='nearest')
+            lap = (np.roll(lap, 1, 0) + np.roll(lap, -1, 0) + np.roll(lap, 1, 1) + np.roll(lap, -1, 1) - 4 * lap)
+            cr = fg & (lap > crease) & ~s.noline
+            for i, R in enumerate(s.ramps):
+                m = (s.M == i) & cr
+                if m.any(): out[m] = R[0] if ink is None else ink
+        if ink is not None:                                  # inked silhouettes on every side, as in hand-drawn cel art
+            thr = 3.4; e = np.zeros((s.h, s.w), bool)
+            for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                nb = np.full_like(Zc, 1e4)
+                ys0, ys1 = max(0, -dy), min(s.h, s.h - dy); xs0, xs1 = max(0, -dx), min(s.w, s.w - dx)
+                nb[ys0:ys1, xs0:xs1] = Zc[ys0 + dy:ys1 + dy, xs0 + dx:xs1 + dx]
+                e |= fg & (Zc - nb > thr)
+            out[e & ~s.noline] = ink
         for mask, rgb in s.post: out[mask] = rgb
         return out
 
