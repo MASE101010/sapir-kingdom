@@ -31,12 +31,14 @@ class HF:
         s.yy, s.xx = np.mgrid[0:h, 0:w].astype(np.float32)
         s.Z = np.full((h, w), -1e4, np.float32); s.M = np.full((h, w), -1, np.int16)
         s.col = np.zeros((h, w, 3), np.uint8)             # the unlit background
-        s.ramps, s.props = [], []
+        s.ramps, s.props, s.levels = [], [], {}
         s.post = []                                       # flat decals painted after lighting: (mask, rgb)
         s.noline = np.zeros((h, w), bool)                  # pixels that never take ink (e.g. soft materials)
     # ----- materials -----
-    def mat(s, ramp, spec=0.0, shin=24, lit=1.0):
-        s.ramps.append(np.array([hexrgb(c) for c in ramp], np.uint8)); s.props.append((spec, shin, lit)); return len(s.ramps) - 1
+    def mat(s, ramp, spec=0.0, shin=24, lit=1.0, levels=None):
+        s.ramps.append(np.array([hexrgb(c) for c in ramp], np.uint8)); s.props.append((spec, shin, lit))
+        if levels is not None: s.levels[len(s.ramps) - 1] = levels
+        return len(s.ramps) - 1
     # ----- geometry helpers (masks and height fields) -----
     def poly(s, pts, smooth=2):
         p = chaikin(pts, smooth) if smooth else np.asarray(pts, float)
@@ -85,7 +87,13 @@ class HF:
     def decal(s, mask, mat): m = mask & (s.M >= 0); s.M[m] = mat
     def flat(s, mask, rgb): s.post.append((mask, hexrgb(rgb) if isinstance(rgb, str) else rgb))
     # ----- lighting -----
-    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None, dither=0.0):
+    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None, dither=0.0, down=1, rim=False):
+        if down > 1:                                         # big pixels: shade a coarser copy of the scene, then repeat every pixel
+            d_ = down; q = HF(s.w // d_, s.h // d_)
+            q.Z = s.Z[::d_, ::d_] / d_; q.M = s.M[::d_, ::d_].copy(); q.col = s.col[::d_, ::d_].copy(); q.noline = s.noline[::d_, ::d_].copy()
+            q.ramps, q.props, q.levels = s.ramps, s.props, s.levels; q.post = [(m_[::d_, ::d_], c_) for m_, c_ in s.post]
+            o_ = q.render(light, amb, shadow, ao, outline, max(8, steps // d_), checker, ink, crease, dither, 1, rim)
+            return np.repeat(np.repeat(o_, d_, 0), d_, 1)
         Z = s.Z; fg = s.M >= 0
         L = np.array(light, np.float32); L /= np.linalg.norm(L)
         Zc = np.where(fg, Z, np.where(fg, Z, 0).min() - 4 if fg.any() else 0)
@@ -115,11 +123,13 @@ class HF:
         for i, R in enumerate(s.ramps):
             m = s.M == i
             if not m.any(): continue
-            spec, shin, lit = s.props[i]
+            spec, shin, lit = s.props[i][:3]; levels = s.levels.get(i)
             vv = np.clip((v if lit == 1 else amb + (v - amb) * lit) + spec * sp ** shin * (~occ), 0, .9999)
             f = vv * len(R); l = np.floor(f).astype(np.int16)
             if checker: fr = f - l; l = l + ((fr > .86) & chk) - ((fr < .14) & ~chk)
             if dither: l = np.floor(f + (BAYER[s.yy.astype(int) % 4, s.xx.astype(int) % 4] - .5) * dither).astype(np.int16)   # ordered dithering: soft gradients from few tones
+            if levels is not None:                             # hand-picked thresholds: a wide flat base tone, a narrow shade and a narrow highlight, as a pixel artist paints
+                l = np.searchsorted(np.asarray(levels, np.float32), vv + (BAYER[s.yy.astype(int) % 4, s.xx.astype(int) % 4] - .5) * dither * .09).astype(np.int16)
             lvl[m] = np.clip(l, 0, len(R) - 1)[m]
         if not dither:
             lvl2 = median_filter(lvl, size=3); same = median_filter(s.M, size=3) == s.M
@@ -134,12 +144,13 @@ class HF:
                 ys0, ys1 = max(0, -dy), min(s.h, s.h - dy); xs0, xs1 = max(0, -dx), min(s.w, s.w - dx)
                 nb[ys0:ys1, xs0:xs1] = Zc[ys0 + dy:ys1 + dy, xs0 + dx:xs1 + dx]
                 return fg & (Zc - nb > thr)
-            dark = jump(0, 1) | jump(1, 0); soft = (jump(0, -1) | jump(-1, 0)) & ~dark
+            sx_ = -1 if L[0] > 0 else 1                      # the dark line falls on the side away from the light
+            dark = jump(0, sx_) | jump(1, 0); soft = (jump(0, -sx_) | jump(-1, 0)) & ~dark
             for i, R in enumerate(s.ramps):
                 m = s.M == i
                 if not m.any(): continue
                 out[m & dark] = R[0]
-                ms = m & soft; out[ms] = R[np.clip(lvl[ms] - 2, 0, len(R) - 1)]
+                ms = m & soft; out[ms] = R[1] if rim else R[np.clip(lvl[ms] - 2, 0, len(R) - 1)]
         if crease is not None:                               # line art in the grooves: where the surface is sharply concave
             lap = gaussian_filter(Zc, .8, mode='nearest')
             lap = (np.roll(lap, 1, 0) + np.roll(lap, -1, 0) + np.roll(lap, 1, 1) + np.roll(lap, -1, 1) - 4 * lap)

@@ -15,19 +15,19 @@ R = random.Random(6)
 T_IN, T_FIX, T_OUT, T_END, DUR = 4.0, 16.0, 24.0, 29.6, 33.0
 
 # ---------------- the bed at night ----------------
-SHEET = ['#6f6250', '#85775f', '#9a8c72', '#ad9f84', '#bdb096', '#cbbfa6', '#d8cdb6']
+SHEET = ['#57493a', '#766751', '#8f806a', '#a8997f', '#bdaf95', '#d3c8b0']
 BLANKET = ['#1f2e1e', '#2c3f2a', '#3a5236', '#4a6644', '#5c7a54', '#718f66', '#8aa67c']
-SKIN = ['#6e2a1e', '#a54a34', '#c86848', '#e08660', '#ee9a72', '#f6aa82', '#fcbc96', '#ffd4b2']
+SKIN = ['#3e170e', '#96402a', '#d67c56', '#f2a67c', '#fdcaa4']
 NAILC = ['#c98672', '#eeb49e', '#fcd6c4', '#fff0e6']
 TX = lambda x, y: ((x - 135) * .8 + 126, (y - 99) * .8 + 64)
-LEFT = [(39, 99), (49, 124), (56, 150), (69, 180), (88, 210), (109, 240), (122, 270), (126, 296), (116, 315), (114, 334), (124, 349), (142, 366), (157, 386), (171, 409), (182, 426)]
-RIGHT = [(238, 408), (224, 382), (206, 349), (192, 319), (183, 292), (175, 270), (166, 240), (160, 210), (157, 180), (151, 150), (145, 124), (136, 99)]
-TOES = [((174, 410), (200, 433), 11.5), ((191, 405), (214, 427), 8.4), ((204, 399), (224, 420), 7.8), ((214, 393), (231, 412), 7.2), ((223, 386), (237, 402), 6.6)]
+LEFT = [(39, 99), (49, 124), (56, 150), (69, 180), (88, 210), (109, 240), (122, 270), (126, 296), (116, 315), (114, 334), (124, 349), (142, 366), (155, 384), (163, 398)]
+RIGHT = [(231, 392), (224, 380), (206, 349), (192, 319), (183, 292), (175, 270), (166, 240), (160, 210), (157, 180), (151, 150), (145, 124), (136, 99)]
+TOES = [((171, 403), (199, 432), 12.5), ((188, 398), (214, 427), 9.2), ((201, 392), (225, 420), 8.4), ((212, 386), (232, 411), 7.8), ((221, 380), (238, 401), 7.2)]
 def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0.0):
     """the leg as in the reference: seen from above, calf to the left, the foot's back toward us. Contour first (the silhouette
     is what makes a leg a leg), then the forms inside it: calf belly, shin bone, ankle bones, tendons, toes"""
     h = HF(W, H); X, Y = h.xx.astype(np.float32), h.yy.astype(np.float32)
-    sheet = h.mat(SHEET); bl = h.mat(BLANKET); skin = h.mat(SKIN); nail = h.mat(NAILC, spec=.4, shin=30)
+    sheet = h.mat(SHEET, levels=[.14, .30, .47, .66, .86]); bl = h.mat(BLANKET); skin = h.mat(SKIN, spec=.42, shin=22, levels=[.05, .17, .50, .975]); nail = h.mat(['#3e170e', '#96402a', '#e39672', '#f9c0a0', '#ffe2cc'], spec=.6, shin=14, levels=[.05, .17, .40, .80])
     rs = random.Random(3); z = np.zeros((H, W), np.float32)
     for k in range(26):                                                  # wrinkles of the sheet: long soft ridges
         cx, cy = rs.uniform(0, W), rs.uniform(90, H); an = rs.uniform(-.5, .25); L, wd = rs.uniform(22, 60), rs.uniform(2.2, 4.5)
@@ -60,7 +60,7 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0
     curl = .3 * cramp
     for i, (tb, tp, r) in enumerate(TOES):                               # toes, each a small cylinder with a nail
         a_ = np.array(P(tb, True)); b_ = np.array(P(tp, True)); b_ = a_ + (b_ - a_) * (1 - curl) * fs ** .5
-        m_, hh_ = h.capsule(a_, b_, r * .92, r * .86); h.add(m_, hh_ * .9, skin, z0=12 - i * 1.2)
+        m_, hh_ = h.capsule(a_, b_, r * .92, r * .86); h.add(m_, hh_ * .9, skin, z0=6 + i * 5.2)
         nm = (h.ell(*(a_ + (b_ - a_) * .9), r * .46, r * .34, .75) < 1) & m_ & (h.M == skin); h.M[nm] = nail
     # the blanket: thick, folded, with a paler hem
     bpts = [(-10, -10), (150, -10), (166, 30), (170, 66), (160, 84), (140, 78), (100, 72), (52, 84), (-10, 104)]
@@ -69,7 +69,7 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0
     h.add(bm, hb, bl)
     st, _ = h.seg_dist([(166, 30), (170, 66), (160, 84), (140, 78), (100, 72), (52, 84), (-10, 104)])
     hem = bm & (st < 6.5); h.Z[hem] += 2.5 * np.sin(np.clip(st[hem] / 6.5, 0, 1) * math.pi)
-    img = h.render(amb=.36, shadow=.42, ao=.6, crease=2.4, dither=1.0).astype(np.float32)
+    img = h.render(light=(.52, -.48, .70), amb=.40, shadow=.46, ao=.5, crease=2.6, dither=.45, down=2, rim=True).astype(np.float32)
     img[hem & (np.abs(st - 3.2) < 1.3)] = img[hem & (np.abs(st - 3.2) < 1.3)] * .55 + np.array([150, 176, 136]) * .45
     if cramp > 0:                                                        # the cramped calf flushes red
         al = (X - C[0]) * .44 + (Y - C[1]) * .90; ac = (X - C[0]) * .90 - (Y - C[1]) * .44
@@ -189,7 +189,7 @@ def muscle(t, c=0.0, ca=0.0, fire=0.0, flow=1.0, hurt=0.0):
                 for an in (-1.9, -1.57, -1.2):
                     x, y = int(121 + dx + 10 * math.cos(an)), int(WY0 - 4 - 10 * math.sin(-an)); 
                     p.img[max(0, y - 16):y - 12, x] = (255, 255, 255)
-    return p.img
+    return np.repeat(np.repeat(p.img[1::2, 1::2], 2, 0), 2, 1)
 
 def arrows(o, y, k, inward=False):
     if k <= 0: return

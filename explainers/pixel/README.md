@@ -54,3 +54,16 @@ Every title, label, HUD and the subject of the shot stays inside `px4.SAFE` (nat
 64..888 x 264..1432 on a 1080x1920 frame): clear of the top bar, the caption and audio rows at the bottom and the
 button column on the right of Reels / TikTok / Shorts. Check with `--safe` (tints the unsafe area) before rendering.
 Cross sections keep their key anatomy (here: the eardrum) left of x = 222.
+
+## What the reference does (measured 15.12 on the @8bit_sciences leg frame) and how px4 now does it
+
+- Native canvas 135x240 (the pixel grid repeats every 5.33 px on a 720 px frame), half of ours: `render(down=2)` shades a
+  half-size copy of the scene and repeats each pixel, so scenes stay authored at 270x480.
+- Four or five tones per material, not a smooth ramp: one wide flat base, a narrow shade band on the side away from the
+  light, a narrow highlight streak along ridges (shin, tendons), a dark red-brown outline. `mat(levels=[...])` sets the
+  thresholds by hand; `dither` only softens the border between two bands.
+- The outline is dark on the shadow side and a lighter tone on the lit side (`rim=True`); the light comes from the lamp,
+  upper right, so the cast shadow falls lower left.
+- A body part starts from its contour (traced from anatomy), then forms are raised inside it: calf belly, shin crest,
+  ankle bones, tendons. The silhouette is what makes it read.
+- Still weaker than the reference: toes (they read as a block), veins and tendon drawing on the foot, the section art.
