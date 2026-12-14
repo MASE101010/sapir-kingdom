@@ -1,0 +1,28 @@
+# Pixel science engine (px4)
+
+Videos in the "8-bit science" style, made only with code. Michael's bar (14.12): better than the reference reel,
+4K, an anatomically believable subject, crisp readable Hebrew.
+
+## How it works
+1. **Model, don't paint.** Every object is a height field (how far each pixel rises toward the viewer) added to a
+   shared z-buffer (`HF.add`). Shapes come from polygons, capsules, tubes along curves, gaussian bumps and
+   `inflate(mask, R)`. Anatomy is built from its real parts (the ear: helix, antihelix with two crura, scapha,
+   triangular fossa, concha, tragus, antitragus, lobule, canal; the hand: forearm, back with knuckles and tendons,
+   thumb, index with creases and nails, three curled fingers).
+2. **One light, real physics** (`HF.render`): Lambert from the normals, cast shadows marched across the height
+   field, ambient occlusion from the local height deficit, specular for glossy materials.
+3. **Pixel-art finish:** the light is quantised into each material's hue-shifted ramp (5 to 7 tones), a 3x3 median
+   removes speckles, outlines appear only at depth jumps (darkest tone on the shadow side).
+4. **Crisp overlay** (`Overlay`): titles, labels with leader lines and the time HUD are drawn at output resolution
+   with Rubik (fonts/), never pixelated. Sizes are in 1080p units, so 4K and Full HD look the same.
+5. Native canvas 270x480, nearest-neighbour upscale: `--scale 8` = 2160x3840 (4K), `--scale 4` = 1080x1920.
+
+## Files
+- `px4.py` the engine. `px3.py` flat cel painting helpers (used for the layered cross sections).
+- `head4.py` the outdoor close-up (head, ear, hand with swab, towel). `python3 head4.py OUT` writes look-dev stills.
+- `ear4.py` the video "מה קורה באוזן כשמנקים עם מקלון". `python3 ear4.py OUT --frames 1.5,9` for stills.
+
+## Rules learned from Michael
+- Real proportions (a hand is about as long as the face; an ear spans brow to nose base).
+- Check every scene zoomed in before rendering; look at stills, fix, then render.
+- No voice needed: the labels carry the story, so these cost no ElevenLabs credits.
