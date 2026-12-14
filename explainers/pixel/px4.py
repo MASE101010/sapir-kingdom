@@ -72,6 +72,20 @@ class HF:
         t = np.clip(((s.xx - ax) * dx + (s.yy - ay) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1)
         d = np.hypot(s.xx - (ax + t * dx), s.yy - (ay + t * dy)); r = r0 + (r1 - r0) * t
         return d <= r, np.sqrt(np.clip(r * r - d * d, 0, None))
+    def limb(s, axis, left, right, k=.6, smooth=2):
+        """a limb from its skeleton: stations along an axis with the half-width to each side (measured from anatomy).
+        Returns (mask, height, t): a rounded cross-section everywhere (no flat top), t = 0..1 along the axis"""
+        ax = np.asarray(axis, float); pl, pr = [], []
+        for i in range(len(ax)):
+            d = ax[min(i + 1, len(ax) - 1)] - ax[max(i - 1, 0)]; d = d / (np.linalg.norm(d) + 1e-9); p = np.array([-d[1], d[0]])
+            pl.append(tuple(ax[i] + p * left[i])); pr.append(tuple(ax[i] - p * right[i]))
+        mask = s.poly(pl + pr[::-1], smooth)
+        dist, par = s.seg_dist(chaikin([tuple(a) for a in ax], 2, closed=False))
+        seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ax, axis=0), axis=1))]; seg = seg / seg[-1]
+        w = np.interp(par, seg, (np.asarray(left, float) + np.asarray(right, float)) / 2)
+        from scipy.ndimage import distance_transform_edt
+        e = distance_transform_edt(mask)
+        return mask, k * np.sqrt(np.clip(w * w - np.clip(w - e, 0, None) ** 2, 0, None)), par
     @staticmethod
     def inflate(mask, R, k=1.0):
         d = distance_transform_edt(mask); q = np.clip(d / R, 0, 1)
@@ -87,12 +101,12 @@ class HF:
     def decal(s, mask, mat): m = mask & (s.M >= 0); s.M[m] = mat
     def flat(s, mask, rgb): s.post.append((mask, hexrgb(rgb) if isinstance(rgb, str) else rgb))
     # ----- lighting -----
-    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None, dither=0.0, down=1, rim=False):
+    def render(s, light=(-.50, -.55, .67), amb=.30, shadow=.42, ao=.55, outline=True, steps=44, checker=False, ink=None, crease=None, dither=0.0, down=1, rim=False, soft=0.0):
         if down > 1:                                         # big pixels: shade a coarser copy of the scene, then repeat every pixel
             d_ = down; q = HF(s.w // d_, s.h // d_)
             q.Z = s.Z[::d_, ::d_] / d_; q.M = s.M[::d_, ::d_].copy(); q.col = s.col[::d_, ::d_].copy(); q.noline = s.noline[::d_, ::d_].copy()
             q.ramps, q.props, q.levels = s.ramps, s.props, s.levels; q.post = [(m_[::d_, ::d_], c_) for m_, c_ in s.post]
-            o_ = q.render(light, amb, shadow, ao, outline, max(8, steps // d_), checker, ink, crease, dither, 1, rim)
+            o_ = q.render(light, amb, shadow, ao, outline, max(8, steps // d_), checker, ink, crease, dither, 1, rim, soft / d_)
             return np.repeat(np.repeat(o_, d_, 0), d_, 1)
         Z = s.Z; fg = s.M >= 0
         L = np.array(light, np.float32); L /= np.linalg.norm(L)
@@ -115,7 +129,8 @@ class HF:
             occ |= src > Zc + rise * t + 1.6
         aov = np.clip((gaussian_filter(Zc, 3.0) - Zc) / 7.0, 0, 1)
         v = amb + (1 - amb) * lam
-        v = np.where(occ, v * (1 - shadow), v) - ao * aov
+        if soft: v = v * (1 - shadow * np.clip(gaussian_filter(occ.astype(np.float32), soft) * 1.25, 0, 1)) - ao * aov   # a penumbra the dither can draw
+        else: v = np.where(occ, v * (1 - shadow), v) - ao * aov
         Hh = L + np.array([0, 0, 1], np.float32); Hh /= np.linalg.norm(Hh)
         sp = np.clip((-gx * Hh[0] - gy * Hh[1] + Hh[2]) / n, 0, 1)
         out = s.col.copy(); lvl = np.zeros((s.h, s.w), np.int16)

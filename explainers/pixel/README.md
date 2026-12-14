@@ -67,3 +67,15 @@ Cross sections keep their key anatomy (here: the eardrum) left of x = 222.
 - A body part starts from its contour (traced from anatomy), then forms are raised inside it: calf belly, shin crest,
   ankle bones, tendons. The silhouette is what makes it read.
 - Still weaker than the reference: toes (they read as a block), veins and tendon drawing on the foot, the section art.
+
+## Fourteen differences found against the reference leg (15.12) and the rule each one became
+
+1 silhouette: a limb is its axis plus the measured half-width to each side (`HF.limb`), never a tube. 2 highlight: a narrow
+streak from specular light on a ridge (shin crest, tendons), base tone capped below the highlight threshold (`lit=.86`).
+3 ankle: narrow, with the bone as a bump and a hollow beside the heel cord. 4 heel: part of the width profile. 5 toes: five
+separate cylinders, dark lines drawn between them, small nails. 6 blanket: fold ridges running to the hem. 7 hem: its own
+lighter material with a stitch line. 8 sheet: few long wrinkles, darker greyer ramp. 9 shadows: blurred occlusion (`soft`)
+so the dither can draw a penumbra; the blanket shades the top of the leg. 10 lamp: three tones and a dithered halo.
+11 clock: pixel digits on the same grid, not a font. 12 room: table top, drawer, the lit rim of the mattress.
+13 framing: the subject fills the frame; only text has to stay in the safe zone. 14 outline: dark on the shadow side,
+a lighter tone on the lit side.
