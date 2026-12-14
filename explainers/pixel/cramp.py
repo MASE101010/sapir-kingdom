@@ -60,15 +60,15 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0
         hg = hg - cramp * 3.0 * np.exp(-((ac - 3 - al * .1) / 2.2) ** 2) * (ext > .05) + cramp * 1.0 * np.sin(ac * .5 + al * .16) * ext
     h.add(leg, hg, skin, z0=7)
     curl = .3 * cramp
-    ends = []
+    ends = []; toesm = np.zeros((H, W), bool); nails = np.zeros((H, W), bool); seps = np.zeros((H, W), bool)
     for i, (tb, tp, r) in enumerate(TOES):
         a_ = np.array(P(tb)); b_ = np.array(P(tp)); b_ = a_ + (b_ - a_) * (1 - curl) * fs ** .5; ends.append((a_, b_, r))
-        m_, hh_ = h.capsule(a_, b_, r, r * .9); h.add(m_, hh_ * .75, skin, z0=9 + i * .6)
-        nm = (h.ell(*(a_ + (b_ - a_) * .84), r * .5, r * .36, .8) < 1) & m_ & (h.M == skin); h.M[nm] = nail
+        m_, hh_ = h.capsule(a_, b_, r, r * .9); h.add(m_, hh_ * .75, skin, z0=9 + i * .6); toesm |= m_
+        nails |= (h.ell(*(a_ + (b_ - a_) * .88), r * .42, r * .30, .8) < 1) & m_
     for i in range(4):                                                                                       # the dark line between two toes, as an artist draws it
         (a0, b0_, r0), (a1, b1_, r1) = ends[i], ends[i + 1]
         w0 = r0 / (r0 + r1); p0_ = a0 + (a1 - a0) * w0; p1_ = b0_ + (b1_ - b0_) * w0
-        d_, _ = h.seg_dist([tuple(p0_ + (p1_ - p0_) * .22), tuple(p0_ + (p1_ - p0_) * .74)]); h.flat((d_ < 1.0) & (h.M >= skin), SKIN[0 if i < 2 else 1])
+        d_, _ = h.seg_dist([tuple(p0_ + (p1_ - p0_) * .50), tuple(p0_ + (p1_ - p0_) * .96)]); seps |= d_ < 1.1
     # ----- the blanket: heavy folds running down to a thick hem -----
     bpts = [(-10, -10), (150, -10), (184, 56), (206, 140), (203, 172), (188, 176), (168, 140), (136, 108), (92, 92), (40, 90), (-10, 106)]
     hemline = bpts[3:]
@@ -80,8 +80,29 @@ def bed(cramp=0.0, stretch=0.0, hand=0.0, night=True, spark=0.0, aim=0.0, tsec=0
     hem = bm & (st < 8); h.M[hem] = hemm; h.Z[hem] = (46 + 6 + 4.5 * np.sqrt(np.clip(1 - ((st - 4) / 4) ** 2, 0, 1)))[hem]
     h.flat(hem & (np.abs(st - 6.2) < 1.0) & (((X + Y) // 2) % 4 < 2), HEM[1])                                # the stitching
     img = h.render(light=(.52, -.48, .70), amb=.40, shadow=.5, ao=.5, crease=3.6, dither=.9, down=2, rim=True, soft=3.0).astype(np.float32)
-    near = np.clip(1 - st / 26, 0, 1) * (h.M == skin)                                                        # the blanket shades the top of the leg
-    img = img * (1 - .42 * near[..., None]) + np.array([60, 14, 0]) * (.10 * near[..., None])
+    # ----- the leg is painted the way a pixel artist paints it, not lit: a flat base, one shade band on the side away
+    # from the lamp, a few highlight strokes on the ridges, short inner lines, a two-tone outline. Clean shapes, no noise -----
+    vis = (h.M == skin)[::2, ::2]; full = (leg | toesm)[::2, ::2]; hh2, ww2 = full.shape
+    def sh(m, dx, dy):
+        o = np.zeros_like(m); o[max(0, dy):hh2 + min(0, dy), max(0, dx):ww2 + min(0, dx)] = m[max(0, -dy):hh2 - max(0, dy), max(0, -dx):ww2 - max(0, dx)]; return o
+    def stroke(pts, r0, r1): return (h.tube(pts, r0, 1.0, fade=lambda q: 1 - (1 - r1 / r0) * q) > 0)[::2, ::2]
+    idx = np.full((hh2, ww2), 3)
+    band = full & ~sh(full, 5, -3); band |= full & ~sh(full, 9, -4) & (par < .42)[::2, ::2]                   # wider on the calf
+    band |= stroke([P((138, 252)), P((143, 278)), P((151, 300))], 2.6, 1.4)                                  # the hollow beside the heel cord
+    band |= stroke([P((152, 297)), P((159, 301)), P((166, 295))], 1.6, 1.2)                                  # under the ankle bone
+    if cramp > .4:
+        for o_ in (-13, -3, 8): band |= stroke([(C[0] + o_ - 6, C[1] - 26), (C[0] + o_, C[1]), (C[0] + o_ + 9, C[1] + 30)], 1.5, 1.0)   # taut fibres
+    idx[band] = 2; idx[(st < 22)[::2, ::2]] = 2
+    chk = (np.add.outer(np.arange(hh2), np.arange(ww2)) % 2 == 0); s2 = idx == 2
+    idx[(idx == 3) & (sh(s2, 1, 0) | sh(s2, -1, 0) | sh(s2, 0, 1) | sh(s2, 0, -1)) & chk] = 2                 # one dithered row softens the border
+    hi = stroke([(126, 128), (133, 182), (147, 250), (155, 286)], 4.4, 1.5) | stroke([P((171, 318)), P((184, 350)), P((195, 382))], 3.4, 1.4) \
+        | stroke([P((163, 332)), P((172, 356)), P((180, 378))], 1.5, 1.0) | (h.ell(*P((159, 289)), 3.6, 4.6) < 1)[::2, ::2] | nails[::2, ::2]
+    idx[hi & (idx == 3)] = 4
+    idx[(st < 9)[::2, ::2]] = 1; idx[seps[::2, ::2]] = 1
+    inner = sh(full, 1, 0) & sh(full, -1, 0) & sh(full, 0, 1) & sh(full, 0, -1); ol = full & ~inner
+    idx[ol] = 1; idx[ol & (~sh(full, 1, 0) | ~sh(full, 0, -1))] = 0
+    pal_ = np.array([[int(c[k:k + 2], 16) for k in (1, 3, 5)] for c in SKIN], np.float32)
+    up = np.repeat(np.repeat(pal_[idx], 2, 0), 2, 1); vm = np.repeat(np.repeat(vis, 2, 0), 2, 1); img[vm] = up[vm]
     if cramp > 0:
         al = (X - C[0]) * .32 + (Y - C[1]) * .95; ac = (X - C[0]) * .95 - (Y - C[1]) * .32
         wgt_ = np.clip(1.3 - (al / 70) ** 2 - (ac / 52) ** 2, 0, 1) * cramp * .5 * (h.M == skin)
