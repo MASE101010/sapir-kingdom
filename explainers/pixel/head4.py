@@ -155,17 +155,17 @@ class Head:
         # the head just behind the ear: a hairless strip of skin, as on a real short haircut
         return mask
     # ----- the hand -----
-    def hand(s, h, P, hold='swab', elev=115, roll=55, pitch=10, off=(-10.0, 44.0)):
+    def hand(s, h, P, hold='swab', elev=120, roll=50, pitch=10, off=(-7.0, 54.0), cm=11):
         """the left hand, built by hand3 from its skeleton. With a swab, P is the swab's tip and the pinch sits `off` away;
         without, P is where the knuckles of the fist go"""
         m = s.m; P = np.asarray(P, float)
         if hold == 'swab':
-            hd = Hand('pen', cm=11).view(elev, roll, pitch)
+            hd = Hand('pen', cm=cm).view(elev, roll, pitch)
             hd.put(hd.pinch, (P[0] + off[0], P[1] + off[1], 0.0))
             hd.draw(h, m['skin'], m['nail'], z0=64.0)
             hd.swab(h, m['stick'], m['cotton'], (P[0], P[1], 31.0), z0=64.0, back=1.0)
         else:
-            hd = Hand('fist', cm=11).view(elev, roll, pitch)
+            hd = Hand('fist', cm=cm).view(elev, roll, pitch)
             hd.put(hd.f['middle']['p'][1], (P[0], P[1], 0.0))
             hd.draw(h, m['skin'], m['nail'], z0=50.0)
     def towel(s, h, c):
