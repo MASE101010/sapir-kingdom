@@ -20,6 +20,9 @@ Videos in the "8-bit science" style, made only with code. Michael's bar (14.12):
 ## Files
 - `px4.py` the engine. `px3.py` flat cel painting helpers (used for the layered cross sections).
 - `head4.py` the outdoor close-up (head, ear, hand with swab, towel). `python3 head4.py OUT` writes look-dev stills.
+- `hand3.py` the hand: a skeleton in centimetres (bone lengths, joint angles, thumb by inverse kinematics, nails on the
+  dorsal side), projected from any side as 3D capsules. Poses: pen, fist, relaxed. Never draw a hand as a 2D shape again
+  (Michael, 14.12: "this is not what a normal hand looks like, and not in these directions").
 - `ear4.py` the video "מה קורה באוזן כשמנקים עם מקלון". `python3 ear4.py OUT --frames 1.5,9` for stills.
 
 ## Rules learned from Michael

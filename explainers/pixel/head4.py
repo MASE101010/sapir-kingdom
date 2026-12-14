@@ -5,6 +5,7 @@
 import math, random
 import numpy as np
 from px4 import HF, ease
+from hand3 import Hand
 
 W, H = 270, 480
 CANAL = (159.0, 238.0)                       # the opening of the ear canal on screen
@@ -13,7 +14,7 @@ A = np.array([.50, -.866]); N = np.array([.866, .50])   # the hand axis (toward 
 RAMP = dict(
     skin=['#6b2f2c', '#b96a54', '#d98f72', '#f2b898', '#f2b898', '#fbd8c0'],
     lip=['#6e2430', '#a84050', '#cc6468', '#e28a86', '#f0a8a0'],
-    hair=['#0c0707', '#170e0c', '#170e0c', '#241612', '#3a251b', '#5a3b29'],
+    hair=['#0a0606', '#120b09', '#1a100d', '#1a100d', '#2b1b14', '#4d3324'],
     nail=['#b9837a', '#e3b3a6', '#f7d8cd', '#fff0ea'],
     shirt=['#16323a', '#1f4a54', '#2c6670', '#3f8690', '#5aa6ad', '#86c6c8'],
     stick=['#8088a0', '#b9c0d0', '#e4e8f0', '#ffffff'],
@@ -101,18 +102,27 @@ class Head:
               (148, 202), (160, 184), (176, 180), (192, 190), (202, 214), (206, 250), (212, 300), (224, 324), (300, 328), (300, 20), (40, 20)]
         hair = h.poly(hl, 2) & head
         phi = np.arctan2(Y - 20, X - 300); rr = np.hypot(X - 300, Y - 20)
-        st = 1.0 * np.sin(phi * 70 + 1.6 * np.sin(rr / 13)) + 1.4 * np.sin(phi * 17 + rr / 34)
+        st = .55 * np.sin(phi * 44 + 1.2 * np.sin(rr / 17)) + 1.5 * np.sin(phi * 13 + rr / 40)
         h.add(hair, hh + 2.6 + st + HF.inflate(hair, 9, .3), m['hair'])
-        brow = h.poly([(52, 186), (66, 180), (86, 179), (95, 185), (84, 187), (62, 191)], 2) & head
-        h.add(brow, hh + 1.4 + .8 * np.sin((X + Y) * 1.3), m['hair'])
-        # ----- the eye, seen from the side -----
-        eye = h.poly([(57, 202), (64, 198), (72, 198), (77, 204), (70, 207), (61, 207)], 1)
-        h.decal(eye & head, m['sclera'])
-        h.flat((h.ell(61, 202.5, 3.2, 4.2) < 1) & eye, '#3a2a22'); h.flat((h.ell(60.3, 202.5, 1.6, 2.4) < 1) & eye, '#0c0808')
-        h.flat((np.abs(Y - 199) < .6) & (X == 60), '#ffffff')
-        lid, _ = h.seg_dist([(54, 201), (60, 197.6), (70, 196.6), (79, 203)]); h.flat((lid < .75) & head, '#2a1512')
-        h.flat((X >= 52) & (X <= 55) & (np.abs(Y - 200 - (55 - X) * .6) < .6), '#1a0e0c')
-        h.flat((h.ell(37.5, 264, 3, 1.7, .3) < 1) & head, '#4a1a20')      # nostril
+        brow = h.poly([(48, 185), (58, 178), (74, 175), (90, 178), (99, 186), (86, 183), (66, 185), (52, 191)], 2) & head
+        h.add(brow, hh + 1.6 + .8 * np.sin((X * 1.1 + Y) * 1.3), m['hair'])
+        # ----- the eye in profile: the ball sits in the socket, the cornea leads, the lids wrap it as a wedge -----
+        eye = h.poly([(55, 200), (61, 196), (70, 196), (77, 200), (82, 206), (72, 210), (61, 210), (55, 206)], 1) & head
+        h.decal(eye, m['sclera']); h.Z[eye] = (hh + .8 * np.clip(1 - h.ell(64, 203, 12, 8), 0, 1))[eye]
+        iris = (h.ell(60.2, 203.2, 4.0, 6.2) < 1) & eye
+        h.flat(iris, '#7a4a22'); h.flat((h.ell(60.2, 203.2, 4.0, 6.2) > .62) & iris, '#3a200e')
+        h.flat((h.ell(59.2, 203.4, 1.9, 3.2) < 1) & eye, '#0c0606')
+        h.flat((X >= 59) & (X <= 60) & (Y >= 199) & (Y <= 200), '#ffffff')
+        h.flat(eye & (Y <= 198) & ~iris, '#b9b4bc')                                   # the lid's shadow on the white
+        lid, _ = h.seg_dist([(50, 199.5), (55, 198.6), (61, 195.2), (70, 194.8), (77, 198.6), (84, 206.4)])
+        h.flat((lid < 1.25) & head, '#1c0d0c')                                        # the upper lid and lashes, one thick line
+        h.flat((h.seg_dist([(50, 197.5), (53, 199.5)])[0] < .7), '#1c0d0c')
+        fold, _ = h.seg_dist([(57, 191.6), (66, 189.6), (76, 191.4), (85, 198)]); h.flat((fold < .6) & head, '#9a5040')
+        low, _ = h.seg_dist([(57, 209.6), (63, 211.2), (72, 211.0), (82, 207)]); h.flat((low < .6) & head, '#9a5040')
+        bag, _ = h.seg_dist([(60, 215.5), (70, 216.5), (79, 213)]); h.flat((bag < .5) & head, '#d98f72')
+        h.flat((h.ell(37.5, 264.5, 3.6, 1.9, .3) < 1) & head, '#3a1418')              # nostril
+        wing, _ = h.seg_dist([(49, 252), (53.5, 258), (53, 265), (48, 269)]); h.flat((wing < .6) & head, '#8a4034')
+        mouth, _ = h.seg_dist([(39.5, 302), (46, 301.2), (55, 302.6), (58, 304.5)]); h.flat((mouth < .7) & head, '#4a1820')
         # ----- the ear -----
         s.ear(h)
     def ear(s, h, O=(172.0, 233.0), E=82.0, rot=.20):
@@ -145,40 +155,19 @@ class Head:
         # the head just behind the ear: a hairless strip of skin, as on a real short haircut
         return mask
     # ----- the hand -----
-    def hand(s, h, P, hold='swab', K=1.8):
-        """P is the tip of the index finger; K scales the hand (1.8 = a real adult hand next to this head)"""
+    def hand(s, h, P, hold='swab', elev=115, roll=55, pitch=10, off=(-10.0, 44.0)):
+        """the left hand, built by hand3 from its skeleton. With a swab, P is the swab's tip and the pinch sits `off` away;
+        without, P is where the knuckles of the fist go"""
         m = s.m; P = np.asarray(P, float)
-        pt = lambda al, nu: tuple(P + K * (al * A + nu * N))
-        wrist = np.array(pt(-54, 15))
-        mk, hgt = h.capsule(tuple(wrist - 6 * K * A), (wrist[0] - 14, 560), 13.5 * K, 17 * K)
-        h.add(mk, hgt * .45, m['skin'], z0=33)
-        back = h.poly([pt(-28, -9), pt(-26, 31), pt(-40, 33), pt(-58, 29), pt(-62, 2), pt(-46, -9)], 2)
-        bh = HF.inflate(back, 10 * K, .7)
-        for (al, nu) in [(-30, -2), (-31, 8), (-33, 17), (-36, 25)]: bh += h.gauss(*pt(al, nu), 3.2 * K, 3.2 * K, 2.6)   # knuckles
-        bh -= h.tube([pt(-35, 3), pt(-52, 8)], 2.2 * K, 1.1) + h.tube([pt(-37, 13), pt(-54, 16)], 2.2 * K, 1.1)          # hollows between the tendons
-        h.add(back, bh, m['skin'], z0=35.5)
-        def finger(pts, radii, z0, creases=()):
-            for (a, b), (r0, r1) in zip(zip(pts[:-1], pts[1:]), zip(radii[:-1], radii[1:])):
-                mk, hg = h.capsule(pt(*a), pt(*b), r0 * K, r1 * K)
-                for (al, half) in creases:
-                    hg = hg - h.tube([pt(al, a[1] - half), pt(al, a[1] + half)], 1.5, 1.6, 0) - h.tube([pt(al - 1.6, a[1] - half * .7), pt(al - 1.6, a[1] + half * .7)], 1.2, .9, 0)
-                h.add(mk, hg * .8, m['skin'], z0=z0)
-        ang = math.atan2(A[1], A[0])
-        finger([(-30, -14), (-15, -13), (-1, -7.5)], [6.2, 5.4, 4.5], 30.5)                                      # thumb, behind the stick
-        tn = (h.ell(*pt(-3.2, -8.4), 3.4 * K, 2.6 * K, ang + .38) < 1) & (h.Z > 30.5 + 2.2 * K) & (h.M == m['skin'])
-        h.decal(tn, m['nail'])
         if hold == 'swab':
-            tip = np.array(CANAL) if s._tip is None else s._tip
-            mk, hg = h.capsule(pt(-12, -4), tuple(tip - 8 * A), 1.6)
-            h.add(mk, hg, m['stick'], z0=37.5)
-            mk, hg = h.capsule(tuple(tip - 12 * A), tuple(tip + 1.0 * A), 3.6, 3.2)
-            h.add(mk, hg + .6 * (((h.xx * 3 + h.yy * 5) % 7) == 0), m['cotton'], z0=36.5)
-        finger([(-30, -2), (-14, -3.5), (-5, -1), (2, 1.5)], [5.7, 5.0, 4.5, 3.9], 38.0, creases=[(-14, 5.5), (-5, 4.6)])   # index
-        nm = (h.ell(*pt(.6, 1.0), 3.3 * K, 2.5 * K, ang + .3) < 1) & (h.Z > 38.0 + 2.0 * K) & (h.M == m['skin'])
-        h.decal(nm, m['nail'])
-        finger([(-31, 8), (-15.5, 9)], [5.8, 5.3], 37.4); finger([(-33, 17), (-19.5, 18)], [5.4, 4.9], 36.8); finger([(-36, 25), (-25.5, 26)], [4.7, 4.2], 36.2)
-        for (al, nu, r) in [(-14, 9.5, 4.6), (-18, 18.5, 4.2), (-24, 26.5, 3.6)]:                                 # the folded middle phalanges, tucked under
-            mk, hg = h.capsule(pt(al, nu), pt(al - 9, nu + 2.5), r * K, r * .9 * K); h.add(mk, hg * .7, m['skin'], z0=32.5)
+            hd = Hand('pen', cm=11).view(elev, roll, pitch)
+            hd.put(hd.pinch, (P[0] + off[0], P[1] + off[1], 0.0))
+            hd.draw(h, m['skin'], m['nail'], z0=64.0)
+            hd.swab(h, m['stick'], m['cotton'], (P[0], P[1], 31.0), z0=64.0, back=1.0)
+        else:
+            hd = Hand('fist', cm=11).view(elev, roll, pitch)
+            hd.put(hd.f['middle']['p'][1], (P[0], P[1], 0.0))
+            hd.draw(h, m['skin'], m['nail'], z0=50.0)
     def towel(s, h, c):
         m = s.m; cx, cy = c
         pts = [(cx - 15, cy - 12), (cx - 2, cy - 17), (cx + 12, cy - 13), (cx + 18, cy - 1), (cx + 16, cy + 14), (cx + 20, cy + 40), (cx + 8, cy + 46),
@@ -194,10 +183,10 @@ class Head:
         if k_swab > 0:
             off = (1 - ease(k_swab)) * np.array([-50.0, 150.0])
             tipp = np.array(CANAL) + off; s._tip = tipp
-            s.hand(h, tipp - 62 * A + 7 * N)
+            s.hand(h, tipp)
         if towel is not None:
             c = np.array(towel, float)
-            s.hand(h, c + np.array([-2.0, 34.0]), hold=None); s.towel(h, c)
+            s.hand(h, c + np.array([-4.0, 30.0]), hold=None, elev=80, roll=10); s.towel(h, c)
         return h.render(ink=(30, 14, 16), crease=1.15, shadow=.5, ao=.35)
 
 if __name__ == '__main__':
@@ -207,4 +196,4 @@ if __name__ == '__main__':
     ims = [hd.frame(0), hd.frame(.55), hd.frame(1), hd.frame(0, towel=(184, 226))]
     S = np.concatenate(ims, 1)
     Image.fromarray(np.repeat(np.repeat(S, 4, 0), 4, 1)).save(f'{out}/head4.png')
-    e = ims[2][170:300, 96:226]; Image.fromarray(np.repeat(np.repeat(e, 8, 0), 8, 1)).save(f'{out}/ear_zoom.png')
+    e = ims[2][150:330, 20:200]; Image.fromarray(np.repeat(np.repeat(e, 8, 0), 8, 1)).save(f'{out}/ear_zoom.png')
