@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from px3 import Px
-from px4 import Overlay, zoom, ease
+from px4 import Overlay, zoom, ease, SAFE
 import head4
 
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
@@ -36,14 +36,14 @@ LUM = ['#1b0710', '#2a0c18', '#3a1322']
 hexa = lambda ramp: np.array([[int(c[k:k + 2], 16) for k in (1, 3, 5)] for c in ramp], np.uint8)
 
 # ---------------- the cross section, authored in "section units" (1 unit = K native pixels) ----------------
-DX = 182
+DX = 160                                   # the eardrum sits left of the right-hand buttons of the apps
 p0 = Px(W, H); X, Y = p0.xx / K, p0.yy / K
 yc = 212 + 4 * np.sin(X / 36)
 hh = 18 - 5 * np.clip(X / DX, 0, 1)
 off = Y - yc; a = np.abs(off)
 top = 118 + 5 * np.sin(X / 24) + 2 * np.sin(X / 9)
 tissue = Y > top
-_q = np.clip((104 - X) / 24, 0, 1); td = 8 + 14 * _q * _q * (3 - 2 * _q)      # thick skin over cartilage thins smoothly over bone
+_q = np.clip((92 - X) / 24, 0, 1); td = 8 + 14 * _q * _q * (3 - 2 * _q)      # thick skin over cartilage thins smoothly over bone
 ell = lambda cx, cy, rx, ry, rot=0.0: p0.ell(cx * K, cy * K, rx * K, ry * K, rot)
 ycat = lambda x: 212 + 4 * math.sin(x / 36)
 hhat = lambda x: 18 - 5 * min(1, max(0, x / DX))
@@ -67,10 +67,10 @@ def cells(p, mask, step, ramp, rnd, light=(-.6, -.6), soft=3.5, j=.32):
 def build_static():
     p = p0; rnd = random.Random(9)
     p.img[:] = BG
-    cart = tissue & (X < 90 + 5 * np.sin(Y / 11) + 6 * np.sin(Y / 4.5) * (np.abs(off) > 30)) & (off < 74)
+    cart = tissue & (X < 78 + 5 * np.sin(Y / 11) + 2 * np.sin(Y / 3.1)) & (off < 74)
     p.paint(cart, CART, np.clip(.45 + .25 * np.sin(X / 17 + Y / 23) + .1 * np.sin(Y / 5), 0, 1), outline=None)
     for k in range(64):                                                   # chondrocytes in their lacunae
-        cx, cy = rnd.uniform(0, 92), rnd.uniform(118, 300)
+        cx, cy = rnd.uniform(0, 82), rnd.uniform(118, 300)
         m = ell(cx, cy, 2.6, 1.8) & cart
         p.paint(m, ['#33426e', '#4c5f8f', '#7088b8'], p.volume(m, R=2.5), outline=None)
     bone = tissue & ~cart & (off < 74)
@@ -83,23 +83,23 @@ def build_static():
     cells(p, (off >= 90) & (off < 146), 13, FAT, rnd, soft=4.5)
     mus = off >= 146
     p.paint(mus, MUS, np.clip(.3 + .45 * (np.sin(off / 1.9 + np.sin(X / 20) * 2) * .5 + .5), 0, 1), outline=None)
-    nx = 150 + 8 * np.sin(Y / 26)
+    nx = 128 + 8 * np.sin(Y / 26)
     nerve = (off > 32) & (np.abs(X - nx) < 3.6)
     p.paint(nerve, NERVE, np.clip(1 - np.abs(X - nx + 1.2) / 3.6, 0, 1), outline='self', out_side=(1, 0))
     midc = (X > DX - 2) & ell(DX + 28, 208, 36, 50) & tissue
     p.paint(midc, MID, np.clip(.4 + .3 * np.sin(Y / 13), 0, 1), outline='self', out_side=(-1, -1))
-    rr = np.hypot(X - 214, Y - 240); ang = np.arctan2(Y - 240, X - 214)
-    coch = (X > 196) & (rr < 21) & (np.abs(((rr - ang * 2.4) % 7) - 3.5) < 1.8) & tissue & ~midc
+    rr = np.hypot(X - 196, Y - 242); ang = np.arctan2(Y - 242, X - 196)
+    coch = (X > 172) & (rr < 21) & (np.abs(((rr - ang * 2.4) % 7) - 3.5) < 1.8) & tissue & ~midc
     p.paint(coch, COCH, np.clip(1 - rr / 21, 0, 1), outline=None)
     der = (a >= hh + 6) & (a < hh + 6 + td) & (X <= DX)
     p.paint(der, DERM, np.clip(.45 + .25 * np.sin(X / 13 + Y / 7), 0, 1), outline=None)
     p.paint(der & (np.abs(np.sin(X / 4.2 + 2.2 * np.sin(Y / 6) + Y / 9)) < .1), DERM, .1, outline=None)
-    for gx in (16, 36, 56, 76):
+    for gx in (14, 31, 48, 65):
         for sgn in (-1, 1):
             gy = ycat(gx) + sgn * (hhat(gx) + 17)
             m = ell(gx, gy, 5, 3.6, .25 * sgn); p.paint(m, GLAND, p.volume(m, R=4), outline='self')
             duct = (np.abs(X - gx) < .5) & (np.abs(Y - (gy - sgn * 7)) < 4.5); p.img[duct] = (120, 76, 24)
-    for fx in (8, 27, 46, 66):
+    for fx in (7, 23, 39, 56):
         for sgn in (-1, 1):
             y0 = ycat(fx) + sgn * (hhat(fx) + 5)
             hair = (np.abs((X - fx) - (Y - y0) * sgn * .35) < .6) & ((Y - y0) * sgn > 0) & ((Y - y0) * sgn < 15)
@@ -154,7 +154,7 @@ def section(t, swab=None, waxes=(), plug=0.0, drum=0.0, flow=0.0, red=0.0):
     return p.img
 
 # ---------------- timeline ----------------
-WAX0 = [(20, 199, 5), (32, 223, 5.5), (43, 201, 3.6), (53, 221, 4.4), (27, 212, 3.2), (64, 200, 3.2), (75, 220, 3.6)]
+WAX0 = [(18, 199, 5), (29, 223, 5.5), (39, 201, 3.6), (48, 221, 4.4), (24, 212, 3.2), (57, 200, 3.2), (66, 220, 3.6)]
 def plugk(s): return ease((s - 6.6) / 1.6)
 T_IN, T_REW, T_FF, T_OUT, T_END, DUR = 4.0, 16.0, 17.2, 26.6, 30.6, 33.6
 HEAD = head4.Head()
@@ -166,14 +166,26 @@ def zmap(x, y, z, cx, cy):
     x0 = min(max(cx - ww / 2, 0), W - ww); y0 = min(max(cy - hh_ / 2, 0), H - hh_)
     return (x - int(x0)) * z, (y - int(y0)) * z
 
+def mos(img, t):
+    f = max(0.0, max(1 - abs(t - c) / .2 for c in (T_IN, T_OUT, T_END)))
+    b = 1 + int(f * 9)
+    if b <= 1: return img
+    small = img[b // 2::b, b // 2::b]
+    return np.repeat(np.repeat(small, b, 0), b, 1)[:H, :W]
+
 def frame(t):
+    o = frame_(t)
+    if '--safe' in sys.argv: o.guides()
+    return o
+
+def frame_(t):
     if t < T_IN:                                                           # 1. the hook, outside
         k = min(1.0, max(0.0, (t - .25) / 2.4))
         if t > 2.75: k = 1 - .085 * abs(math.sin((t - 2.75) * 7))       # twisting the swab in the ear
         img = HEAD.frame(k)
         z = 1 + 1.3 * ease((t - 2.5) / 1.3)
-        o = Overlay(zoom(img, z, CX - 8, CY + 6), S)
-        o.title(26, 'מנקים אוזניים', 'עם מקלון?')
+        o = Overlay(mos(zoom(img, z, CX + 7, CY + 2), t), S)
+        o.title(72, 'מנקים אוזניים', 'עם מקלון?')
         return o
     if t < T_REW:                                                          # 2. what the swab really does
         s = t - T_IN
@@ -191,23 +203,23 @@ def frame(t):
         zc = u2(DX - 10, 212)
         img = zoom(img, z, *zc)
         if 8.7 < s < 9.4: img = np.roll(img, R.choice([-2, 2]), 1)
-        o = Overlay(img, S); o.hud('בזמן אמת', 'play')
+        o = Overlay(mos(img, t), S); o.hud('בזמן אמת', 'play')
         if z < 1.05:
-            o.label(*u2(34, 222), 168, 76, 'שעוות אוזן', 'מגינה מאבק וחיידקים', ease((s - .2) / .6) * (s < 2.7))
-            o.label(*u2(76, 178), 258, 128, 'בלוטות', 'מייצרות את השעווה', ease((s - .8) / .6) * (s < 2.7))
-            o.label(*u2(DX - 1, 197), 258, 66, 'עור התוף', None, ease((s - 1.3) / .6) * (s < 2.7))
-            if swab is not None: o.label(*u2(max(4, swab - 20), ycat(max(4, swab - 20))), 200, 76, 'המקלון לא מוציא', 'הוא דוחף פנימה', ease((s - 3.2) / .6) * (s < 7.9))
-            o.label(*u2(DX - 9, 224), 180, 410, 'פקק שעווה', 'האוזן נסתמת', ease((s - 11.5) / .6))
+            o.label(*u2(29, 222), 106, 128, 'שעוות אוזן', 'מגינה מאבק וחיידקים', ease((s - .2) / .6) * (s < 2.7))
+            o.label(*u2(65, 180), 164, 172, 'בלוטות', 'מייצרות את השעווה', ease((s - .8) / .6) * (s < 2.7))
+            o.label(*u2(DX - 1, 197), 218, 110, 'עור התוף', None, ease((s - 1.3) / .6) * (s < 2.7))
+            if swab is not None: o.label(*u2(max(4, swab - 20), ycat(max(4, swab - 20))), 210, 128, 'המקלון לא מוציא', 'הוא דוחף פנימה', ease((s - 3.2) / .6) * (s < 7.9))
+            o.label(*u2(DX - 9, 224), 176, 350, 'פקק שעווה', 'האוזן נסתמת', ease((s - 11.5) / .6))
         elif z > 1.6:
             px_, py_ = zmap(*u2(DX + 2, 200), z, *zc)
-            o.label(px_, py_, 250, 78, 'לחץ על עור התוף', 'כאב, וסכנה לקרע', ease((s - 9.0) / .6))
+            o.label(px_, py_, 216, 128, 'לחץ על עור התוף', 'כאב, וסכנה לקרע', ease((s - 9.0) / .6))
         return o
     if t < T_FF:                                                           # 3. rewind
         img = section(t, None, WAX0).copy()
         for y in range(0, H, 3):
             if (y // 3) % 5 == 0: img[y] = np.roll(img[y], int(6 * math.sin(y * .3 + t * 40)), 0)
         img[(np.arange(H) + int(t * 110)) % 22 < 1] = 232
-        o = Overlay(img, S); o.hud('אחורה', 'rew'); o.title(44, 'ומה קורה', 'בלי מקלון?')
+        o = Overlay(img, S); o.hud('אחורה', 'rew'); o.title(96, 'ומה קורה', 'בלי מקלון?')
         return o
     if t < T_OUT:                                                          # 4. the ear cleans itself
         s = t - T_FF
@@ -220,19 +232,19 @@ def frame(t):
             for sgn in (-1, 1):
                 ay = int((ycat(ax) + sgn * (hhat(ax) - 2.5)) * K); axp = int(ax * K)
                 img[ay:ay + 1, max(0, axp - 8):axp] = (96, 244, 136); img[ay - 1:ay + 2, max(0, axp - 7):max(1, axp - 5)] = (96, 244, 136)
-        o = Overlay(img, S); o.hud('שבועיים' if ff else 'בלי מקלון', 'ff' if ff else 'play')
-        o.label(*u2(96, 193), 250, 76, 'העור זז לאט החוצה', 'ולוקח איתו את השעווה', ease((s - .4) / .6))
-        if s > 7.4: o.title(396, 'האוזן מנקה', 'את עצמה')
+        o = Overlay(mos(img, t), S); o.hud('שבועיים' if s > 2 else 'בלי מקלון', 'ff' if ff else 'play', bar=out if s > 2 else None)
+        o.label(*u2(90, 193), 216, 138, 'העור זז לאט החוצה', 'ולוקח איתו את השעווה', ease((s - .4) / .6))
+        if s > 7.4: o.title(306, 'האוזן מנקה', 'את עצמה')
         return o
     if t < T_END:                                                          # 5. only the outside
         s = t - T_OUT; ang = s * 3.6
         img = HEAD.frame(0, towel=(196 + 4 * math.cos(ang), 214 + 9 * math.sin(ang)))
-        o = Overlay(zoom(img, 1.5 - .5 * ease(s / 1.6), CX + 10, CY - 6), S)
-        o.title(26, 'מנגבים רק מבחוץ', 'סתום? הולכים לרופא')
+        o = Overlay(mos(zoom(img, 1.5 - .4 * ease(s / 1.6), CX - 10, CY + 20), t), S)
+        o.title(72, 'מנגבים רק מבחוץ', 'סתום? הולכים לרופא', size=74)
         return o
     s = t - T_END                                                          # 6. end card
     img = (HEAD0 * (1 - .74 * ease(s / .5))).astype(np.uint8)
-    o = Overlay(img, S)
+    o = Overlay(mos(img, t), S)
     o.title(176, 'שלחו למי שמנקה', 'אוזניים עם מקלון')
     o.text(W / 2, 246, '@sapirkingdom', 44, (214, 224, 236), 'ma', '500', 5)
     return o

@@ -168,6 +168,11 @@ def font(size, weight='700'):
     if k not in _fonts: _fonts[k] = ImageFont.truetype(f'{HERE}/fonts/Rubik-{weight}.ttf', size)
     return _fonts[k]
 
+# Social safe zone on a 1080x1920 frame, in native pixels (1080 / 4): everything a viewer must read stays inside it.
+# Instagram Reels, TikTok and YouTube Shorts cover the top (~250 px), the bottom (~480 px: caption, audio, buttons)
+# and the right edge (~190 px: like / comment / share). Left margin 64 px.
+SAFE = (16, 66, 222, 358)          # x0, y0, x1, y1
+
 class Overlay:
     """text, leader lines and HUD at output resolution. Coordinates are given in native pixels and scaled by S."""
     def __init__(s, native, S):
@@ -192,9 +197,9 @@ class Overlay:
     def title(s, y, t1, t2=None, size=84):
         s.text(s.W / s.S / 2, y, t1, size, (255, 255, 255), 'ma', '800', 9)
         if t2: s.text(s.W / s.S / 2, y + size * 1.12 * s.u / s.S, t2, size, (255, 208, 70), 'ma', '800', 9)
-    def hud(s, t, icon=None):
-        """the time readout, top right, with a drawn play / rewind / fast-forward icon"""
-        u = s.u; x, y = s.W - 44 * u, 60 * u; f = font(int(40 * u), '700')
+    def hud(s, t, icon=None, bar=None):
+        """the time readout at the top right of the safe zone, with a drawn icon and an optional progress bar 0..1"""
+        u = s.u; x, y = SAFE[2] * s.S, (SAFE[1] + 7) * s.S; f = font(int(40 * u), '700')
         s.d.text((x - (70 * u if icon else 0), y), t, font=f, fill=(226, 234, 244), anchor='rm', direction='rtl', stroke_width=int(5 * u), stroke_fill=(8, 10, 16))
         if icon:
             def tri(cx, d):
@@ -203,4 +208,15 @@ class Overlay:
             if icon == 'play': tri(x - 16 * u, 1)
             if icon == 'ff': tri(x - 34 * u, 1); tri(x - 10 * u, 1)
             if icon == 'rew': tri(x - 34 * u, -1); tri(x - 10 * u, -1)
+        if bar is not None:
+            w = 250 * u; y2 = y + 34 * u
+            s.d.rounded_rectangle([x - w - 3 * u, y2 - 3 * u, x + 3 * u, y2 + 13 * u], radius=6 * u, fill=(8, 10, 16))
+            s.d.rounded_rectangle([x - w, y2, x, y2 + 10 * u], radius=4 * u, fill=(52, 60, 76))
+            s.d.rounded_rectangle([x - w * max(.02, min(1, bar)), y2, x, y2 + 10 * u], radius=4 * u, fill=(96, 244, 136))
+    def guides(s):
+        """debug: tint everything outside the social safe zone"""
+        x0, y0, x1, y1 = [v * s.S for v in SAFE]
+        ov = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        for box in ([0, 0, s.W, y0], [0, y1, s.W, s.H], [0, y0, x0, y1], [x1, y0, s.W, y1]): d.rectangle(box, fill=(255, 0, 60, 90))
+        s.im = Image.alpha_composite(s.im.convert('RGBA'), ov).convert('RGB'); s.d = ImageDraw.Draw(s.im)
     def frame(s): return s.im

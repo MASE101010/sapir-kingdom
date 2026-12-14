@@ -41,3 +41,9 @@ Videos in the "8-bit science" style, made only with code. Michael's bar (14.12):
 - Staging: the character acts out the topic in the first second (hands to the head, a push-up), three-quarter views
   when the face matters, then the camera dives into the cross section. Every label has a second line in colour with
   a number or status ("CLEANUP: +16 / 16 CLEARED"), and a progress bar under the day counter.
+
+## Social safe zone (Michael, 14.12: "all the text gets cut by the apps' UI")
+Every title, label, HUD and the subject of the shot stays inside `px4.SAFE` (native 16..222 x 66..358, that is
+64..888 x 264..1432 on a 1080x1920 frame): clear of the top bar, the caption and audio rows at the bottom and the
+button column on the right of Reels / TikTok / Shorts. Check with `--safe` (tints the unsafe area) before rendering.
+Cross sections keep their key anatomy (here: the eardrum) left of x = 222.
