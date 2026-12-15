@@ -113,3 +113,26 @@ def render(out, name, frame, dur, S, synth):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{out}/v.mp4', '-i', f'{out}/a.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest',
                     '-movflags', '+faststart', f'{out}/{name}.mp4'], check=True)
     print('done')
+
+def cel(img, vis, full, ramp, shade=None, hi=None, lines=None, shift=(5, -3), d=2):
+    """paint a body part the way a pixel artist does, on the big-pixel grid: ramp = [outline, rim/inner line, shade, base,
+    highlight]. A flat base, one shade band on the side away from the light (the part of the shape that its own copy,
+    shifted toward the light, does not cover), authored shade and highlight shapes, a dithered row between base and
+    shade, an outline that is dark on the shadow side. vis: where the part is visible; full: its whole shape."""
+    V = vis[::d, ::d]; F = full[::d, ::d]; hh, ww = F.shape
+    def sh(m, dx, dy):
+        o = np.zeros_like(m); o[max(0, dy):hh + min(0, dy), max(0, dx):ww + min(0, dx)] = m[max(0, -dy):hh - max(0, dy), max(0, -dx):ww - max(0, dx)]; return o
+    idx = np.full((hh, ww), 3)
+    band = F & ~sh(F, shift[0], shift[1])
+    if shade is not None: band |= shade[::d, ::d]
+    idx[band] = 2
+    chk = (np.add.outer(np.arange(hh), np.arange(ww)) % 2 == 0); s2 = idx == 2
+    idx[(idx == 3) & (sh(s2, 1, 0) | sh(s2, -1, 0) | sh(s2, 0, 1) | sh(s2, 0, -1)) & chk] = 2
+    if hi is not None: idx[hi[::d, ::d] & (idx == 3)] = 4
+    if lines is not None: idx[lines[::d, ::d]] = 1
+    inner = sh(F, 1, 0) & sh(F, -1, 0) & sh(F, 0, 1) & sh(F, 0, -1); ol = F & ~inner
+    sx = 1 if shift[0] > 0 else -1
+    idx[ol] = 1; idx[ol & (~sh(F, sx, 0) | ~sh(F, 0, -1))] = 0
+    pal = hexa(ramp).astype(img.dtype)
+    up = np.repeat(np.repeat(pal[idx], d, 0), d, 1); vm = np.repeat(np.repeat(V, d, 0), d, 1)
+    img[vm] = up[vm]; return img
