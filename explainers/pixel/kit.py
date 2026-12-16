@@ -136,3 +136,37 @@ def cel(img, vis, full, ramp, shade=None, hi=None, lines=None, shift=(5, -3), d=
     pal = hexa(ramp).astype(img.dtype)
     up = np.repeat(np.repeat(pal[idx], d, 0), d, 1); vm = np.repeat(np.repeat(V, d, 0), d, 1)
     img[vm] = up[vm]; return img
+
+# ---------- shared scaffolding for a video file ----------
+def tex(ramp, step, seed, soft=3.5):
+    from px3 import Px
+    p = Px(W, H); cells(p, np.ones((H, W), bool), step, ramp, random.Random(seed), soft=soft); return p.img.copy()
+def big(img): return np.repeat(np.repeat(img[1::2, 1::2], 2, 0), 2, 1)
+def endcard(img, s, l1, l2, S, size=76):
+    from px4 import Overlay, ease
+    o = Overlay((img * (1 - .74 * ease(s / .5))).astype(np.uint8), S)
+    o.title(176, l1, l2, size=size); o.text(W / 2, 246, '@sapirkingdom', 44, (214, 224, 236), 'ma', '500', 5); return o
+PROGS = [[(50, 'm'), (58, 'M'), (53, 'M'), (48, 'M')], [(52, 'm'), (48, 'M'), (55, 'M'), (50, 'M')], [(57, 'm'), (53, 'M'), (48, 'M'), (55, 'M')],
+         [(55, 'M'), (52, 'm'), (57, 'm'), (50, 'M')], [(53, 'M'), (50, 'm'), (55, 'M'), (48, 'M')], [(48, 'M'), (57, 'm'), (53, 'M'), (55, 'M')]]
+def music(dur, t_end, seed, lead_when=lambda t: True, bpm=None):
+    rs = random.Random(seed); sy = Synth(dur); prog = PROGS[seed % len(PROGS)]
+    scale = [0, 2, 4, 7, 9, 12, 14, 16]; root = prog[0][0] + 24
+    lead = [root + rs.choice(scale) if rs.random() < .62 else None for _ in range(16)]
+    sy.song(t_end, bpm or rs.choice([112, 114, 116, 118, 120]), prog, lead, lead_when)
+    for k, f in enumerate([523, 659, 784, 1046]): sy.note(f, t_end + .1 + k * .12, .5, .05, .25)
+    return sy
+def run(name, frame_, dur, synth, pre='f'):
+    out, only, S = args()
+    def frame(t):
+        o = frame_(t)
+        if '--safe' in sys.argv: o.guides()
+        return o
+    if only:
+        for t in only: frame(t).frame().save(f'{out}/{pre}{t}.png')
+        return
+    render(out, name, frame, dur, S, synth)
+def arrow(o, x, y, ang, k=1.0, col=(255, 255, 255), L=15):
+    """a fat arrow drawn crisp in the overlay; ang in degrees, 0 = right, 90 = down"""
+    S_, u = o.S, o.u; a = math.radians(ang); ca, sa = math.cos(a), math.sin(a); hw = 7
+    pts = [(-L * .5, -hw * .4), (L * .1, -hw * .4), (L * .1, -hw), (L * .6, 0), (L * .1, hw), (L * .1, hw * .4), (-L * .5, hw * .4)]
+    o.d.polygon([((x + (px * ca - py * sa) * k) * S_, (y + (px * sa + py * ca) * k) * S_) for px, py in pts], fill=col, outline=(8, 10, 16), width=max(1, int(4 * u)))
