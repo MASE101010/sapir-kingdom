@@ -18,7 +18,12 @@ jobs:
         run: |
           node -e "
             const fs = require('fs'); const f = 'site/data/timed.json'; if (!fs.existsSync(f)) process.exit(0);
-            const t = JSON.parse(fs.readFileSync(f, 'utf8')).filter(x => !x.done && Date.parse(x.at) <= Date.now());
+            const due = JSON.parse(fs.readFileSync(f, 'utf8')).filter(x => !x.done && Date.parse(x.at) <= Date.now());
+            // an explainer (kind set) goes up as is: its episode and mp4 must be in the repo, or it is not marked done
+            const ready = x => !x.kind || ['site/episodes/day' + x.day + '.json', 'site/reels/day' + x.day + '.mp4'].every(p => fs.existsSync(p));
+            const missing = due.filter(x => !ready(x)), t = due.filter(ready);
+            for (const x of missing) console.log('::error title=timed::day ' + x.day + ' ' + x.kind + ' is due but site/episodes/day' + x.day + '.json or site/reels/day' + x.day + '.mp4 is missing; not posted, not marked done');
+            if (missing.length) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'missing=' + missing.map(x => x.day + ' ' + x.kind).join(', ') + '\n');
             if (t[0]) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'day=' + t[0].day + '\nbranch=' + (t[0].branch ?? '') + '\ntrial=' + (t[0].trial ? 1 : 0) + '\nkind=' + (t[0].kind ?? '') + '\nat=' + t[0].at + '\n');"
       - if: steps.due.outputs.day
         env: { GH_TOKEN: '${{ github.token }}', DAY: '${{ steps.due.outputs.day }}', BRANCH: '${{ steps.due.outputs.branch }}', TRIAL: '${{ steps.due.outputs.trial }}', KIND: '${{ steps.due.outputs.kind }}', AT: '${{ steps.due.outputs.at }}' }
@@ -32,3 +37,6 @@ jobs:
           gh workflow run publish.yml -f day=$DAY
           if [ "$TRIAL" = 1 ]; then sleep 30; gh workflow run extra.yml -f day=$DAY -f kind=trial; fi; fi
           echo "::notice::timed: day $DAY merged, publish and trial started"
+      - if: steps.due.outputs.missing
+        run: |
+          echo "::error::timed: due but not ready (${{ steps.due.outputs.missing }})"; exit 1
