@@ -54,14 +54,21 @@ for i, v in enumerate(np.append(loud, False)):
 
 # ---- 2. heard sounds
 heard = []
-try:
-    from transformers import pipeline
-    pipe = pipeline('automatic-speech-recognition', model='aunikud/whisper-heb-ipa', generate_kwargs={'language': 'he', 'task': 'transcribe'})
+try:                                           # the IPA Whisper, as a CTranslate2 model (the same runtime as step 1)
+    from faster_whisper import WhisperModel
+    mi = WhisperModel('thewh1teagle/whisper-heb-ipa-large-v3-turbo-ct2', device='cpu', compute_type='int8')
     for a, b in phrases:
-        txt = pipe({'raw': audio[int(a * SR):int(b * SR)], 'sampling_rate': SR})['text'].strip()
-        heard.append({'s': round(a, 2), 'e': round(b, 2), 'ipa': txt})
-    out['heard'] = heard
-except Exception as e: out['notes'].append('heard failed: ' + repr(e)[:300])
+        segs, _ = mi.transcribe(audio[int(a * SR):int(b * SR)], language='he', beam_size=5, condition_on_previous_text=False)
+        heard.append({'s': round(a, 2), 'e': round(b, 2), 'ipa': ' '.join(x.text.strip() for x in segs)})
+    out['heard'] = heard; out['heard_model'] = 'thewh1teagle/whisper-heb-ipa-large-v3-turbo-ct2'
+except Exception as e:
+    out['notes'].append('heard (ct2) failed: ' + repr(e)[:300])
+    try:
+        from transformers import pipeline
+        pipe = pipeline('automatic-speech-recognition', model='aunikud/whisper-heb-ipa', generate_kwargs={'language': 'he', 'task': 'transcribe'})
+        for a, b in phrases: heard.append({'s': round(a, 2), 'e': round(b, 2), 'ipa': pipe({'raw': audio[int(a * SR):int(b * SR)], 'sampling_rate': SR})['text'].strip()})
+        out['heard'] = heard; out['heard_model'] = 'aunikud/whisper-heb-ipa'
+    except Exception as e2: out['notes'].append('heard failed: ' + repr(e2)[:300])
 
 # ---- 3. expected sounds
 exp_ours, exp_model = [None] * len(said), [None] * len(said)
