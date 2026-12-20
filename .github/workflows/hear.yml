@@ -1,0 +1,30 @@
+# Hearing for a dub (maintenance): who said what, sound by sound, against the script. See explainers/hear.py.
+#   gh api -X POST .../hear.yml/dispatches -f ref=main -f 'inputs[audio]=explainers/dubs/8001.mp3' -f 'inputs[text]=explainers/dubs/8001.said.txt' -f 'inputs[plain]=explainers/scripts/8001.txt'
+# audio: mp3 or wav in the repo. text: the vocalised text that was sent to the voice (one [excited] line per sentence,
+# or the JSON ElevenLabs keeps for a dialogue item). plain: the same words without nikud (optional).
+name: hear
+on: { workflow_dispatch: { inputs: { audio: { required: true }, text: { required: true }, plain: { required: false, default: '' } } } }
+permissions: { contents: read }
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-hear-1 }
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q faster-whisper transformers torch phonikud phonikud-onnx onnxruntime --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: curl -sL -o phonikud.onnx https://huggingface.co/thewh1teagle/phonikud-onnx/resolve/main/phonikud-1.0.int8.onnx && ls -la phonikud.onnx
+      - env: { AUDIO: '${{ inputs.audio }}', TEXT: '${{ inputs.text }}', PLAIN: '${{ inputs.plain }}' }
+        run: |
+          ffmpeg -v error -y -i "$AUDIO" -ac 1 -ar 16000 /tmp/a.wav
+          python3 - <<'PY'
+          import json, os
+          t = open(os.environ['TEXT']).read().strip()
+          if t.startswith('['):   # the dialogue JSON of a history item: keep the text of every part
+              try: t = '\n'.join(x.get('text', '') for x in json.loads(t))
+              except Exception: pass
+          open('/tmp/said.txt', 'w').write(t)
+          PY
+          python3 explainers/hear.py /tmp/a.wav /tmp/said.txt $PLAIN
