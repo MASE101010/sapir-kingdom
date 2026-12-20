@@ -1,5 +1,6 @@
 // Props the explainer scenes share. Sizes in "hand" units: a phone is 0.72 wide and 1.5 tall.
 import { THREE, mat, mesh, canvasTex, lerp, clamp, rand } from './stage.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rrect = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
   s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
@@ -54,8 +55,8 @@ export function makePhone({ xray = false, R = rand(1) } = {}) {
 }
 
 // ---- drops, dust, bubbles: n small balls placed every frame by a function of time (no state)
-export function drops(n, R, color, { r = .035, opacity = .88 } = {}) {
-  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshStandardMaterial({ color, roughness: .08, metalness: .15, transparent: opacity < 1, opacity, emissive: color, emissiveIntensity: .25 }), n);
+export function drops(n, R, color, { r = .035, opacity = .88, geo = null, glow = .25, rough = .08 } = {}) {
+  const m = new THREE.InstancedMesh(geo ?? new THREE.SphereGeometry(r, 14, 10), new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: .15, transparent: opacity < 1, opacity, emissive: color, emissiveIntensity: glow }), n);
   m.castShadow = false; m.frustumCulled = false;
   const seeds = Array.from({ length: n }, () => [R(), R(), R(), R()]), o = { pos: new THREE.Vector3(), s: 1, flat: 1 }, M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
   return { mesh: m, fly(tt, fn) { for (let i = 0; i < n; i++) { o.pos.set(0, 0, 0); o.s = 1; o.flat = 1; fn(i, seeds[i], tt, o); const s = Math.max(0, o.s); sc.set(s, s, s * o.flat); M.compose(o.pos, q, sc); m.setMatrixAt(i, M); } m.instanceMatrix.needsUpdate = true; } };
@@ -85,3 +86,39 @@ export function makeRice(R, n = 2600) {
 export const stampSVG = kind => kind === 'x'
   ? `<svg viewBox="0 0 300 300" width="300" height="300"><circle cx="150" cy="150" r="128" fill="#e5484d" stroke="#fff" stroke-width="16"/><path d="M98 98 202 202M202 98 98 202" stroke="#fff" stroke-width="34" stroke-linecap="round"/></svg>`
   : `<svg viewBox="0 0 300 300" width="300" height="300"><circle cx="150" cy="150" r="128" fill="#2fbf71" stroke="#fff" stroke-width="16"/><path d="M88 156 132 200 214 108" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// ---- kitchen props (8002 and the other kitchen mistakes)
+// a germ: a ball with bumps, one geometry for drops(..., { geo: germGeo() })
+export function germGeo(r = .05) {
+  const parts = [new THREE.IcosahedronGeometry(r, 2)], R = rand(7);
+  for (let i = 0; i < 12; i++) { const g = new THREE.IcosahedronGeometry(r * .34, 1), a = R() * 6.283, b = Math.acos(2 * R() - 1); g.translate(Math.sin(b) * Math.cos(a) * r * .95, Math.cos(b) * r * .95, Math.sin(b) * Math.sin(a) * r * .95); parts.push(g); }
+  return mergeGeometries(parts.map(g => g.toNonIndexed()));
+}
+// a whole chicken, raw (k = 0) to roasted golden (k = 1). About 1.5 long, breast up, legs toward +x.
+export function makeChicken() {
+  const group = new THREE.Group(), skin = mat(0xf4b9a3, { roughness: .42 }), raw = new THREE.Color(0xf4b9a3), done = new THREE.Color(0xc77a2e);
+  const body = mesh(new THREE.SphereGeometry(.5, 40, 28), skin); body.scale.set(1.35, .82, 1); group.add(body);
+  const breast = mesh(new THREE.SphereGeometry(.34, 32, 20), skin, { pos: [-.12, .2, 0] }); breast.scale.set(1.5, .7, 1.15); group.add(breast);
+  for (const sz of [-1, 1]) {
+    const thigh = mesh(new THREE.SphereGeometry(.24, 24, 16), skin, { pos: [.42, .08, sz * .36] }); thigh.scale.set(1.25, .95, .9); group.add(thigh);
+    group.add(mesh(new THREE.CapsuleGeometry(.1, .34, 8, 16), skin, { pos: [.74, .2, sz * .4], rot: [0, 0, -1.0] }));
+    group.add(mesh(new THREE.SphereGeometry(.075, 16, 12), mat(0xf7efe2, { roughness: .5 }), { pos: [.93, .32, sz * .4] }));
+    const wing = mesh(new THREE.CapsuleGeometry(.09, .3, 8, 16), skin, { pos: [-.3, .1, sz * .52], rot: [0, sz * .5, 1.25] }); group.add(wing);
+  }
+  return { group, cook(k) { skin.color.copy(raw).lerp(done, k); skin.roughness = lerp(.45, .32, k); } };
+}
+export function makeSponge() {
+  const g = new THREE.Group(); g.add(mesh(slab(.9, .55, .22, .08, .03), mat(0xffd23f, { roughness: 1 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, .11, 0] }), mesh(slab(.9, .55, .09, .08, .02), mat(0x3fa34d, { roughness: 1 }), { rot: [-Math.PI / 2, 0, 0], pos: [0, .27, 0] })); return g;
+}
+export function makeSalad(R) {
+  const g = new THREE.Group(), bowl = makeBowl(); bowl.scale.setScalar(.62); bowl.children[0].material = mat(0x2b7fff, { roughness: .25, side: THREE.DoubleSide }); bowl.children[1].visible = false; g.add(bowl);
+  for (let i = 0; i < 34; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * .62, leaf = mesh(new THREE.IcosahedronGeometry(.16 + R() * .08, 1), mat([0x6cc24a, 0x8fd65c, 0x4aa63a][i % 3], { roughness: .8, flatShading: true }), { pos: [Math.cos(a) * r, .42 + R() * .12 - r * .12, Math.sin(a) * r], rot: [R() * 3, R() * 3, R() * 3] }); leaf.scale.set(1.3, .45, 1); g.add(leaf); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.1 + .3, r = .22 + (i % 3) * .14; g.add(mesh(new THREE.SphereGeometry(.105, 20, 14), mat(0xe5362d, { roughness: .25 }), { pos: [Math.cos(a) * r, .56, Math.sin(a) * r] })); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.3 + 1, r = .3 + (i % 2) * .16; g.add(mesh(new THREE.CylinderGeometry(.1, .1, .03, 20), mat(0xcfe8a6, { roughness: .5 }), { pos: [Math.cos(a) * r, .58, Math.sin(a) * r], rot: [.5, a, .4] })); }
+  return g;
+}
+export function makePan() {
+  const g = new THREE.Group(), iron = mat(0x23262e, { roughness: .5, metalness: .7 });
+  const pts = [[0, 0], [.95, 0], [1.08, .22], [1.12, .22], [.98, -.04], [0, -.04]].map(p => new THREE.Vector2(...p));
+  g.add(mesh(new THREE.LatheGeometry(pts, 48), iron), mesh(new THREE.CapsuleGeometry(.07, 1.1, 8, 16), mat(0x15171c, { roughness: .6 }), { pos: [1.75, .2, 0], rot: [0, 0, Math.PI / 2 - .12] })); return g;
+}
