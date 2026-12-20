@@ -23,7 +23,8 @@ if (process.argv.includes('--record')) {
 const asTrial = process.argv.includes('--trial'), key = asTrial ? `${day}t` : String(day);
 { const k0 = JSON.parse(readFileSync('site/data/kingdom.json', 'utf8')); if (k0.reels?.[key]) { console.log(`::notice title=post::day ${key} already posted (${k0.reels[key]}), skipping`); process.exit(0); } }
 let container;
-if (asTrial) ({ id: container } = await post(`${IG_USER_ID}/media`, { ...base, trial_params: { graduation_strategy: 'SS_PERFORMANCE' } }, 'v23.0'));
+// MANUAL: the trial never turns into a profile reel by itself; the ordinary copy goes up two days later (timed.json), Michael 20.12
+if (asTrial) ({ id: container } = await post(`${IG_USER_ID}/media`, { ...base, trial_params: { graduation_strategy: 'MANUAL' } }, 'v23.0'));
 else if (ep.trial) try { ({ id: container } = await post(`${IG_USER_ID}/media`, { ...base, trial_params: { graduation_strategy: 'SS_PERFORMANCE' } }, 'v23.0')); console.log('trial reel'); }
   catch (e) { console.log(`::warning title=trial::trial reel refused (${e.message.slice(0, 300)}), posting the ordinary way`); }
 if (!container) ({ id: container } = await post(`${IG_USER_ID}/media`, base));
