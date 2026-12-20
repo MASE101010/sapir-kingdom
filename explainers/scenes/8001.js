@@ -103,11 +103,11 @@ export default {
       { t: T.l4, pos: [ZB + .2, 4.6, 9.4], look: [ZB, .9, 0], cut: true, up: -170 },
       { t: T.l5, pos: [ZF + .2, 5.6, 6.2], look: [ZF, .3, 0], cut: true, push: .09, up: 60 },
       { t: T.l6, pos: [ZF - .5, 4.6, 5.2], look: [ZF, .3, 0], ease: .6, up: 40 },
-      { t: T.shakeT + .0, pos: [ZF + 1.5, 2.3, 8.2], look: [ZF, 1.6, 0], ease: .6, up: 60 },
+      { t: T.shakeT - .12, pos: [ZF + 1.5, 2.3, 8.6], look: [ZF, 1.6, 0], ease: .4, up: -90 },
       { t: T.l7, pos: [ZF - 1.3, 2.6, 8.0], look: [ZF + .25, 1.1, 0], ease: .7, up: 90 },
       { t: T.l8, pos: [ZF + 1.0, 1.9, 8.6], look: [ZF, .95, 0], ease: .7, up: -90 },
       { t: T.l9, pos: [ZB - .5, 4.5, 9.0], look: [ZB, .9, 0], cut: true, orbit: 3, up: -150 },
-      { t: T.l10, pos: [ZF + .5, 2.6, 9.0], look: [ZF, 1.3, 0], cut: true, orbit: -3, up: -210 },
+      { t: T.l10, pos: [ZF + .5, 2.6, 9.6], look: [ZF, 1.2, 0], cut: true, orbit: -3, up: -120 },
     ]);
   },
 
@@ -156,7 +156,7 @@ export default {
 
     // F: off, wipe, shake, air, no charger
     { const p = g.phoneF, grp = p.group, endk = t >= T.l10 ? 1 : 0;
-      const up = ease(seg(t, T.shakeT - .1, T.shakeT + .3)), prop = ease(seg(t, T.l7 - .3, T.l7 + .4));     // lying on the towel -> held upright -> on the stand
+      const up = ease(seg(t, T.shakeT - .12, T.shakeT + .28)), prop = ease(seg(t, T.l7 - .3, T.l7 + .4));     // lying on the towel -> held upright -> on the stand
       const sh = pulse(t, T.shakeT + .1, T.l7 - .25, .15), shakeY = Math.sin((t - T.shakeT) * 26) * .07 * sh;
       let y = lerp(.14, 1.75 + shakeY, up), rx = lerp(-Math.PI / 2, 0, up), rz = lerp(.12, 0, up), ry = lerp(0, -.3, up), z = 0;
       y = lerp(y, 1.07, prop); rx = lerp(rx, -.32, prop); ry = lerp(ry, 0, prop); z = lerp(0, -.02, prop);
