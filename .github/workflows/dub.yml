@@ -1,6 +1,7 @@
 # Brings a dub Michael's account made in the ElevenLabs web editor (voice MICHA, Eleven v4) into the repo, without a
 # browser download (Michael asked for this, 20.12): finds the newest history item whose text contains `match`, and
-# saves its audio as `out` (mp3, with the spoken text beside it) on main.
+# saves its audio as `out` (mp3, with the spoken text beside it) on main. The repository is public: it brings one
+# item, the one whose words we give it, and prints nothing about the rest of the history.
 #   gh api -X POST repos/MASE101010/sapir-kingdom/actions/workflows/dub.yml/dispatches -f ref=main -f 'inputs[match]=...' -f 'inputs[out]=explainers/dubs/8001.mp3'
 name: dub
 on: { workflow_dispatch: { inputs: { match: { required: true }, out: { required: true } } } }
@@ -20,10 +21,11 @@ jobs:
           const fs = require("fs"), h = { "xi-api-key": process.env.ELEVENLABS_API_KEY };
           const strip = s => s.replace(/[\u0591-\u05C7]/g, "");
           (async () => {
+            // only a dub of this page, asked for by its own words: a long enough match, saved under explainers/dubs
+            if (strip(process.env.MATCH).trim().length < 12 || !/^explainers\/dubs\/[\w.-]+\.mp3$/.test(process.env.OUT)) { console.log("::error title=dub::match must be at least 12 letters and out must be explainers/dubs/<name>.mp3"); process.exit(1); }
             const r = await fetch("https://api.elevenlabs.io/v1/history?page_size=20", { headers: h }), j = await r.json();
             if (!j.history) { console.log("::error title=history::" + r.status + " " + JSON.stringify(j).slice(0, 300)); process.exit(1); }
             const hit = j.history.find(x => strip(JSON.stringify(x)).includes(strip(process.env.MATCH)));
-            console.log("items: " + j.history.slice(0, 6).map(x => [x.voice_name, x.model_id, x.source, (x.text ?? "").length, Object.keys(x).filter(k => x[k] && typeof x[k] === "object").join("+")].join(" ")).join(" | "));
             if (!hit) { console.log("::error title=history::no item among the last " + j.history.length + " contains the text"); process.exit(1); }
             const a = await fetch("https://api.elevenlabs.io/v1/history/" + hit.history_item_id + "/audio", { headers: h });
             if (!a.ok) { console.log("::error title=audio::" + a.status + " " + (await a.text()).slice(0, 300)); process.exit(1); }
