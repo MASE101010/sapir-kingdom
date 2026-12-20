@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>explainer</title>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<style>
+@font-face { font-family: Rubik; font-weight: 500; src: url(/site/fonts/rubik-hebrew-500-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Rubik; font-weight: 700; src: url(/site/fonts/rubik-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Rubik; font-weight: 800; src: url(/site/fonts/rubik-hebrew-800-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Rubik; font-weight: 500; src: url(/site/fonts/rubik-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Rubik; font-weight: 700; src: url(/site/fonts/rubik-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Rubik; font-weight: 800; src: url(/site/fonts/rubik-latin-800-normal.woff2) format('woff2'); }
+html, body { background: #2c66ad; margin: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: Rubik, sans-serif; }
+#gl, #ui, #lines { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#gl canvas { display: block; }
+#ui { direction: rtl; }
+#ui > div { position: absolute; will-change: transform, opacity; }
+.cap { left: 50%; top: 1330px; transform: translateX(-50%); white-space: nowrap; font-weight: 800; font-size: 74px; color: #fff; letter-spacing: -.5px;
+  text-shadow: 0 5px 0 #0b1220, 0 0 26px rgba(4, 10, 24, .85), 0 0 8px rgba(4, 10, 24, .9); -webkit-text-stroke: 10px #0b1220; paint-order: stroke fill; }
+.cap span { display: inline-block; margin: 0 11px; }
+.cap span.on { color: #ffd23f; transform: translateY(-6px) scale(1.07); }
+.cap span.said { color: #fff; }
+.label { font-weight: 700; font-size: 44px; color: #0b1220; background: #fff; padding: 12px 26px 14px; border-radius: 22px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.title { left: 50%; width: 860px; margin-left: -430px; text-align: center; font-weight: 800; font-size: 92px; line-height: 1.08; color: #fff; -webkit-text-stroke: 14px #0b1220; paint-order: stroke fill; text-shadow: 0 8px 0 #0b1220; }
+.title b { color: #ffd23f; } .title .bad { color: #ff5a5f; } .title .good { color: #4ade80; }
+.chip { font-weight: 800; font-size: 52px; color: #fff; padding: 14px 34px 18px; border-radius: 28px; white-space: nowrap; box-shadow: 0 12px 34px rgba(0, 0, 0, .4); }
+.stamp { width: 300px; height: 300px; margin: -150px 0 0 -150px; }
+.card { left: 110px; width: 860px; box-sizing: border-box; background: #fff; border-radius: 40px; padding: 40px 48px; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); color: #0b1220; }
+.handle { left: 0; width: 1080px; top: 1560px; text-align: center; font-weight: 700; font-size: 34px; color: rgba(255, 255, 255, .55); direction: ltr; }
+</style>
+</head>
+<body>
+<div id="gl"></div>
+<svg id="lines" viewBox="0 0 1080 1920"></svg>
+<div id="ui"></div>
+<script type="module">
+import { createStage } from './stage.js';
+const id = new URLSearchParams(location.search).get('id');
+const voice = await fetch(`../dubs/${id}.voice.json`).then(r => r.json());
+const mod = (await import(`../scenes/${id}.js`)).default;
+const S = await createStage(voice, { palette: mod.palette });
+S.el('handle', '@sapirkingdom');
+for (const w of [500, 700, 800]) await document.fonts.load(w + ' 40px Rubik', 'אב Ab 12');
+await document.fonts.ready;
+await mod.build(S);
+window.__x = { duration: mod.duration?.(S) ?? S.duration + .6, seek: t => S.render(t, tt => mod.update(S, tt)) };
+window.__x.seek(0); document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
