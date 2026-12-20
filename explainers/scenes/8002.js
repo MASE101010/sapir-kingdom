@@ -147,7 +147,7 @@ export default {
       g.germs.fly(tt, (i, r, u, o) => { const a = r[0] * 6.283, rad = .3 + Math.sqrt(r[1]) * 2.1, x = Math.cos(a) * rad, z = Math.sin(a) * rad * .8, y0 = 1.4 - (x * x + z * z) / 12 + .1;
         const go = seg(sp, r[2] * .55, r[2] * .55 + .35), d = 1 + go * 2.2; o.pos.set(x * d, y0 + Math.sin(go * Math.PI) * (1.2 + r[3] * 1.6) + go * 1.2, z * d + go * 1.5 * (r[3] - .2)); o.s = (.75 + r[3] * .6) * (1 + .1 * Math.sin(u * 7 + i)) * (1 - seg(go, .85, 1) * .2); });
       g.mdrops.fly(tt, (i, r, u, o) => { const a = r[0] * 6.283, rad = .3 + Math.sqrt(r[1]) * 2.1, x = Math.cos(a) * rad, z = Math.sin(a) * rad * .8, y0 = 1.4 - (x * x + z * z) / 12 + .1;
-        const go = seg(sp, r[2] * .55, r[2] * .55 + .35), d = 1 + go * 2.2; o.pos.set(x * d, y0 + Math.sin(go * Math.PI) * (1.2 + r[3] * 1.6) + go * 1.2, z * d + go * 1.5 * (r[3] - .2)); o.s = go > .02 ? 1.1 + r[3] * .5 : 0; });
+        const go = seg(sp, r[2] * .55, r[2] * .55 + .35), d = 1 + go * 2.2; o.pos.set(x * d, y0 + Math.sin(go * Math.PI) * (1.2 + r[3] * 1.6) + go * 1.2, z * d + go * 1.5 * (r[3] - .2)); o.s = go > .02 ? .55 + r[3] * .25 : 0; });
       g.mstream.scale.set(1 + Math.sin(t * 29) * .06, 1, 1 + Math.cos(t * 23) * .06);
       g.mspray.fly(tt, (i, r, u, o) => { const k = (u * (1.2 + r[3]) + r[0]) % 1, a = r[1] * 6.283, v = .8 + r[2] * 1.6; o.pos.set(Math.cos(a) * v * k, 1.5 + (2.2 + r[3] * 2) * k - 5 * k * k, Math.sin(a) * v * k); o.s = (.6 + r[2]) * (1 - k); });
       g.lblGerm.at(g.M.localToWorld(V3(-1.1, 1.45, .9)), pulse(t, T.l1 + .5, T.spray - .1, .25));
