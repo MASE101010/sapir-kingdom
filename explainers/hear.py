@@ -1,10 +1,12 @@
 """Hearing for a dub (Claude cannot hear): what was actually said, sound by sound, against what the script says.
    python3 explainers/hear.py <audio.wav 16k mono> <vocalised text file> [plain text file]
 1. words and times: Whisper fine-tuned for Hebrew (ivrit-ai), as stt.yml.
-2. heard sounds: a Whisper fine-tuned to write Hebrew speech as IPA (aunikud/whisper-heb-ipa), phrase by phrase.
-3. expected sounds: phonikud turns the vocalised script into IPA; its model also marks the stress on the plain script.
-4. stress, measured: loudness and pitch of every syllable of every word.
-Prints HEAR>{json}: per word { script, expected, heard, differs, stress_expected, stress_measured }, and the suspects."""
+2. heard sounds: a phoneme recogniser (wav2vec2 with espeak phones), with the time of every sound.
+3. expected sounds: phonikud turns our vocalised script into IPA; its own model vocalises the plain script and marks
+   the stress, so a wrong nikud of ours shows up as a disagreement before anything is said (nikud_lint).
+4. word by word: how many vowels were heard against the script (suspects), and on which vowel the loudness and the
+   pitch peaked against the expected stress (stress_hints: hints, not verdicts; the stress model errs on some words).
+Prints HEAR>{json}: transcript, notes (words Whisper wrote differently), suspects, nikud_lint, stress_hints, words."""
 import json, re, sys, wave, numpy as np
 wav, nik_f = sys.argv[1], sys.argv[2]; plain_f = sys.argv[3] if len(sys.argv) > 3 else None
 w = wave.open(wav); SR = w.getframerate(); audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
@@ -52,23 +54,23 @@ for i, v in enumerate(np.append(loud, False)):
     if v and s is None: s = i
     if not v and s is not None and not loud[i:i + 18].any(): phrases.append((max(0, s * .01 - .08), i * .01 + .1)); s = None
 
-# ---- 2. heard sounds
-heard = []
-try:                                           # the IPA Whisper, as a CTranslate2 model (the same runtime as step 1)
-    from faster_whisper import WhisperModel
-    mi = WhisperModel('thewh1teagle/whisper-heb-ipa-large-v3-turbo-ct2', device='cpu', compute_type='int8')
+# ---- 2. heard sounds: a phoneme recogniser (wav2vec2, espeak phones) with the time of every sound
+ph = []
+try:
+    import torch
+    from transformers import AutoProcessor, AutoModelForCTC
+    name = 'facebook/wav2vec2-xlsr-53-espeak-cv-ft'; proc = AutoProcessor.from_pretrained(name); model = AutoModelForCTC.from_pretrained(name).eval()
     for a, b in phrases:
-        segs, _ = mi.transcribe(audio[int(a * SR):int(b * SR)], language='he', beam_size=5, condition_on_previous_text=False)
-        heard.append({'s': round(a, 2), 'e': round(b, 2), 'ipa': ' '.join(x.text.strip() for x in segs)})
-    out['heard'] = heard; out['heard_model'] = 'thewh1teagle/whisper-heb-ipa-large-v3-turbo-ct2'
-except Exception as e:
-    out['notes'].append('heard (ct2) failed: ' + repr(e)[:300])
-    try:
-        from transformers import pipeline
-        pipe = pipeline('automatic-speech-recognition', model='aunikud/whisper-heb-ipa', generate_kwargs={'language': 'he', 'task': 'transcribe'})
-        for a, b in phrases: heard.append({'s': round(a, 2), 'e': round(b, 2), 'ipa': pipe({'raw': audio[int(a * SR):int(b * SR)], 'sampling_rate': SR})['text'].strip()})
-        out['heard'] = heard; out['heard_model'] = 'aunikud/whisper-heb-ipa'
-    except Exception as e2: out['notes'].append('heard failed: ' + repr(e2)[:300])
+        chunk = audio[int(a * SR):int(b * SR)]
+        with torch.no_grad(): ids = model(proc(chunk, sampling_rate=SR, return_tensors='pt').input_values).logits[0].argmax(-1).tolist()
+        prev = None
+        for k, tok in enumerate(ids):
+            if tok != prev and tok != proc.tokenizer.pad_token_id:
+                t = proc.tokenizer.convert_ids_to_tokens(tok)
+                if t not in ('<s>', '</s>', '|', '<unk>'): ph.append((t, round(a + k * .02, 2)))
+            prev = tok
+    out['heard'] = ''.join(p for p, _ in ph)
+except Exception as e: out['notes'].append('heard failed: ' + repr(e)[:300])
 
 # ---- 3. expected sounds
 exp_ours, exp_model = [None] * len(said), [None] * len(said)
@@ -82,51 +84,36 @@ try:
     except Exception as e: out['notes'].append('stress model failed: ' + repr(e)[:300])
 except Exception as e: out['notes'].append('expected failed: ' + repr(e)[:300])
 
-# ---- 4. stress, measured: the syllables of a word are its loud stretches around vowels
+# ---- 4. word by word: the vowels that were heard against the vowels the script asks for, and where the stress fell
+VOW = set('aeiouɔɛəɪʊæɑʌɐɜ')
+isv = lambda p: p[0] in VOW
 def f0(x):
     x = x - x.mean()
     if len(x) < SR // 60: return 0
     ac = np.correlate(x, x, 'full')[len(x) - 1:]; lo, hi = SR // 350, SR // 70
     return float(SR / (lo + np.argmax(ac[lo:hi]))) if ac[0] > 0 else 0
-def syllables(a, b):
-    i0, i1 = int(a / .01), int(b / .01); r = rms[i0:i1]
-    if len(r) < 4: return []
-    sm = np.convolve(r, np.ones(3) / 3, 'same'); peaks = [k for k in range(1, len(sm) - 1) if sm[k] >= sm[k - 1] and sm[k] > sm[k + 1] and sm[k] > sm.max() - 14]
-    keep = []
-    for k in peaks:                                   # two peaks belong to two syllables only if there is a dip between them
-        if keep and (k - keep[-1] < 7 or sm[keep[-1]:k].min() > min(sm[keep[-1]], sm[k]) - 2.5): 
-            if sm[k] > sm[keep[-1]]: keep[-1] = k
-        else: keep.append(k)
-    res = []
-    for k in keep: t = (i0 + k) * .01; seg = audio[int((t - .02) * SR):int((t + .03) * SR)]; res.append({'t': round(t, 2), 'db': round(float(sm[k]), 1), 'hz': round(f0(seg))})
-    return res
-
-VOW = 'aeiouɔɛəɪʊ'
-clean = lambda s: re.sub(r"[^a-zʔχʁʃʒɡŋʤʧɔɛəɪʊ]", '', (s or '').lower().replace('g', 'ɡ').replace('x', 'χ').replace('r', 'ʁ'))
-def stress_pos(ipa):                                  # which vowel carries the stress mark, counted from the end (1 = last)
+def at(t):
+    seg = audio[int(max(0, t - .03) * SR):int((t + .05) * SR)]; return 20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-7), f0(seg)
+def nv(ipa): return sum(c in 'aeiou' for c in (ipa or ''))
+def stress_pos(ipa):                                  # the stressed vowel, counted from the end (1 = last)
     if not ipa or 'ˈ' not in ipa: return None
-    after = ipa.split('ˈ', 1)[1]; return max(1, sum(c in VOW for c in after))
-hw = [(x, h['s'], h['e']) for h in heard for x in h['ipa'].split()]
-match = align([e or '' for e in exp_ours], [x[0] for x in hw], key=clean) if hw and any(exp_ours) else [None] * len(said)
-words, suspects = [], []
+    return max(1, sum(c in 'aeiou' for c in ipa.split('ˈ', 1)[1]))
+words, suspects, lint, hints = [], [], [], []
 for i, sw in enumerate(said):
-    h = hw[match[i]][0] if match[i] is not None else None; e1, e2 = exp_ours[i], exp_model[i]
-    row = {'i': i, 'script': plain[i], 'said': sw, 'expected': e1, 'expected_model': e2, 'heard': h}
-    if times[i]:
-        row['t'] = times[i]; syl = syllables(times[i][0] - .03, times[i][1] + .06); row['syllables'] = syl
-        if len(syl) >= 2:
-            score = [x['db'] + 12 * np.log2(max(60, x['hz']) / 150) * .5 for x in syl]; row['stress_measured'] = len(syl) - int(np.argmax(score))   # 1 = last syllable
-    row['stress_expected'] = stress_pos(e2) or stress_pos(e1)
-    why = []
-    if h is not None and e1:
-        d = lev(clean(e1), clean(h)) / max(1, len(clean(e1)))
-        if d > .34 and not (e2 and lev(clean(e2), clean(h)) / max(1, len(clean(e2))) <= .2): why.append(f'sounds differ ({d:.2f})')
-        ve, vh = [c for c in clean(e1) if c in VOW], [c for c in clean(h) if c in VOW]
-        if len(ve) != len(vh): why.append(f'{len(vh)} vowels heard, {len(ve)} expected')
-        if stress_pos(h) and row['stress_expected'] and stress_pos(h) != row['stress_expected']: why.append('stress heard on another syllable')
-    elif e1: why.append('not found in what was heard')
-    if row.get('stress_measured') and row['stress_expected'] and row['stress_measured'] != row['stress_expected'] and len(row.get('syllables', [])) == sum(c in VOW for c in clean(e1 or '')): why.append(f"stress measured on syllable {row['stress_measured']} from the end, expected {row['stress_expected']}")
-    if why: row['why'] = why; suspects.append(row)
+    e1, e2 = exp_ours[i], exp_model[i]; row = {'script': plain[i], 'ours': e1, 'model': e2}
+    if e1 and e2 and re.sub('[^aeiou]', '', e1) != re.sub('[^aeiou]', '', e2): lint.append({'script': plain[i], 'said': sw, 'ours': e1, 'model': e2})
+    if times[i] and ph:
+        a, b = times[i]; nxt = times[i + 1][0] if i + 1 < len(times) and times[i + 1] else b + .15
+        mine = [(p, t) for p, t in ph if a - .04 <= t < max(b, min(nxt, b + .12)) - .0]; row['heard'] = ''.join(p for p, _ in mine); row['t'] = [a, b]
+        vs = [(p, t) for p, t in mine if isv(p)]; lo = len(vs); hi = lo + sum(len(p) > 1 and p[1] in 'ɪʊ' for p, _ in vs)
+        want = {nv(e1), nv(e2)} - {0}
+        if want and not any(lo - 0 <= w <= hi for w in want) and not any(abs(w - lo) <= 0 for w in want):
+            row['why'] = f'{lo} vowels heard, the script has {sorted(want)}'; suspects.append(row)
+        if len(vs) >= 2 and stress_pos(e2) and nv(e2) == len(vs):
+            sc = []
+            for p, t in vs: db, hz = at(t); sc.append(db + (8 * np.log2(hz / 160) if 70 < hz < 340 else 0))
+            pos = len(vs) - int(np.argmax(sc)); margin = float(sorted(sc)[-1] - sorted(sc)[-2]); row['stress'] = [pos, round(margin, 1)]
+            if pos != stress_pos(e2) and margin > 3: hints.append({'script': plain[i], 'heard': row['heard'], 't': [a, b], 'stress_heard_from_end': pos, 'expected_from_end': stress_pos(e2), 'margin_db': round(margin, 1)})
     words.append(row)
-out['words'] = words; out['suspects'] = [{k: r[k] for k in ('script', 'expected', 'expected_model', 'heard', 'why', 't') if k in r} for r in suspects]
+out['words'] = words; out['suspects'] = suspects; out['nikud_lint'] = lint; out['stress_hints'] = hints
 print('HEAR>' + json.dumps(out, ensure_ascii=False))

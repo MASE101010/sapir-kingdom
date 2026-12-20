@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: sudo apt-get install -y -qq ffmpeg >/dev/null
-      - run: pip install -q faster-whisper phonikud-onnx onnxruntime numpy "git+https://github.com/thewh1teagle/phonikud"
+      - run: pip install -q faster-whisper transformers torch phonikud-onnx onnxruntime numpy "git+https://github.com/thewh1teagle/phonikud" --extra-index-url https://download.pytorch.org/whl/cpu
       - run: curl -sL -o phonikud.onnx https://huggingface.co/thewh1teagle/phonikud-onnx/resolve/main/phonikud-1.0.int8.onnx && ls -la phonikud.onnx
       - env: { AUDIO: '${{ inputs.audio }}', TEXT: '${{ inputs.text }}', PLAIN: '${{ inputs.plain }}' }
         run: |
