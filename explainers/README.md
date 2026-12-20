@@ -1,0 +1,33 @@
+# Explainers (engine v2, 20.12)
+
+Narrated explainers for @sapirkingdom: real lit 3D in three.js, Michael's voice from ElevenLabs, captions from the
+dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs, fully vocalised) and `scripts/<id>.txt`
+(the same words as they are shown: no nikud, full spelling, same word count).
+
+## One video, in order
+
+1. `scenes/<id>.js`: `export default { build(S), update(S, t) }`, a pure function of t. `engine/stage.js` gives the
+   stage (camera shots, captions, labels, overlays), `engine/kit.js` the shared props. Times come from the dub:
+   `S.L(line)`, `S.Wd(line, 'word')`.
+2. Before the dub exists: `python3 explainers/draft-voice.py <id>` estimates the timings so the scene can be built.
+3. The dub: in the ElevenLabs web editor (voice MICHA, Eleven v4), one `[excited]` line per sentence. Save the
+   editor's document first (`editor.getJSON()`), set ours, generate, and put Michael's text back.
+4. Bring it in: `dub.yml` (`match` = a few words of the text, `out` = `explainers/dubs/<id>.mp3`). The API key has
+   History: Read for this (Michael, 20.12).
+5. Check it: `stt.yml` on a 16 kHz mono wav (transcript + phonemes), then `python3 explainers/align.py <id> <stt.json>`
+   writes `dubs/<id>.voice.json`. The listening skill's scan must say the voice is Michael's throughout.
+6. Sound: copy the mp3 and voice.json to `site/episodes/day<id>.*`, write `site/episodes/day<id>.json` (caption,
+   firstComment, music, sfx), `python3 reel/sound.py --day <id>`, copy the mix to `dubs/<id>.mix.mp3`.
+7. Look: `sh explainers/sheet.sh <id> "t1,t2,..." out/s.jpg --safe` (every text inside the green box, the subject
+   between the top cards and the captions). Render: `node explainers/render.mjs --id <id>` (about 18 minutes).
+8. Michael approves, then it is scheduled once, as a trial (timed.json), and shared to everyone two days later.
+
+## Pronunciation, learned the hard way
+
+- Speech-to-text and the phoneme check do not catch a wrong stress or a wrong vowel pattern by themselves. Read the
+  phonemes against the correct reading of every word, and measure the stress (loudness and pitch of each syllable)
+  for words that have two readings.
+- אבקה is אַבְקָה (avka); it came out "avaka" from a wrong nikud of ours. Michael had the word removed.
+- מטה (down): the model stresses the last syllable (maTA) with מַטָּה, מַטָה, מטה and לְמַטָּה alike. מַאטָה gives MAta.
+- Replace only the lines that came out wrong: generate them again, cut at the real pauses (energy, not the
+  speech-to-text times, which start early), keep the take's own breaths.

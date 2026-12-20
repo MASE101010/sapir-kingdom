@@ -164,8 +164,8 @@ export default {
       grp.position.set(0, y, z); grp.rotation.set(rx, ry, rz);
       g.stand.visible = t > T.l7 - .3 && !endk; g.stand.scale.setScalar(ease(seg(t, T.l7 - .3, T.l7 + .1)));
       p.setScreen(endk || t < T.l5 + .3 ? 'on' : 'slider', endk ? 0 : seg(t, T.l6 + .25, T.l6 + .55));
-      const wk = seg(t, T.wipe - .2, T.shakeT - .15);                                                              // the cloth goes down the glass and back
-      g.cloth.visible = t > T.wipe - .5 && t < T.shakeT + .1; const cin = ease(seg(t, T.wipe - .5, T.wipe - .2)), cout = ease(seg(t, T.shakeT - .15, T.shakeT + .1));
+      const wk = seg(t, T.wipe, T.shakeT - .15);                                                              // the cloth goes down the glass and back
+      g.cloth.visible = t > T.wipe - .25 && t < T.shakeT + .1; const cin = ease(seg(t, T.wipe - .25, T.wipe)), cout = ease(seg(t, T.shakeT - .15, T.shakeT + .1));
       g.cloth.position.set(lerp(2.2, 0, cin) - cout * 2.4, .27, -lerp(.6, -.6, (Math.sin(wk * Math.PI * 3 - Math.PI / 2) + 1) / 2)); g.cloth.rotation.set(0, .15 * Math.sin(wk * 9), 0);
       g.wetF.fly(1, (i, r, tt, o) => { o.pos.set((r[0] - .5) * .58, (r[1] - .5) * 1.3, .048); o.s = (.5 + r[2] * .8) * (1 - seg(wk, r[1] * .5, r[1] * .5 + .25)) * (endk ? 0 : 1); o.flat = .3; });
       g.fall.fly(t - T.shakeT - .15, (i, r, tt, o) => { const tb = tt - r[0] * 1.6, u = tb % .8; o.pos.set((r[1] - .5) * .16, y - .78 - 3.2 * u * u, (r[2] - .5) * .05); o.s = tb > 0 && t < T.l7 - .2 && o.pos.y > .12 ? .6 + r[3] * .6 : 0; });
