@@ -16,6 +16,13 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
    History: Read for this (Michael, 20.12).
 5. Check it: `stt.yml` on a 16 kHz mono wav (transcript + phonemes), then `python3 explainers/align.py <id> <stt.json>`
    writes `dubs/<id>.voice.json`. The listening skill's scan must say the voice is Michael's throughout.
+   Then `hear.yml` (audio = the mp3, text = `dubs/<id>.said.txt`, plain = `scripts/<id>.txt`), free, about 5 minutes:
+   - `notes`: words Whisper wrote differently from the script (a different spelling often means a different sound);
+   - `nikud_lint`: words where our nikud and the phonikud model disagree on the vowels, with what was heard. Read
+     every one: this is where a wrong nikud of ours shows (אבקה). Best run BEFORE generating, on a draft take;
+   - `stress_hints`: words where loudness and pitch peaked on another vowel than expected. Hints only: the stress
+     model is wrong on some words (it expects מטה and ישר the wrong way), so judge each, and tell Michael which
+     words to listen to.
 6. Sound: copy the mp3 and voice.json to `site/episodes/day<id>.*`, write `site/episodes/day<id>.json` (caption,
    firstComment, music, sfx), `python3 reel/sound.py --day <id>`, copy the mix to `dubs/<id>.mix.mp3`.
 7. Look: `sh explainers/sheet.sh <id> "t1,t2,..." out/s.jpg --safe` (every text inside the green box, the subject
