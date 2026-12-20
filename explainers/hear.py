@@ -101,19 +101,21 @@ def stress_pos(ipa):                                  # the stressed vowel, coun
 words, suspects, lint, hints = [], [], [], []
 for i, sw in enumerate(said):
     e1, e2 = exp_ours[i], exp_model[i]; row = {'script': plain[i], 'ours': e1, 'model': e2}
-    if e1 and e2 and re.sub('[^aeiou]', '', e1) != re.sub('[^aeiou]', '', e2): lint.append({'script': plain[i], 'said': sw, 'ours': e1, 'model': e2})
+    sk = lambda x: re.sub('[^aiou]', '', x or '')          # the vowels without e: a shva said or not said is not a mistake
+    differ = bool(e1 and e2 and sk(e1) != sk(e2))
     if times[i] and ph:
         a, b = times[i]; nxt = times[i + 1][0] if i + 1 < len(times) and times[i + 1] else b + .15
-        mine = [(p, t) for p, t in ph if a - .04 <= t < max(b, min(nxt, b + .12)) - .0]; row['heard'] = ''.join(p for p, _ in mine); row['t'] = [a, b]
+        mine = [(p, t) for p, t in ph if a - .01 <= t < b + .02]; row['heard'] = ''.join(p for p, _ in mine); row['t'] = [a, b]
         vs = [(p, t) for p, t in mine if isv(p)]; lo = len(vs); hi = lo + sum(len(p) > 1 and p[1] in 'ɪʊ' for p, _ in vs)
         want = {nv(e1), nv(e2)} - {0}
-        if want and not any(lo - 0 <= w <= hi for w in want) and not any(abs(w - lo) <= 0 for w in want):
+        if want and min(abs(w - x) for w in want for x in range(lo, hi + 1)) >= 2:
             row['why'] = f'{lo} vowels heard, the script has {sorted(want)}'; suspects.append(row)
         if len(vs) >= 2 and stress_pos(e2) and nv(e2) == len(vs):
             sc = []
             for p, t in vs: db, hz = at(t); sc.append(db + (8 * np.log2(hz / 160) if 70 < hz < 340 else 0))
             pos = len(vs) - int(np.argmax(sc)); margin = float(sorted(sc)[-1] - sorted(sc)[-2]); row['stress'] = [pos, round(margin, 1)]
             if pos != stress_pos(e2) and margin > 3: hints.append({'script': plain[i], 'heard': row['heard'], 't': [a, b], 'stress_heard_from_end': pos, 'expected_from_end': stress_pos(e2), 'margin_db': round(margin, 1)})
+    if differ: lint.append({'script': plain[i], 'ours': e1, 'model': e2, 'heard': row.get('heard'), 't': row.get('t')})
     words.append(row)
 out['words'] = words; out['suspects'] = suspects; out['nikud_lint'] = lint; out['stress_hints'] = hints
 print('HEAR>' + json.dumps(out, ensure_ascii=False))
