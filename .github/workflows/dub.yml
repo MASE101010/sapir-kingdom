@@ -1,0 +1,36 @@
+# Brings a dub Michael's account made in the ElevenLabs web editor (voice MICHA, Eleven v4) into the repo, without a
+# browser download (Michael asked for this, 20.12): finds the newest history item whose text contains `match`, and
+# saves its audio as `out` (mp3, with the spoken text beside it) on main.
+#   gh api -X POST repos/MASE101010/sapir-kingdom/actions/workflows/dub.yml/dispatches -f ref=main -f 'inputs[match]=...' -f 'inputs[out]=explainers/dubs/8001.mp3'
+name: dub
+on: { workflow_dispatch: { inputs: { match: { required: true }, out: { required: true } } } }
+permissions: { contents: write }
+jobs:
+  dub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/env.mjs
+        env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
+      - env: { MATCH: '${{ inputs.match }}', OUT: '${{ inputs.out }}' }
+        run: |
+          node -e '
+          const fs = require("fs"), h = { "xi-api-key": process.env.ELEVENLABS_API_KEY };
+          const strip = s => s.replace(/[\u0591-\u05C7]/g, "");
+          (async () => {
+            const r = await fetch("https://api.elevenlabs.io/v1/history?page_size=20", { headers: h }), j = await r.json();
+            if (!j.history) { console.log("::error title=history::" + r.status + " " + JSON.stringify(j).slice(0, 300)); process.exit(1); }
+            const hit = j.history.find(x => strip(x.text ?? "").includes(strip(process.env.MATCH)));
+            if (!hit) { console.log("::error title=history::no item among the last " + j.history.length + " contains the text"); process.exit(1); }
+            const a = await fetch("https://api.elevenlabs.io/v1/history/" + hit.history_item_id + "/audio", { headers: h });
+            if (!a.ok) { console.log("::error title=audio::" + a.status + " " + (await a.text()).slice(0, 300)); process.exit(1); }
+            fs.mkdirSync(require("path").dirname(process.env.OUT), { recursive: true });
+            fs.writeFileSync(process.env.OUT, Buffer.from(await a.arrayBuffer()));
+            fs.writeFileSync(process.env.OUT.replace(/\.mp3$/, ".said.txt"), hit.text);
+            console.log("::notice title=dub::" + hit.voice_name + " " + hit.model_id + " " + hit.text.length + " chars -> " + process.env.OUT);
+          })();'
+          git config user.name "kingdom-bot"; git config user.email "kingdom-bot@users.noreply.github.com"
+          git add -f "$OUT" "${OUT%.mp3}.said.txt" && git commit -m "dub: $OUT" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push && break; sleep 5; done
