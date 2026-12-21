@@ -1,0 +1,38 @@
+name: blender
+# Renders an explainer's Blender film on 12 machines at once (free on a public repo) and commits the silent mp4.
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: 'story id (explainers/blender/story<id>.py)', required: true, default: '9001' }
+      pct: { description: 'resolution percent of 1080x1920', default: '67' }
+      samples: { description: 'Cycles samples', default: '24' }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1
+      - run: pip install -q bpy
+      - run: python explainers/blender/story${{ inputs.id }}.py -- --chunk ${{ matrix.chunk }}/12 --out frames --samples ${{ inputs.samples }} --pct ${{ inputs.pct }} | grep -v "^Fra\|Saved\|Time:" || true
+      - run: ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.chunk }}', path: frames, retention-days: 2 }
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: frames, pattern: 'frames-*', merge-multiple: true }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          n=$(ls frames | wc -l); echo "$n frames"
+          ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'frames/f*.*' -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
+          rm -rf frames
+          git config user.name kingdom-bot && git config user.email bot@users.noreply.github.com
+          git add -f explainers/blender/${{ inputs.id }}.silent.mp4 && git commit -qm "blender ${{ inputs.id }}: $n frames at ${{ inputs.pct }}%" && git pull -q --rebase && git push -q

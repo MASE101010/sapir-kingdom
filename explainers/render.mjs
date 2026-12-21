@@ -27,14 +27,16 @@ await page.waitForFunction(() => document.body.dataset.ready === '1', null, { ti
 const duration = await page.evaluate(() => window.__x.duration);
 if (safe) await page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:70px;top:260px;width:880px;height:1240px;border:4px dashed #0f0;z-index:9'; document.body.appendChild(d); });
 await mkdir('out', { recursive: true }); await mkdir('site/reels', { recursive: true });
-const shot = async t => { await page.evaluate(t => window.__x.seek(t), t); return page.screenshot({ type: 'jpeg', quality: 93 }); };
+const overlay = arg('overlay', null);   // a finished picture (a Blender render) under the captions: the page is shot transparent and laid over it
+if (overlay) await page.addStyleTag({ content: 'html, body { background: transparent !important } #gl { display: none }' });
+const shot = async t => { await page.evaluate(t => window.__x.seek(t), t); return overlay ? page.screenshot({ type: 'png', omitBackground: true }) : page.screenshot({ type: 'jpeg', quality: 93 }); };
 if (stills) {
   for (const t of stills.split(',').map(Number)) { await writeFile(`out/x${id}-${t}.jpg`, await shot(t)); console.log(`out/x${id}-${t}.jpg`); }
 } else {
   const from = +arg('from', 0), to = Math.min(+arg('to', duration), duration), n = Math.ceil((to - from) * fps);
   const audio = [`explainers/dubs/${id}.mix.mp3`, `explainers/dubs/${id}.mp3`].find(existsSync);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...(audio ? ['-ss', String(from), '-i', audio] : []),
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', ...(audio ? ['-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...(overlay ? ['-ss', String(from), '-i', overlay] : []), '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', ...(audio ? ['-ss', String(from), '-i', audio] : []),
+    ...(overlay ? ['-filter_complex', '[0:v]scale=1080:1920:flags=lanczos[b];[b][1:v]overlay=shortest=1[v]', '-map', '[v]', ...(audio ? ['-map', '2:a'] : [])] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', ...(audio ? ['-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let i = 0; i < n; i++) { const jpg = await shot(from + i / fps); if (!ff.stdin.write(jpg)) await new Promise(r => ff.stdin.once('drain', r));
     if (i % (fps * 5) === 0) console.log(`${(i / fps).toFixed(0)}/${(n / fps).toFixed(0)} s (${((Date.now() - t0) / 1000).toFixed(0)} s)`); }
