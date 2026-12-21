@@ -49,16 +49,30 @@ def hen(loc, rz=0):
     ball((.16, -.33, .84), (.07, .06, .17), SCARF, root, rot=(.2, .25, 0))
     return root
 
-# ---- the snake: a bevelled curve, pale and limp in the snow
-def snake(points, r=.085):
-    cu = bpy.data.curves.new('snake', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 8; cu.use_fill_caps = True
-    sp = cu.splines.new('NURBS'); sp.points.add(len(points) - 1); sp.use_endpoint_u = True; sp.order_u = 4
-    for i, p in enumerate(points): sp.points[i].co = (*p, 1); sp.points[i].radius = .35 + .65 * min(1, i / 2.5)
-    o = bpy.data.objects.new('snake', cu); S.collection.objects.link(o); o.data.materials.append(SNAKE)
-    hx, hy, hz = points[-1]; d = Vector(points[-1]) - Vector(points[-2]); ang = math.atan2(d.y, d.x)
-    hd = empty((hx, hy, hz + .02)); hd.rotation_euler = (0, 0, ang)
-    ball((.1, 0, 0), (.2, .14, .105), SNAKE, hd); ball((.12, 0, -.035), (.16, .11, .07), BELLY, hd)
-    for s in (-1, 1): ball((.15, s * .095, .07), (.06, .05, .06), M('seye', (255, 224, 102), .2), hd); ball((.165, s * .1, .1), (.06, .052, .03), SNAKE, hd); ball((.2, s * .12, .065), (.02, .012, .03), PUPIL, hd, seg=12)   # sleepy eyes
+# ---- the cobra: coils on the ground, the neck rises in an S, a wide flat hood behind the head
+COBRA = M('cobra', (150, 118, 62), .38, sss=.15); HOOD = M('hood', (128, 98, 50), .4, sss=.15); MARK = M('mark', (70, 50, 28), .45); TONGUE = M('tongue', (226, 60, 70), .4)
+def cobra(base, face=0.0, rise=1.0, r=.085):
+    bx, by = base; pts = []
+    for i in range(34):                                   # two and a half coils, the tail thin at the outside
+        u = i / 33; a = u * math.pi * 5 + 2.2; rad = .62 - u * .34; pts.append((bx + math.cos(a) * rad, by + math.sin(a) * rad * .9, .09 + u * .1, .3 + .7 * min(1, u * 5)))
+    cx, cy = pts[-1][0], pts[-1][1]; fx, fy = math.cos(face), math.sin(face)
+    for i in range(1, 15):                                # the neck: up, a lean back, then forward to the head
+        v = i / 14; lean = math.sin(v * math.pi) * -.22 + v * .2; pts.append((cx + (bx - cx) * min(1, v * 1.6) + fx * lean, cy + (by - cy) * min(1, v * 1.6) + fy * lean, .19 + v * 1.05 * rise, 1 + .25 * math.sin(v * math.pi)))
+    cu = bpy.data.curves.new('cobra', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 10; cu.use_fill_caps = True
+    sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1); sp.use_endpoint_u = True; sp.order_u = 4
+    for i, p in enumerate(pts): sp.points[i].co = (p[0], p[1], p[2], 1); sp.points[i].radius = p[3]
+    o = bpy.data.objects.new('cobra', cu); S.collection.objects.link(o); o.data.materials.append(COBRA)
+    hx, hy, hz = pts[-1][:3]; hd = empty((hx, hy, hz)); hd.rotation_euler = (0, 0, face)              # the head looks along +x of this empty
+    ball((-.06, 0, -.3), (.07, .36, .42), HOOD, hd, rot=(0, .12, 0)); ball((-.005, 0, -.3), (.03, .25, .34), BELLY, hd, rot=(0, .12, 0))   # the hood, its pale front
+    for sgn in (-1, 1): ball((-.13, sgn * .13, -.24), (.012, .075, .095), MARK, hd, rot=(0, .12, 0), seg=20)                               # the mark on the back of the hood
+    for k in range(5): ball((.025, 0, -.52 + k * .1), (.012, .2 - abs(k - 2) * .03, .012), MARK, hd, seg=12)                               # belly bands
+    ball((.1, 0, .03), (.24, .17, .13), COBRA, hd); ball((.13, 0, -.035), (.2, .14, .075), BELLY, hd)                                       # skull, jaw
+    for sgn in (-1, 1):
+        ball((.2, sgn * .115, .085), (.066, .05, .066), M('ceye', (255, 214, 80), .15), hd); ball((.228, sgn * .135, .085), (.03, .016, .05), PUPIL, hd, seg=16)
+        ball((.238, sgn * .143, .105), .012, GLINT, hd, seg=10); ball((.31, sgn * .035, .045), .012, MARK, hd, seg=10)                       # glint, nostrils
+        ball((.19, sgn * .12, .14), (.085, .05, .018), COBRA, hd, rot=(sgn * .25, .25, 0), seg=16)                                            # a heavy lid: he is weak
+    for sgn in (-1, 1): ball((.43, sgn * .02, -.02), (.07, .008, .006), TONGUE, hd, rot=(0, 0, sgn * .25), seg=10)
+    ball((.36, 0, -.02), (.05, .01, .007), TONGUE, hd, seg=10)
     return o
 
 # ---- the set
@@ -70,22 +84,22 @@ for x, y, s in ((-1.9, 3.2, 1.25), (1.9, 3.8, 1.5), (-.6, 6, 1.2), (.9, 7.5, 1.8
 FL = M('flake', (255, 255, 255), .5, emit=1.5)
 for i in range(170): ball((random.uniform(-3, 3), random.uniform(-3.5, 6), random.uniform(.1, 5)), random.uniform(.012, .03), FL, seg=8)
 ball((-9, 60, 26), 3.2, M('moon', (255, 246, 216), .5, emit=6))
-H = hen((-.62, .1, 0), rz=.5)
-snake([(-.75, -1.25, .09), (-.5, -1.05, .09), (-.25, -1.3, .09), (.05, -1.1, .09), (.3, -1.3, .09), (.55, -1.1, .09), (.75, -1.0, .1), (.92, -.82, .1)])
+H = hen((-.72, .2, 0), rz=.55)
+cobra((.6, -.75), face=-2.35, rise=.85)
 
 # ---- light: a cold moon key, a soft blue fill from the snow, a warm rim that says "there is warmth somewhere"
 def area(loc, energy, size, color, target=(0, 0, .7)):
     bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object; l.data.energy = energy; l.data.size = size; l.data.color = color
     l.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return l
-area((-4, -3, 6), 520, 5, (.66, .78, 1)); area((4, -5, 2.5), 110, 6, (.5, .62, 1)); area((2.5, 4, 3.5), 520, 2.5, (1, .76, .5))
+area((-4, -3, 6), 420, 5, (.62, .75, 1)); area((4, -5, 2.5), 70, 6, (.5, .62, 1)); area((2.5, 4, 3.5), 520, 2.5, (1, .76, .5))
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']
 grad = nt.nodes.new('ShaderNodeTexGradient'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); ramp = nt.nodes.new('ShaderNodeValToRGB')
 mp.inputs['Rotation'].default_value = (0, -math.pi / 2, 0); nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], grad.inputs['Vector']); nt.links.new(grad.outputs['Color'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], bg.inputs['Color'])
-ramp.color_ramp.elements[0].position = .45; ramp.color_ramp.elements[0].color = (.09, .11, .32, 1); ramp.color_ramp.elements[1].position = .75; ramp.color_ramp.elements[1].color = (.012, .016, .07, 1); bg.inputs['Strength'].default_value = .55
+ramp.color_ramp.elements[0].position = .45; ramp.color_ramp.elements[0].color = (.09, .11, .32, 1); ramp.color_ramp.elements[1].position = .75; ramp.color_ramp.elements[1].color = (.012, .016, .07, 1); bg.inputs['Strength'].default_value = .35
 
 # ---- camera: portrait, a long lens, shallow focus on the hen
 bpy.ops.object.camera_add(location=(.7, -10.5, 2.9)); cam = bpy.context.object; S.camera = cam; cam.data.lens = 62; cam.data.sensor_fit = 'VERTICAL'
-cam.rotation_euler = (Vector((0.05, -.4, .55)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.shift_y = -.16
+cam.rotation_euler = (Vector((-.05, -.3, .62)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.shift_y = -.2
 cam.data.dof.use_dof = True; cam.data.dof.focus_distance = (Vector((-.4, -.3, 1)) - cam.location).length; cam.data.dof.aperture_fstop = 2.4
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SAMPLES; S.cycles.use_denoising = True
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1920, PCT
