@@ -1,7 +1,7 @@
-// 9001, סיפור עם מוסר: the rabbit who saved the snake (after Aesop's farmer and the viper), told our way.
+// 9001, סיפור עם מוסר: the hen who saved the snake (after Aesop's farmer and the viper), told our way.
 // LOOK-DEV: two still setups (the snowy night at x 0, the burrow at x 40). The animation comes after Michael approves.
 import { THREE, mat, mesh, canvasTex, seg, ease, easeOut, pulse, lerp, clamp, rand } from '../engine/stage.js';
-import { makeRabbit, makeSnake } from '../engine/critters.js';
+import { makeHen, makeSnake } from '../engine/critters.js';
 import { drops, slab } from '../engine/kit.js';
 
 const ZN = 0, ZB = 40;
@@ -22,7 +22,7 @@ export default {
       for (let i = 0; i < 3; i++) { t.add(mesh(new THREE.ConeGeometry(.75 - i * .18, .95, 18), pineM, { pos: [0, .85 + i * .55, 0] })); t.add(mesh(new THREE.ConeGeometry(.5 - i * .12, .34, 18), snowM, { pos: [0, 1.19 + i * .55, 0], shadow: false })); } }
     for (const [x, z, r] of [[-1.9, .6, .7], [2.2, .2, .9], [.4, -1.6, 1.1], [-3.4, -1, 1.2], [3.6, -2, 1.3]]) { const m = mesh(new THREE.SphereGeometry(r, 28, 18), snowM, { pos: [x, -r * .55, z] }); m.scale.y = .7; N.add(m); }   // drifts
     g.flakes = drops(140, R, 0xffffff, { r: .022, opacity: .9, glow: .6 }); N.add(g.flakes.mesh);
-    g.rabbitN = makeRabbit(); N.add(g.rabbitN.group);
+    g.rabbitN = makeHen(); N.add(g.rabbitN.group);
     g.snakeN = makeSnake(); N.add(g.snakeN.group);
 
     // ---- B: the burrow, warm
@@ -48,7 +48,7 @@ export default {
     bed.add(mesh(new THREE.CylinderGeometry(1.0, .85, .42, 36), mat(0xd9a441, { roughness: .9 }), { pos: [0, .21, 0] }), mesh(new THREE.TorusGeometry(1.0, .09, 10, 36), mat(0xc48a2c, { roughness: .9 }), { pos: [0, .42, 0], rot: [Math.PI / 2, 0, 0] }),
       mesh(new THREE.CylinderGeometry(.9, .9, .06, 36), mat(0xf0d58a, { roughness: 1 }), { pos: [0, .43, 0], shadow: false }));
     g.blanket = mesh(new THREE.SphereGeometry(.78, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x4f7fd6, { roughness: 1 }), { pos: [.05, .44, .12] }); g.blanket.scale.set(1, .38, .8); bed.add(g.blanket);
-    g.rabbitB = makeRabbit(); B.add(g.rabbitB.group);
+    g.rabbitB = makeHen(); B.add(g.rabbitB.group);
     g.snakeB = makeSnake(); B.add(g.snakeB.group);
     g.bowl = mesh(new THREE.CylinderGeometry(.22, .15, .14, 24), mat(0xf5f7fb, { roughness: .3 }), { pos: [-.25, .1, 1.3] }); B.add(g.bowl);
 
@@ -67,7 +67,7 @@ export default {
     S.scene.environmentIntensity = night ? .35 : .3;
     if (night) {
       g.flakes.fly(t, (i, r, tt, o) => { const u = (tt * (.08 + r[3] * .08) + r[0]) % 1; o.pos.set((r[1] - .5) * 9 + Math.sin(tt * .8 + i) * .2, 6.5 - u * 6.8, (r[2] - .5) * 8 - 1); o.s = .6 + r[3] * 1.2; });
-      const rb = g.rabbitN; rb.group.position.set(-.75, 0, .1); rb.group.rotation.y = .5; rb.look(.9, -.9); rb.sad(.55); rb.blink(Math.sin(t * 1.3) > .97 ? 1 : 0); rb.head.rotation.set(.22, .1, 0); rb.arms[1].rotation.set(-.9, 0, .5);
+      const rb = g.rabbitN; rb.group.position.set(-.75, 0, .1); rb.group.rotation.y = .5; rb.look(.9, -.9); rb.sad(.55); rb.blink(Math.sin(t * 1.3) > .97 ? 1 : 0); rb.head.rotation.set(.3, .15, 0); rb.arms[1].rotation.set(-.9, 0, .5);
       g.snakeN.pose(u => V(-.55 + u * 1.25 + Math.sin(u * 7) * .14, .1 + Math.sin(u * 3.1) * .015, 1.15 + Math.sin(u * 5.2 + 1) * .22), { pale: .5, lidK: .85 });
     } else {
       g.flames.forEach((m, i) => { m.position.set((i - 4) * .1, .55 + Math.sin(t * 9 + i * 2) * .05, .3); m.scale.set(1, .7 + .45 * Math.abs(Math.sin(t * 7 + i * 1.3)), 1); });

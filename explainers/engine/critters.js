@@ -68,3 +68,32 @@ export function makeSnake({ skin = 0x3aa655, belly = 0xf2c14e, len = 48 } = {}) 
       S.color.copy(cs); if (pale) S.color.lerp(new THREE.Color(0x9fc0d8), pale);
       tongue.visible = tongueOut > 0; tongue.position.z = .2 + tongueOut * .12; fangs.forEach(f => f.visible = fang); eyes.forEach(e => e.g.scale.y = lerp(1, .15, clamp(lidK))); } };
 }
+
+// ---- a hen, about 1.55 tall. Faces +z. Same handles as the rabbit: look, blink, sad, cry; wings instead of arms.
+export function makeHen({ feather = 0xd9894a, light = 0xf6e3c5, scarf = 0x2f7fd6 } = {}) {
+  const group = new THREE.Group(), F = mat(feather, { roughness: .8 }), Lm = mat(light, { roughness: .85 }), red = mat(0xe23b3b, { roughness: .55 }), yel = mat(0xf5a623, { roughness: .5 });
+  const body = mesh(new THREE.SphereGeometry(.48, 40, 30), F, { pos: [0, .62, -.04] }); body.scale.set(1, .95, 1.15); group.add(body);
+  const chest = mesh(new THREE.SphereGeometry(.34, 32, 22), Lm, { pos: [0, .56, .22] }); chest.scale.set(1, 1, .8); group.add(chest);
+  for (let i = -1; i <= 1; i++) { const tf = mesh(new THREE.SphereGeometry(.2, 20, 14), mat(feather, { roughness: .8 }), { pos: [i * .13, .86 + (i ? 0 : .08), -.52], rot: [-.7, 0, i * .35] }); tf.scale.set(.5, 1.5, .35); group.add(tf); }   // the tail
+  const head = new THREE.Group(); head.position.set(0, 1.18, .12); group.add(head);
+  head.add(mesh(new THREE.SphereGeometry(.31, 36, 28), F));
+  [[0, .33, .08, .1], [0, .36, -.02, .115], [0, .31, -.12, .09]].forEach(([x, y, z, r]) => head.add(mesh(new THREE.SphereGeometry(r, 18, 14), red, { pos: [x, y, z] })));                    // the comb
+  const beak = mesh(new THREE.ConeGeometry(.09, .2, 16), yel, { pos: [0, -.04, .36], rot: [Math.PI / 2, 0, 0] }); beak.scale.set(1.15, 1, .8); head.add(beak);
+  const wattle = mesh(new THREE.SphereGeometry(.07, 16, 12), red, { pos: [0, -.19, .27] }); wattle.scale.set(.9, 1.4, .8); head.add(wattle);
+  for (const s of [-1, 1]) head.add(mesh(new THREE.SphereGeometry(.06, 16, 12), mat(0xf7a59a, { roughness: .9, transparent: true, opacity: .8 }), { pos: [s * .22, -.07, .2], shadow: false }));
+  const eyes = [-1, 1].map(s => { const e = eye(.085); e.g.position.set(s * .135, .07, .25); e.lid.material = F; head.add(e.g); return e; });
+  const brows = [-1, 1].map(s => { const b = mesh(new THREE.CapsuleGeometry(.013, .09, 4, 8), mat(0x6b3f1f), { pos: [s * .135, .2, .27], rot: [0, 0, Math.PI / 2], shadow: false }); head.add(b); return b; });
+  const arms = [-1, 1].map(s => { const w = new THREE.Group(); w.position.set(s * .44, .78, 0); group.add(w); const m = mesh(new THREE.SphereGeometry(.26, 24, 18), mat(feather, { roughness: .8 }), { pos: [0, -.2, 0] }); m.scale.set(.32, 1, .85); w.add(m);
+    for (let i = 0; i < 3; i++) { const t = mesh(new THREE.SphereGeometry(.09, 12, 10), mat(0xb86c33, { roughness: .8 }), { pos: [0, -.42, -.12 + i * .12] }); t.scale.set(.3, 1, .8); w.add(t); } w.rotation.z = s * .12; return w; });
+  for (const s of [-1, 1]) { group.add(mesh(new THREE.CylinderGeometry(.03, .03, .28, 10), yel, { pos: [s * .16, .14, .02] }));
+    for (let i = -1; i <= 1; i++) group.add(mesh(new THREE.CapsuleGeometry(.024, .14, 4, 8), yel, { pos: [s * .16 + i * .06, .025, .1], rot: [Math.PI / 2, 0, -i * .45] })); }
+  group.add(mesh(new THREE.TorusGeometry(.25, .06, 12, 32), mat(scarf, { roughness: .9 }), { pos: [0, .98, .06], rot: [Math.PI / 2 - .15, 0, 0] }));
+  group.add(mesh(new THREE.CapsuleGeometry(.055, .2, 6, 12), mat(scarf, { roughness: .9 }), { pos: [.15, .84, .3], rot: [.25, 0, -.2] }));
+  const tear = mesh(new THREE.SphereGeometry(.03, 12, 10), new THREE.MeshStandardMaterial({ color: 0x8fd4ff, roughness: .05, transparent: true, opacity: .9 }), { shadow: false }); tear.visible = false; head.add(tear);
+  return { group, head, arms, beak,
+    look(x = 0, y = 0) { eyes.forEach(e => e.pupil.position.set(x * .03, y * .03, .085 * .5)); },
+    blink(k) { eyes.forEach(e => { e.g.scale.y = lerp(1, .12, clamp(k)); }); },
+    sad(k) { brows.forEach((b, i) => { b.rotation.z = Math.PI / 2 + (i ? 1 : -1) * .5 * k; b.position.y = .2 + .02 * k; }); head.rotation.x = .12 * k; },
+    talk(t, on) { beak.rotation.x = Math.PI / 2 + (on ? Math.abs(Math.sin(t * 14)) * .22 : 0); },
+    cry(t, on) { tear.visible = on; if (on) { const u = (t * .9) % 1; tear.position.set(-.15, -.02 - u * .28, .3); tear.scale.setScalar(1 - u * .4); } } };
+}
