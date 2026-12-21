@@ -6,9 +6,11 @@ on:
       id: { description: 'story id (explainers/blender/story<id>.py)', required: true, default: '9001' }
       pct: { description: 'resolution percent of 1080x1920', default: '67' }
       samples: { description: 'Cycles samples', default: '24' }
-permissions: { contents: write }
+      from_run: { description: 'only join: take the frames of this earlier run id', default: '' }
+permissions: { contents: write, actions: read }
 jobs:
   render:
+    if: ${{ inputs.from_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     strategy: { fail-fast: false, matrix: { chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
@@ -24,15 +26,16 @@ jobs:
         with: { name: 'frames-${{ matrix.chunk }}', path: frames, retention-days: 2 }
   join:
     needs: render
+    if: ${{ always() && (inputs.from_run != '' || needs.render.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: frames, pattern: 'frames-*', merge-multiple: true }
+        with: { path: frames, pattern: 'frames-*', merge-multiple: true, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          n=$(ls frames | wc -l); echo "$n frames"
-          ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'frames/f*.*' -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
+          n=$(ls frames | wc -l); echo "$n frames"; ls frames | head -3
+          ffmpeg -y -loglevel error -framerate 24 -start_number 0 -i "frames/f%05d.$(ls frames | head -1 | sed 's/.*\.//')" -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
           rm -rf frames
           git config user.name kingdom-bot && git config user.email bot@users.noreply.github.com
           git add -f explainers/blender/${{ inputs.id }}.silent.mp4 && git commit -qm "blender ${{ inputs.id }}: $n frames at ${{ inputs.pct }}%" && git pull -q --rebase && git push -q
