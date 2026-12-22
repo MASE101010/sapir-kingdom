@@ -5,6 +5,7 @@ const seg = (t, a, b) => clamp((t - a) / (b - a)), ease = k => k * k * (3 - 2 * 
 const back = k => { const c = 1.70158; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
 const pulse = (t, a, b, f = .2) => seg(t, a, a + f) * (1 - seg(t, b - f, b));
 const f = n => (+n).toFixed(1), O = '#1b1430', S = `stroke="${O}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+import { hen, cobra, slither, raised, heartP, resetIds } from '../engine/toon.js';
 const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 const DEFS = `<defs>
@@ -16,75 +17,6 @@ const DEFS = `<defs>
 <radialGradient id="green"><stop offset="0" stop-color="#9dff9a" stop-opacity=".8"/><stop offset="1" stop-color="#9dff9a" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig"><stop offset=".45" stop-color="#050a1c" stop-opacity="0"/><stop offset="1" stop-color="#050a1c" stop-opacity=".75"/></radialGradient>
 </defs>`;
-
-// ------------------------------------------------------------------ the hen (drawn facing right, feet at 0,0)
-function hen(x, y, s, o = {}) {
-  const { flip = 1, look = [0, 0], blink = 0, sad = 0, wow = 0, talk = 0, wing = 0, walk = 0, tilt = 0, tear = 0, t = 0, neck = 0, heart = 0, dim = 0 } = o;
-  const F = '#f2a65e', F2 = '#de8a44', bob = walk ? -Math.abs(Math.sin(t * 10)) * 16 * walk : Math.sin(t * 2.6) * 3, sw = Math.sin(t * 10) * 22 * walk;
-  const eye = (cx, cy, rx, ry) => blink > .5 ? `<path d="M${cx - rx} ${cy} q${rx} ${ry * .55} ${rx * 2} 0" fill="none" ${S}/>` :
-    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry * (1 + wow * .12)}" fill="#fff" ${S}/><circle cx="${f(cx + 4 + look[0] * 9)}" cy="${f(cy + 3 + look[1] * 10)}" r="${f(rx * .62 * (1 - wow * .3))}" fill="${O}"/><circle cx="${f(cx + 10 + look[0] * 9)}" cy="${f(cy - 5 + look[1] * 10)}" r="${f(rx * .2)}" fill="#fff"/>`;
-  const leg = (k, d) => `<path d="M${k} -62 L${f(k + d)} 0 M${f(k + d - 6)} 0 h34 M${f(k + d)} 0 l22 -13" fill="none" stroke="#f0a020" stroke-width="11" stroke-linecap="round"/>`;
-  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s * flip)} ${f(s)}) rotate(${f(tilt)})" opacity="${1 - dim * .45}"><g transform="translate(0 ${f(bob)})">
-${leg(-30, sw)}${leg(28, -sw)}
-<g ${S} fill="${F2}"><ellipse cx="-112" cy="-196" rx="22" ry="52" transform="rotate(-38 -112 -196)"/><ellipse cx="-128" cy="-170" rx="20" ry="46" transform="rotate(-62 -128 -170)"/></g>
-<ellipse cx="0" cy="-150" rx="122" ry="104" fill="${F}" ${S}/><ellipse cx="30" cy="-108" rx="68" ry="48" fill="#ffe7c2"/>
-${heart ? `<circle cx="34" cy="-150" r="${70 + heart * 30}" fill="url(#glow)"/>${heartP(34, -150, 1.5 + heart * .25, '#ff4d6d')}` : ''}
-<g transform="translate(-30 -178) rotate(${f(-wing * 78)})"><ellipse cx="-8" cy="26" rx="58" ry="42" fill="${F2}" ${S} transform="rotate(18 -8 26)"/></g>
-<g fill="#e5383b" ${S}><circle cx="30" cy="-374" r="22"/><circle cx="62" cy="-388" r="27"/><circle cx="96" cy="-372" r="20"/></g>
-<ellipse cx="128" cy="-232" rx="13" ry="23" fill="#e5383b" ${S}/>
-<circle cx="58" cy="-290" r="86" fill="${F}" ${S}/>
-<path d="M-2 -226 q60 34 122 4 l4 26 q-64 34 -134 -2 z" fill="#3f7fe0" ${S}/><path d="M96 -206 l34 34 l-34 6 z" fill="#3f7fe0" ${S}/>
-${neck ? `<path d="M6 -236 q52 28 108 6" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path d="M50 -232 l14 14 m0 -14 l-14 14" stroke="#e5383b" stroke-width="5" fill="none"/>` : ''}
-<g transform="translate(136 -268) rotate(${f(talk * 20 + wow * 16)})"><path d="M-2 0 l44 8 l-44 14 z" fill="#f0a020" ${S}/></g>
-<path d="M134 -302 l62 22 l-62 14 z" fill="#ffc533" ${S}/>
-${eye(58, -306, 29, 34)}${eye(110, -304, 21, 30)}
-<ellipse cx="22" cy="-258" rx="21" ry="13" fill="#ff8f8f" opacity=".75"/>
-<g fill="none" ${S} stroke-width="8"><path d="M32 ${-352 - wow * 12} l44 ${f(sad * 16 - 4)}" transform="rotate(${f(-sad * 22)} 54 -352)"/><path d="M96 ${-350 - wow * 12} l30 ${f(-sad * 8 + 2)}" transform="rotate(${f(sad * 20)} 110 -350)"/></g>
-${tear ? `<path d="M0 0 q-12 18 0 28 q12 -10 0 -28" transform="translate(52 ${f(-262 + ((t * .9) % 1) * 70)})" fill="#8fd3ff" ${S} stroke-width="4" opacity="${f(1 - ((t * .9) % 1) * .6)}"/>` : ''}
-</g></g>`;
-}
-const heartP = (x, y, s, fill, op = 1) => `<path transform="translate(${f(x)} ${f(y)}) scale(${f(s)})" d="M0 14 C-34 -10 -22 -34 0 -16 C22 -34 34 -10 0 14 Z" fill="${fill}" ${S} stroke-width="${f(5 / s)}" opacity="${f(op)}"/>`;
-
-// ------------------------------------------------------------------ the cobra (a line of points, tail first, head last)
-function spline(p) {
-  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-  for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c; d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`; }
-  return d;
-}
-function cobra(p, o = {}) {
-  const { w = 46, hood = 0, lid = 0, look = 0, open = 0, tongue = 0, tear = 0, angry = 0, thorns = [], bands = [], leaves = [], ha = null, t = 0, dark = 0, pale = 0 } = o;
-  const C = dark ? '#0a1024' : pale ? '#cdb277' : '#e2ad3c', B = dark ? '#0a1024' : pale ? '#a78c55' : '#a9701c', J = dark ? '#0a1024' : '#fff1c9', OC = dark ? '#0a1024' : O;
-  const n = p.length - 1, H = p[n], a = ha ?? Math.atan2(H[1] - p[n - 1][1], H[0] - p[n - 1][0]), left = Math.cos(a) < 0, d = spline(p);
-  const st = `stroke="${OC}" stroke-linejoin="round" stroke-linecap="round"`;
-  let s = '';
-  if (hood > .02) { const q = p[n - 2], na = Math.atan2(H[1] - p[n - 3][1], H[0] - p[n - 3][0]) * 180 / Math.PI + 90;
-    s += `<g transform="translate(${f(q[0])} ${f(q[1])}) rotate(${f(na)}) scale(${f(hood)} 1)"><ellipse rx="86" ry="104" fill="${B}" ${st} stroke-width="7"/><ellipse rx="56" ry="78" fill="${C}"/>${dark ? '' : `<circle cy="-8" r="26" fill="none" stroke="${J}" stroke-width="9"/><circle cy="-8" r="8" fill="${B}"/>`}</g>`; }
-  s += `<path d="${d}" fill="none" ${st} stroke-width="${w + 14}"/><path d="${d}" fill="none" stroke="${C}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${B}" stroke-width="${w}" stroke-dasharray="16 44" stroke-dashoffset="-20"/>`;
-  for (const i of bands) { const q = p[i], r = p[i + 1]; s += `<path d="M${f(q[0])} ${f(q[1])} L${f((q[0] + r[0]) / 2)} ${f((q[1] + r[1]) / 2)}" stroke="#fff" stroke-width="${w + 4}" fill="none"/><path d="M${f(q[0])} ${f(q[1])} L${f((q[0] + r[0]) / 2)} ${f((q[1] + r[1]) / 2)}" stroke="#d8dde8" stroke-width="${w + 4}" stroke-dasharray="3 9" fill="none"/>`; }
-  for (const i of leaves) { const q = p[i]; s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${70 + Math.sin(t * 5 + i) * 12}" fill="url(#green)"/><path transform="translate(${f(q[0])} ${f(q[1] - 16)}) rotate(${i * 40})" d="M0 0 q28 -34 56 0 q-28 34 -56 0 M0 0 h56" fill="#5fc46a" ${st} stroke-width="5"/>`; }
-  for (const i of thorns) { const q = p[i], r = (rnd(i) - .5) * 70; s += `<path transform="translate(${f(q[0])} ${f(q[1] - 6)}) rotate(${f(r)})" d="M-7 0 L0 -58 L7 0 Z" fill="#fff3d6" ${st} stroke-width="5"/><circle cx="${f(q[0])}" cy="${f(q[1] - 4)}" r="9" fill="#d6455a" opacity=".8"/>`; }
-  const deg = a * 180 / Math.PI;
-  s += `<g transform="translate(${f(H[0])} ${f(H[1])}) rotate(${f(deg)}) scale(1 ${left ? -1 : 1})">
-${tongue ? `<path d="M92 8 h34 l16 -9 m-16 9 l16 9" fill="none" stroke="#e5383b" stroke-width="6" stroke-linecap="round"/>` : ''}
-${open ? `<path d="M22 6 L96 ${f(6 + open * 44)} L30 ${f(26 + open * 26)} Z" fill="#b3202f" ${st} stroke-width="6"/><path d="M70 2 l6 ${f(open * 26)} l8 -${f(open * 22)} z M50 2 l6 ${f(open * 22)} l8 -${f(open * 20)} z" fill="#fff" ${st} stroke-width="3"/>` : ''}
-<path d="M-26 -34 Q30 -58 84 -26 Q108 -8 98 8 Q60 30 -26 30 Z" fill="${C}" ${st} stroke-width="7"/>
-${open ? '' : `<path d="M-10 16 Q50 26 96 6" fill="none" stroke="${J}" stroke-width="10" stroke-linecap="round"/><path d="M40 18 Q74 18 98 4" fill="none" ${st} stroke-width="5"/>`}
-<circle cx="88" cy="-10" r="3.5" fill="${OC}"/>
-<circle cx="40" cy="-14" r="19" fill="${dark ? '#ffd23f' : '#ffe27a'}" stroke="${OC}" stroke-width="5"/><ellipse cx="${f(42 + look * 7)}" cy="${lid > .1 ? -8 : -14}" rx="${lid > .1 ? 8 : 5.5}" ry="${lid > .1 ? 8 : 13}" fill="${O}"/>
-${lid > .85 ? `<circle cx="40" cy="-14" r="19" fill="${C}" stroke="${OC}" stroke-width="5"/><path d="M24 -10 q16 12 32 0" fill="none" ${st} stroke-width="5"/>` : lid > .1 ? `<path d="M21 ${f(-14 + (lid - .5) * 14)} A19 19 0 0 1 59 ${f(-14 + (lid - .5) * 14)} L59 -36 L21 -36 Z" fill="${C}"/><path d="M19 ${f(-14 + (lid - .5) * 14)} h42" ${st} stroke-width="5"/>` : ''}
-${angry ? `<path d="M16 -44 L62 -30" ${st} stroke-width="8"/>` : ''}
-${tear ? `<path d="M0 0 q-10 16 0 24 q10 -8 0 -24" transform="translate(34 ${f(8 + ((t * .8) % 1) * 60)})" fill="#8fd3ff" ${st} stroke-width="4" opacity="${f(1 - ((t * .8) % 1) * .7)}"/>` : ''}
-</g>`;
-  return s;
-}
-const slither = (x, y, len, dir, ph, amp = 18, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [x - dir * len * (1 - u), y + Math.sin(u * 8 + ph) * amp * (1 - u * .5)]; });
-function raised(x, y, h, dir, sway = 0, lunge = 0, drop = 0) {
-  const p = [];
-  for (let i = 0; i <= 13; i++) { const a = i / 13 * Math.PI * 4.3 + 1, R = 104 - i * 4.6; p.push([x + Math.cos(a) * R, y - 22 - i * 2.4 + Math.sin(a) * R * .3]); }
-  const top = y - 60 - h;
-  p.push([x - dir * 16 + sway * .2, y - 60 - h * .3], [x - dir * 34 + sway * .6 + lunge * dir * .25, y - 60 - h * .62 + drop * .2], [x - dir * 14 + sway + lunge * dir * .62, top + h * .08 + drop * .6], [x + dir * 34 + sway + lunge * dir, top + 10 + drop]);
-  return p;
-}
 
 // ------------------------------------------------------------------ sets
 const G = 1130;   // the ground line
@@ -152,7 +84,7 @@ export default {
   update(St, t) {
     const { L, E, W } = this; let i = 0; while (i + 1 < L.length && L[i + 1] <= t) i++;
     const a = t - L[i], dur = (L[i + 1] ?? St.duration + .8) - L[i], k = clamp(a / dur);
-    let cam = [540, 960, 1, 1.06], art = '', over = '', tw = W;
+    let cam = [540, 960, 1, 1.06], art = '', over = '', tw = W; resetIds();
     const blink = (t * .31 + .2) % 1 > .96 ? 1 : 0, tng = (t * 1.1) % 1 > .82 ? 1 : 0;
     const TH = [3, 5, 7, 9, 11];
     if (i === 0) {          // stuck on the cactus
@@ -166,7 +98,7 @@ export default {
     } else if (i === 2) {   // the hen walks in and asks
       const stop = tw(2, 'שאלה', -.2), w = 1 - seg(t, stop - .3, stop), x = lerp(1240, 800, ease(seg(t, L[2], stop))), q0 = tw(2, 'למה');
       const p = slither(520, G - 34, 480, 1, 1.2, 12).map((q, j) => [q[0], q[1] - (j > 11 ? (j - 11) * (5 + 14 * seg(t, stop, stop + .4)) : 0)]);
-      art = desert('N', t) + cactus(120, G, 1.1) + cactus(120, G, 1.1, true) + cobra(p, { thorns: TH, lid: .45, t, tear: 1 }) + hen(x, G + 20, 1, { flip: -1, walk: w, t, look: [.8, .6], sad: .7 * (1 - w), talk: pulse(t, q0, E[2]) * Math.abs(Math.sin(t * 16)), blink });
+      art = desert('N', t) + cactus(120, G, 1.1) + cactus(120, G, 1.1, true) + cobra(p, { thorns: TH, lid: .45, t, tear: 1 }) + hen(x, G + 20, 1, { flip: -1, walk: w, t, look: [.8, .6], sad: .7 * (1 - w), sq: pulse(t, stop - .05, stop + .3, .1) * .18, head: [0, 0, pulse(t, q0, E[2]) * Math.sin(t * 7) * 4 + (1 - w) * 6], talk: pulse(t, q0, E[2]) * Math.abs(Math.sin(t * 16)), blink });
       cam = [600, 930, 1.0, 1.08];
     } else if (i === 3) {   // silence
       const p = slither(560, G - 34, 480, 1, 1.2, 12);
@@ -207,38 +139,39 @@ export default {
       art = river(t) + croc(900 + gone * 620, 1085 + gone * 150, t < hit ? 1 : .15, t > hit ? 1 : 0) + `<rect y="1150" x="560" width="600" height="60" fill="#1b6f8c"/>` + bank() + cobra(p, { bands: [7], t, look: t < hit ? -.6 : .5, lid: t > hit + .4 ? .3 : 0 }) + hen(hx, 1250, .95, { t, walk: 1 - seg(a, .35, .5), wing: seg(t, L[9] + .4, th) * (1 - seg(t, th, th + .3)), look: [.9, -.2], sad: -0 }) + stone + (t > hit && t < hit + .45 ? star(650, 1000, 90, (t - hit) / .45) : '');
       cam = [540, 1010, 1.1, 1.16, 1];
     } else if (i === 10 || i === 11 || i === 12) {   // healed, she turns her back, the bite
-      const turn = tw(11, 'והסתובבה'), b = tw(12, 'הכיש', -.05), turned = t > turn, hx = turned ? 300 - seg(t, turn, b) * 70 : 300;
-      const wind = ease(seg(t, b - .5, b - .1)), hitk = seg(t, b - .1, b), bk = ease(seg(t, b + .35, b + 1.1)), lunge = (hitk * 300 - wind * 60) * (1 - bk);
-      const rise = i === 10 ? back(seg(a, 0, .8)) : 1, p = raised(720, G - 6, 150 + 180 * rise, -1, Math.sin(t * 1.8) * 10 * (1 - hitk), lunge, hitk * (1 - bk) * 150);
+      const turn = tw(11, 'והסתובבה'), b = tw(12, 'הכיש', -.05), turned = t > turn, hx = turned ? 370 - seg(t, turn, b) * 40 : 370;
+      const wind = ease(seg(t, b - .5, b - .1)), hitk = seg(t, b - .1, b), bk = ease(seg(t, b + .35, b + 1.1)), rk = Math.max(-.12, (hitk - wind * .22) * (1 - bk)), fall = ease(seg(t, b + .3, b + .95));
+      const rise = i === 10 ? back(seg(a, 0, .8)) : 1, p = raised(720, G - 6, 150 + 180 * rise, -1, Math.sin(t * 1.8) * 10 * (1 - hitk), [hx + 14, G - 222, rk]);
       const spark = i === 10 ? Array.from({ length: 6 }, (_, j) => star(520 + rnd(j) * 420, 520 + rnd(j + 8) * 420, 26, Math.abs(Math.sin(t * 3 + j * 1.3)))).join('') : '';
       const hurt = t > b ? 1 : 0;
-      art = desert('D', t) + cactus(960, G, .8) + cactus(960, G, .8, true) + cobra(p, { hood: rise, t, lid: i === 10 ? .15 : lerp(.2, .5, seg(t, turn, turn + .5)), angry: i >= 11 && turned, open: hitk * (1 - bk), tongue: i === 10 && tng, look: -.3 }) + spark +
-        hen(hx + hurt * -20, G + 30, 1, { flip: turned ? -1 : 1, t, look: turned ? [.6, 0] : [.8, -.5], wing: i === 10 ? .5 + .5 * Math.sin(t * 12) : hurt * .9, talk: i === 11 ? pulse(t, L[11], tw(11, 'אמרה')) * Math.abs(Math.sin(t * 16)) : 0, walk: turned && !hurt ? .6 : 0, wow: hurt, tilt: hurt * -14 * seg(t, b, b + .3), blink: !hurt && blink });
+      art = desert('D', t) + cactus(960, G, .8) + cactus(960, G, .8, true) + cobra(p, { hood: rise * (1 - .5 * Math.max(0, rk)), t, lid: i === 10 ? .15 : lerp(.2, .5, seg(t, turn, turn + .5)), angry: i >= 11 && turned ? 1 : 0, open: seg(t, b - .22, b - .06) * (1 - seg(t, b + .02, b + .12)) + .25 * hitk * (1 - bk), tongue: i !== 12, look: -.3, shadow: [720, G + 2, 130] }) + spark +
+        hen(hx - fall * 40, G + 30 - fall * 96, 1, { flip: turned ? -1 : 1, t, look: turned ? [.6, 0] : [.8, -.5], wing: i === 10 ? .5 + .5 * Math.sin(t * 12) : hurt * .9 * (1 - fall), happy: i === 10 ? 1 : 0, talk: i === 11 ? pulse(t, L[11], tw(11, 'אמרה')) * Math.abs(Math.sin(t * 16)) : 0, head: [0, 0, i === 11 && !turned ? Math.sin(t * 7) * 4 : hurt * -10 * (1 - fall)], walk: turned && !hurt ? .6 : 0, wow: hurt * (1 - fall), sad: fall, sq: pulse(t, b, b + .3, .08) * .25, tilt: fall * 74, blink: !hurt && blink, shadow: 1 - fall }) +
+        (hurt ? [0, 1, 2, 3, 4].map(j => { const u = (t - b) / (.7 + j * .08); return u < 1 ? `<path transform="translate(${f(hx + 10 + (rnd(j) - .3) * 260 * eout(u))} ${f(G - 230 - 190 * Math.sin(u * 2.4) * (.6 + rnd(j + 3)) + u * u * 120)}) rotate(${f(u * 300 * (rnd(j + 5) - .5))})" d="M0 0 C-12 -16 -10 -40 0 -52 C10 -40 12 -16 0 0 Z" fill="#f4a85f" ${S} stroke-width="4" opacity="${f(1 - u * u)}"/>` : ''; }).join('') : '');
       if (t > b && t < b + .22) over += `<rect width="1080" height="1920" fill="#fff" opacity="${f(1 - (t - b) / .22)}"/>`;
       const sh = t > b ? Math.max(0, 1 - (t - b) / .5) : 0;
-      cam = i === 12 ? [500 + Math.sin(t * 90) * 18 * sh, 880, 1.06, 1.12] : [520, 880, 1.0, 1.08];
+      cam = i === 12 ? [520 + Math.sin(t * 90) * 14 * sh, 880, 1.0, 1.06] : [540, 880, 1.0, 1.06];
     } else if (i === 13) {  // on the ground: after all I did for you?
-      art = desert('D', t) + hen(700, G - 70, 1.05, { flip: -1, t, tilt: 74, sad: 1, tear: 1, look: [-.6, -.6], talk: pulse(t, L[13], tw(13, 'לחשה')) * Math.abs(Math.sin(t * 13)) * .6, neck: 0 });
+      art = desert('D', t) + hen(700, G - 100, 1.05, { flip: -1, t, tilt: 74, sad: 1, tear: 1, look: [-.6, -.6], talk: pulse(t, L[13], tw(13, 'לחשה')) * Math.abs(Math.sin(t * 13)) * .6, neck: 0 });
       cam = [500, 900, 1.08, 1.2];
     } else if (i === 14) {  // the cobra answers
-      const p = raised(620, G - 6, 380, -1, Math.sin(t * 1.5) * 12, 0, 30), sp = pulse(t, tw(14, 'מתי'), E[14], .1) * Math.abs(Math.sin(t * 13));
-      art = desert('D', t) + cobra(p, { hood: 1, t, lid: .4, angry: 1, open: sp * .45, look: -1 });
+      const p = raised(620, G - 6, 380, -1, Math.sin(t * 1.5) * 12), sp = pulse(t, tw(14, 'מתי'), E[14], .1) * Math.abs(Math.sin(t * 13));
+      art = desert('D', t) + cobra(p, { hood: 1, t, lid: .4, angry: 1, open: sp * .4, look: -1, shadow: [620, G + 2, 130] });
       cam = [560, 760, 1.02, 1.14];
     } else if (i === 15 || i === 16) {  // the moral: she gives time, strength and heart to a shadow that never asked
       const ws = [tw(15, 'זמן'), tw(15, 'כוח'), tw(15, 'ולב')], go = i === 16 ? eout(seg(t, tw(16, 'אף'), E[16] + .6)) : 0;
       const icon = (j, x, y, sc) => j === 0 ? `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sc)})"><circle r="52" fill="#fff" ${S}/><path d="M0 -30 V0 L22 14" fill="none" ${S}/></g>` : j === 1 ? `<path transform="translate(${f(x)} ${f(y)}) scale(${f(sc)})" d="M10 -62 L-34 6 H-4 L-14 62 L36 -12 H6 Z" fill="#ffd23f" ${S}/>` : heartP(x, y, sc * 3, '#ff4d6d');
       let ic = ''; if (i === 15) ws.forEach((w0, j) => { const u = seg(t, w0, w0 + 1.1); if (t > w0 && u < 1) ic += icon(j, lerp(400, 760, ease(u)), 760 - Math.sin(u * Math.PI) * 150, back(Math.min(1, u * 4)) * (1 - Math.max(0, u - .8) * 5)); });
       const given = i === 16 ? 1 : seg(t, ws[0], ws[2] + 1), p = raised(800 + go * 520, G - 6, 300, i === 16 && go > 0 ? 1 : -1, Math.sin(t * 1.5) * 10);
-      art = `<rect width="1080" height="1920" fill="#101c40"/><ellipse cx="540" cy="${G + 40}" rx="620" ry="90" fill="#1c2c5c"/><circle cx="${f(800 + go * 520)}" cy="760" r="330" fill="#2c4a8c" opacity=".55"/>` + cobra(p, { hood: 1, dark: 1, t, lid: .35 }) + hen(290, G + 30, 1, { t, look: [.8, -.2], sad: given, wing: i === 15 ? pulse(t, ws[0], ws[2] + .6, .2) * .8 : 0, dim: given, tear: i === 16, blink });
+      art = `<rect width="1080" height="1920" fill="#101c40"/><ellipse cx="540" cy="${G + 40}" rx="620" ry="90" fill="#1c2c5c"/><circle cx="${f(800 + go * 520)}" cy="760" r="330" fill="#2c4a8c" opacity=".55"/>` + cobra(p, { hood: 1, dark: 1, t, lid: .35 }) + ic + hen(290, G + 30, 1, { t, look: [.8, -.2], sad: given, wing: i === 15 ? pulse(t, ws[0], ws[2] + .6, .2) * .8 : 0, dim: given, tear: i === 16, blink });
       over += `<rect width="1080" height="1920" fill="url(#vig)"/>`;
       cam = [540, 880, 1.0, 1.08];
     } else {                // she gets up with her heart still hers; follow
       const up = i === 17 ? ease(seg(a, .2, 1.4)) : 1, wave = i === 18;
-      art = desert('D', t) + cactus(930, G, .9) + cactus(930, G, .9, true) + hen(540, G + 30, 1.1, { t, tilt: lerp(60, 0, up), flip: 1, sad: 1 - up, neck: 1, heart: up * (.6 + .4 * Math.sin(t * 5)), look: [.2, -.2], wing: wave ? .7 + .3 * Math.sin(t * 11) : 0, blink });
+      art = desert('D', t) + cactus(930, G, .9) + cactus(930, G, .9, true) + hen(540, G + 30, 1.1, { t, tilt: lerp(60, 0, up), flip: 1, sad: 1 - up, neck: 1, heart: up * (.6 + .4 * Math.sin(t * 5)), look: [.2, -.2], happy: up, wing: wave ? .7 + .3 * Math.sin(t * 11) : 0, blink });
       if (wave) art += [0, 1, 2].map(j => { const u = ((t - L[18]) * .5 + j * .33) % 1; return heartP(360 + j * 180 + Math.sin(u * 6 + j) * 20, 640 - u * 220, 1.6 * Math.sin(u * Math.PI), '#ff4d6d', Math.sin(u * Math.PI)); }).join('');
       cam = [540, 900, i === 17 ? 1.05 : 1.2, i === 17 ? 1.2 : 1.28];
     }
-    let z = Math.max(1, lerp(cam[2], cam[3], 1 - Math.exp(-a / (dur * .6)))); if (!cam[4]) { z *= 1.22; cam[1] = G - 250 / z; } cam[0] = clamp(cam[0], 540 / z, 1080 - 540 / z); cam[1] = clamp(cam[1], 960 / z, 1920 - 960 / z);
+    let z = Math.max(1, lerp(cam[2], cam[3], 1 - Math.exp(-a / (dur * .6)))); if (!cam[4]) { z *= 1.32; cam[1] = G - 250 / z; } cam[0] = clamp(cam[0], 540 / z, 1080 - 540 / z); cam[1] = clamp(cam[1], 960 / z, 1920 - 960 / z);
     this.svg.innerHTML = `${DEFS}<rect width="1080" height="1920" fill="#101c40"/><g transform="translate(540 960) scale(${f(z * 100) / 100}) translate(${f(-cam[0])} ${f(-cam[1])})">${art}</g>${over}`;
   },
 };
