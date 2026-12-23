@@ -52,3 +52,5 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 23.12, words that end in a vowel or in ת before את/אותו melt together: "והאכילה אותו" came out "he'ekhil-oto" (a comma before אותו fixed it), "עשית את זה"
   came out "asita" (write עָשִׂיתְ אֶת זה). `explainers/fable_slots.py` puts new sentences in the old ones' time slots, so a rendered film stays valid.
 - A file for posting must be under 25 MB (Cloudflare Pages' limit per file): a full HD Blender film is encoded in two passes at 2250k first.
+- 24.12: before every ElevenLabs generation check that Language says Hebrew: another chat had left it on English, and "דלי" came out "beli",
+  "יצא" came out "yatse". Put it back as found afterwards. The history holds other chats' items too (dub.yml looks 200 back).
