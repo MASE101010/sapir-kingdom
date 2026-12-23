@@ -47,3 +47,5 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 23.12, Michael heard the fully vocalised dub of 9005 and called it wrong: do NOT vocalise every word. Nikud only on words
   that can be read more than one way (שָׁאֲלָה, קָרָאתָ, לְךָ, מַרְפֵּא, רָצִית); plain קוברה, מכאב, הביתה came out right without it.
   Prefer one whole take to a dub joined from several. Send him the voice alone and wait for his ear before rendering.
+- 23.12: אֲלַוֶּה (escort) came out אַלְוֶה (loan) in the good take. Regenerate only that sentence in 2-3 spellings (אֲלָוֶוה was the clear one),
+  pick by formants (a vowel of F1 ~800 after the l), and swap the phrase at its own pauses: `explainers/fable_patch.py`.
