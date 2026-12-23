@@ -49,3 +49,5 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
   Prefer one whole take to a dub joined from several. Send him the voice alone and wait for his ear before rendering.
 - 23.12: אֲלַוֶּה (escort) came out אַלְוֶה (loan) in the good take. Regenerate only that sentence in 2-3 spellings (אֲלָוֶוה was the clear one),
   pick by formants (a vowel of F1 ~800 after the l), and swap the phrase at its own pauses: `explainers/fable_patch.py`.
+- 23.12, words that end in a vowel or in ת before את/אותו melt together: "והאכילה אותו" came out "he'ekhil-oto" (a comma before אותו fixed it), "עשית את זה"
+  came out "asita" (write עָשִׂיתְ אֶת זה). `explainers/fable_slots.py` puts new sentences in the old ones' time slots, so a rendered film stays valid.
