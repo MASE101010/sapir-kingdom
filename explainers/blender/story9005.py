@@ -107,7 +107,8 @@ use('chars'); HEN = make_hen(); COB = make_cobra()
 FLY = [cone((0, 0, 0), .04, .34, mats()['THORN'], v=10) for _ in range(4)]; FEATH = [ball((0, 0, 0), (.05, .02, .13), mats()['F'], seg=12) for _ in range(6)]
 ICON = [empty(), empty(), make_heart(None, (0, 0, 0), .2)]
 cyl((0, 0, 0), .26, .05, WHITE, ICON[0], rot=(math.pi / 2, 0, 0)); torus((0, 0, 0), .26, .035, DARK, ICON[0], rot=(math.pi / 2, 0, 0)); box((0, -.04, .09), (.03, .02, .2), DARK, ICON[0], bevel=0); box((.06, -.04, 0), (.14, .02, .03), DARK, ICON[0], bevel=0)
-for k, (z, r) in enumerate(((.16, -.5), (-.14, -.5))): box((.03 - k * .06, 0, z), (.12, .06, .4), GOLDM, ICON[1], rot=(0, r, 0), bevel=.01)
+BP = [(.06, .34), (-.2, -.04), (-.02, -.04), (-.1, -.34), (.2, .08), (.02, .08), (.14, .34)]; bm_ = bpy.data.meshes.new('bolt'); nb_ = len(BP)      # strength: a lightning bolt
+bm_.from_pydata([(x, y, z) for y in (-.05, .05) for x, z in BP], [], [list(range(nb_)), list(range(2 * nb_ - 1, nb_ - 1, -1))] + [[q, q + nb_, (q + 1) % nb_ + nb_, (q + 1) % nb_] for q in range(nb_)]); bm_.update(); bo_ = bpy.data.objects.new('bolt', bm_); S.collection.objects.link(bo_); bo_.data.materials.append(GOLDM); add(bo_, ICON[1])
 HEARTS = [make_heart(None, (0, 0, 0), .1) for _ in range(3)]; LEAFB = empty(); [ball((math.sin(a) * .1, 0, .16), (.07, .02, .18), mats()['LEAF'], LEAFB, rot=(0, a, 0)) for a in (-.6, 0, .6)]
 bpy.ops.object.camera_add(); CAM = bpy.context.object; S.camera = CAM; CAM.data.sensor_fit = 'VERTICAL'; CAM.data.dof.use_dof = True
 
