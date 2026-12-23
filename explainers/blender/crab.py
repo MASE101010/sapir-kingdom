@@ -16,8 +16,8 @@ def make_crab(name, main, light, scale=1, spots=True):
     c['eyes'], c['lidsU'], c['lidsL'], c['brows'], c['tears'], c['stalk'], c['ec'] = [], [], [], [], [], [], []
     for s in (-1, 1):
         c['stalk'].append(cyl((s * .16, -.17, .72), .055, .3, C, body)); ec = empty((s * .185, -.2, .92), body); ec.rotation_euler = (0, 0, s * .12); c['ec'].append(ec); e = empty((0, 0, 0), ec); ball((0, 0, 0), .16, m['WHITE'], e, seg=48)
-        ball((0, -.126, 0), (.096, .042, .096), m['IRIS'], e, seg=32); ball((0, -.141, 0), (.062, .03, .062), m['PUPIL'], e, seg=32); ball((s * -.03 + .012, -.158, .042), .024, m['GLINT'], e, seg=12); ball((.03, -.156, -.036), .012, m['GLINT'], e, seg=10)
-        c['eyes'].append(e); c['lidsU'].append(dome(.197, C, ec)); c['lidsL'].append(dome(.195, C, ec, bottom=True)); c['brows'].append(ball((0, -.13, .225), (.09, .035, .024), D, ec, seg=16)); c['tears'].append(ball((0, 0, 0), .035, m['TEAR'], body, seg=14))
+        ball((0, -.126, 0), (.096, .032, .096), m['IRIS'], e, seg=32); ball((0, -.143, 0), (.062, .018, .062), m['PUPIL'], e, seg=32); ball((s * -.03 + .012, -.156, .042), (.024, .01, .024), m['GLINT'], e, seg=12); ball((.03, -.156, -.036), (.012, .007, .012), m['GLINT'], e, seg=10)
+        c['eyes'].append(e); c['lidsU'].append(dome(.173, C, ec)); c['lidsL'].append(dome(.171, C, ec, bottom=True)); c['brows'].append(ball((0, -.13, .225), (.09, .035, .024), D, ec, seg=16)); c['tears'].append(ball((0, 0, 0), .035, m['TEAR'], body, seg=14))
     c['claws'] = []; c['arms'] = []; c['legs'] = []
     for s in (-1, 1):
         k = empty((0, 0, 0), root); ball((0, 0, .1), (.17, .125, .17), C, k, seg=32); ball((-.085 * s, 0, .3), (.075, .085, .17), C, k, rot=(0, -.16 * s, 0), seg=28); p = empty((.075 * s, 0, .19), k); ball((.0, 0, .13), (.06, .07, .16), D, p, rot=(0, .1 * s, 0), seg=28); ball((0, -.09, .1), (.1, .06, .09), C2, k, seg=20); c['claws'].append((k, p))

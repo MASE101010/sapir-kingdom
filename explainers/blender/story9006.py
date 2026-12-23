@@ -171,7 +171,7 @@ def s_sea(t):            # 13. and he is already in the sea
     pose_crab(HERO, t, (SX + .05, SY, SZ - .3 + bob + jump), yaw=.12 * math.sin(t * 1.3), roll=.1 * math.sin(t * 2.2) + (1 - j) * .5, look=(.1, .3), brow=.4, mouth=.75 + .2 * wv, lid=.05, claws=(('l', -.62, -.3, 1.25 + .12 * wv), ('l', .62, -.3, 1.25 - .12 * wv)), pinch=(.6, .6), blink=False); water(t, SX + .05, SY, ease(seg(t, a + .4, a + .9)))
     for i, o in enumerate(DROP):
         an = i * 2.4; q = 1 - sp; v = 1.0 + (i % 4) * .35; r = sp * (.5 + (i % 3) * .3) + .4
-        if 0 < sp < 1: o.scale = ((.6 + .5 * (i % 2)) * q,) * 3; o.location = (SX + math.cos(an) * r, SY + math.sin(an) * r * .7, SZ + max(0, v * 2.6 * sp - 3.4 * sp * sp))
+        if 0 < sp < 1: o.scale = ((.05 + .04 * (i % 2)) * q,) * 3; o.location = (SX + math.cos(an) * r, SY + math.sin(an) * r * .7, SZ + max(0, v * 2.6 * sp - 3.4 * sp * sp))
     rig_cam(t, a, [(0, 0, (SX, SY, .75, 4.4, .05, .12)), (a + .3, 2.0, (SX, SY, .55, 3.2, -.05, .1))])
 def s_tiny(t):           # 14. and the smallest one looks up
     light('day'); up = W(14, 'הסתכל', -.1); ask = W(14, 'רגע', -.05); e = E[14]; lk = ease(seg(t, up, up + .6)); st = ease(seg(t, W(14, 'אפשר'), W(14, 'אפשר') + .4))
@@ -186,7 +186,7 @@ def s_moral(t):          # 15-16. some will hold you, the closest ones; do not b
     foot = V(pos) + V((.12, -.12, .06)); u = ease(seg(t, a + .2, pl - .1)); let = ease(seg(t, go - .5, go - .1)); pp = V(P('pal')).lerp(V((-.62, -.15, F0 + .28)), u); rest = pp + V((-.35, -.4, .8)); wave = ease(seg(t, go + .4, go + .9))
     pose_crab(PAL, t, tuple(pp), ph=1.3, roll=.2 * u * (1 - let), look=((x - pp.x) * .8, .8), brow=.5 * held + .5 * let, sad=.5 * let * (1 - wave), lid=.1, claws=(tuple(rest.lerp(foot, ease(seg(t, pl - .3, pl)) * (1 - let))) if t < go else ('l', -.6, -.4, lerp(.75, 1.3, wave) + .1 * math.sin(t * 8) * wave), None), pinch=(.05 if held > .5 else .7, .3), mouth=.2 * near * held + .5 * wave)
     for c, nn, ph in ((TEAL, 'teal', 2.1), (SUNNY, 'sunny', 3.4)): idle(c, nn, t, ph, look=((x - SPOT[nn][0]) * .55, clamp(z * .6, 0, 1)), brow=.3, lid=.12 * (1 - wave), mouth=.4 * wave)
-    pose_crab(HERO, t, (wx(BH, -.32), .1, BH + .02), yaw=.7, roll=.25, look=(.5, -.8), brow=.3, mouth=.45 * pulse(t, go, top + 1, .3), lid=.05, claws=(None, tuple(hand)), pinch=(.3, .5 if ht < .6 else .1), grow=ease(seg(t, W(16, 'תכעסו') - .1, W(16, 'תכעסו') + .5)) + 1e-4)
+    hu = ease(seg(t, W(16, 'תכעסו') - .7, W(16, 'תכעסו') + .5)); pose_crab(HERO, t, (lerp(-BT - .75, wx(BH, -.32), ease(seg(hu, .45, 1))), .1, lerp(BH - 2.4, BH + .02, eout(hu))), yaw=.7, roll=.25, look=(.5, -.8), brow=.3, mouth=.45 * pulse(t, go, top + 1, .3), lid=.05, claws=(None, tuple(V((-BT - .3, -.5, BH - .3)).lerp(hand, ease(seg(hu, .8, 1))))), pinch=(.3, .5 if ht < .6 else .1))
     rig_cam(t, L[15], [(0, 0, (-.6, 0, 1.0, 4.1, .04, .12)), (a + .2, 1.8, (-.75, 0, 1.45, 3.4, .03, .07)), (go - .7, 1.6, (-.95, 0, 2.55, 4.0, .02, .05))])
 def s_end(t):            # 17. two crabs in the sea
     light('sunset'); w = math.sin(t * 8); b = math.sin(t * 2.4) * .05
