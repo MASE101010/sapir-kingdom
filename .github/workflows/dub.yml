@@ -4,7 +4,7 @@
 # item, the one whose words we give it, and prints nothing about the rest of the history.
 #   gh api -X POST repos/MASE101010/sapir-kingdom/actions/workflows/dub.yml/dispatches -f ref=main -f 'inputs[match]=...' -f 'inputs[out]=explainers/dubs/8001.mp3'
 name: dub
-on: { workflow_dispatch: { inputs: { match: { required: true }, out: { required: true } } } }
+on: { workflow_dispatch: { inputs: { match: { required: true }, out: { required: true }, nth: { required: false, default: '0', description: 'which of the matching takes, newest first' } } } }
 permissions: { contents: write }
 jobs:
   dub:
@@ -15,7 +15,7 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/env.mjs
         env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
-      - env: { MATCH: '${{ inputs.match }}', OUT: '${{ inputs.out }}' }
+      - env: { MATCH: '${{ inputs.match }}', OUT: '${{ inputs.out }}', NTH: '${{ inputs.nth }}' }
         run: |
           node -e '
           const fs = require("fs"), h = { "xi-api-key": process.env.ELEVENLABS_API_KEY };
@@ -25,7 +25,7 @@ jobs:
             if (strip(process.env.MATCH).trim().length < 12 || !/^explainers\/dubs\/[\w.-]+\.mp3$/.test(process.env.OUT)) { console.log("::error title=dub::match must be at least 12 letters and out must be explainers/dubs/<name>.mp3"); process.exit(1); }
             const r = await fetch("https://api.elevenlabs.io/v1/history?page_size=20", { headers: h }), j = await r.json();
             if (!j.history) { console.log("::error title=history::" + r.status + " " + JSON.stringify(j).slice(0, 300)); process.exit(1); }
-            const hit = j.history.find(x => strip(JSON.stringify(x)).includes(strip(process.env.MATCH)));
+            const hit = j.history.filter(x => strip(JSON.stringify(x)).includes(strip(process.env.MATCH)))[+process.env.NTH || 0];
             if (!hit) { console.log("::error title=history::no item among the last " + j.history.length + " contains the text"); process.exit(1); }
             const a = await fetch("https://api.elevenlabs.io/v1/history/" + hit.history_item_id + "/audio", { headers: h });
             if (!a.ok) { console.log("::error title=audio::" + a.status + " " + (await a.text()).slice(0, 300)); process.exit(1); }
