@@ -37,6 +37,11 @@
    "day": 8002,
    "at": "2026-12-28T15:00:00Z",
    "about": "הסבר: שטיפת עוף"
+  },
+  {
+   "day": 9005,
+   "at": "2026-12-29T15:00:00Z",
+   "about": "משל: התרנגולת והקוברה"
   }
  ],
  "web": "22.12: the built-in browser is not signed in to Instagram (the profile opens with the sign up dialog), so sharing a trial to everyone could not be tried on the site. Until Michael signs in there, only remind him to tap 'שיתוף עם כולם' in the app."

@@ -51,3 +51,4 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
   pick by formants (a vowel of F1 ~800 after the l), and swap the phrase at its own pauses: `explainers/fable_patch.py`.
 - 23.12, words that end in a vowel or in ת before את/אותו melt together: "והאכילה אותו" came out "he'ekhil-oto" (a comma before אותו fixed it), "עשית את זה"
   came out "asita" (write עָשִׂיתְ אֶת זה). `explainers/fable_slots.py` puts new sentences in the old ones' time slots, so a rendered film stays valid.
+- A file for posting must be under 25 MB (Cloudflare Pages' limit per file): a full HD Blender film is encoded in two passes at 2250k first.
