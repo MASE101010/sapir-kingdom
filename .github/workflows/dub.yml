@@ -23,7 +23,7 @@ jobs:
           (async () => {
             // only a dub of this page, asked for by its own words: a long enough match, saved under explainers/dubs
             if (strip(process.env.MATCH).trim().length < 12 || !/^explainers\/dubs\/[\w.-]+\.mp3$/.test(process.env.OUT)) { console.log("::error title=dub::match must be at least 12 letters and out must be explainers/dubs/<name>.mp3"); process.exit(1); }
-            const r = await fetch("https://api.elevenlabs.io/v1/history?page_size=20", { headers: h }), j = await r.json();
+            const r = await fetch("https://api.elevenlabs.io/v1/history?page_size=200", { headers: h }), j = await r.json();
             if (!j.history) { console.log("::error title=history::" + r.status + " " + JSON.stringify(j).slice(0, 300)); process.exit(1); }
             const hit = j.history.filter(x => strip(JSON.stringify(x)).includes(strip(process.env.MATCH)))[+process.env.NTH || 0];
             if (!hit) { console.log("::error title=history::no item among the last " + j.history.length + " contains the text"); process.exit(1); }
