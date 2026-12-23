@@ -38,3 +38,9 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - מטה (down): the model stresses the last syllable (maTA) with מַטָּה, מַטָה, מטה and לְמַטָּה alike. מַאטָה gives MAta.
 - Replace only the lines that came out wrong: generate them again, cut at the real pauses (energy, not the
   speech-to-text times, which start early), keep the take's own breaths.
+- 23.12, the fable: MICHA dropped the dagesh in some words: קוֹבְּרָה came out kovra (write COBRA), מִכְּאֵב came out mikhev
+  (write מִקְּאֵב), מְשָׁלִים came out mishelim (write MESHALIM). הַבַּיְתָה can come out "beita": compare the takes by formants.
+- The editor may be left on another voice (TULI): check the voice name before generating, save the document, and put
+  both text and voice back after the credits count has changed (a slow generation is not a failed one).
+- One generation gives two takes: `dub.yml` input `nth` (0 newest) brings either; `out/assemble.py` style joins at the
+  quietest 60 ms. Fables get their own music: `explainers/fable_sound.py <id>`.
