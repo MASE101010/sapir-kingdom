@@ -24,6 +24,13 @@ def make_crab(name, main, light, scale=1, spots=True):
         c['arms'].append((cyl((0, 0, 0), .07, 1, D, root, v=20), cyl((0, 0, 0), .06, 1, D, root, v=20), ball((0, 0, 0), .078, C, root, seg=20)))
         for i in range(3): c['legs'].append((s, i, cyl((0, 0, 0), .046, 1, C, root, v=16), cyl((0, 0, 0), .032, 1, D, root, v=16), ball((0, 0, 0), .05, C, root, seg=16), ball((0, 0, 0), .034, D, root, seg=12)))
     return c
+REC = [None]; SMOOTH = {}                                       # story films blend each claw over a fifth of a second, so it never snaps from one hold to the next
+def smooth(run, t, span=.17, n=7):
+    REC[0] = {}; ws = [math.cos((k / (n - 1) - .5) * math.pi * .92) for k in range(n)]
+    for k in range(n): run(t + (k / (n - 1) - .5) * 2 * span)
+    got = REC[0]; REC[0] = None; SMOOTH.clear()
+    for key, v in got.items():
+        w = ws[-len(v):] if len(v) < n else ws; q = sum(w); wr = sum((a * b for (a, _), b in zip(v, w)), V((0, 0, 0))) / q; d = sum((a * b for (_, a), b in zip(v, w)), V((0, 0, 0))); SMOOTH[key] = (wr, d.normalized())
 def hide(c): c['root'].scale = (0, 0, 0)
 def pose_crab(c, t, pos=(0, 0, 0), yaw=0, roll=0, pitch=0, look=(0, 0), lid=0, low=0, brow=0, mouth=0, sad=0, claws=(None, None), pinch=(.25, .25), step=0, dist=0, tear=0, squash=0, blink=True, hang=0, ph=0, grow=1):
     """claws: a point in the world, or ('l', x, y, z) in the crab's own space, or None (resting). pinch 0 closed .. 1 open. step: how much it walks, dist: how far it went (sideways)."""
@@ -40,7 +47,10 @@ def pose_crab(c, t, pos=(0, 0, 0), yaw=0, roll=0, pitch=0, look=(0, 0), lid=0, l
         if g is None: g = V((sd * (.68 + .02 * math.sin(t * 1.9 + ph + i)), -.33, .42 + .03 * math.sin(t * 2.3 + ph + i * 2))); d = V((sd * .12, -.35, 1))
         elif g[0] == 'l': g = V(g[1:]); d = (g - sh).normalized() * .8 + V((0, -.12, .5))
         else: g = inv @ V(g); d = (g - sh).normalized() + V((0, 0, .12))
-        d.normalize(); wr = g - d * (.3 if claws[i] is not None else 0); mid = (sh + wr) / 2 + V((sd * .12, -.06, -.1)) * (1 if (wr - sh).length < .8 else .3); stick(c['arms'][i][0], sh, mid); stick(c['arms'][i][1], mid, wr); c['arms'][i][2].location = mid
+        d.normalize(); wr = g - d * (.3 if claws[i] is not None else 0)
+        if REC[0] is not None: REC[0].setdefault((id(c), i), []).append((wr.copy(), d.copy())); continue
+        if (id(c), i) in SMOOTH: wr, d = SMOOTH[(id(c), i)]
+        mid = (sh + wr) / 2 + V((sd * .12, -.06, -.1)) * (1 if (wr - sh).length < .8 else .3); stick(c['arms'][i][0], sh, mid); stick(c['arms'][i][1], mid, wr); c['arms'][i][2].location = mid
         k.location = wr; k.rotation_mode = 'QUATERNION'; k.rotation_quaternion = d.to_track_quat('Z', 'Y'); p.rotation_euler = (0, sd * (.05 + .75 * pinch[i]), 0)
         k.rotation_quaternion = k.rotation_quaternion @ Euler((0, 0, math.pi if False else 0)).to_quaternion()
     for sd, i, a1, a2, kn, ft in c['legs']:

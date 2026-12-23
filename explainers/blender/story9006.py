@@ -5,7 +5,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rig, crab
 from rig import M, ball, cone, cyl, box, torus, empty, tube, add, mats
-from crab import make_crab, pose_crab, hide
+from crab import make_crab, pose_crab, hide, smooth
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 arg = lambda k, d: A[A.index('--' + k) + 1] if '--' + k in A else d
 OUT = arg('out', 'out/b9006'); SAMPLES = int(arg('samples', 32)); PCT = int(arg('pct', 75)); FPS = 24
@@ -115,7 +115,7 @@ def thump(t, b): return pulse(t, b - .02, b + .32, .08)
 def s_out(t):            # 0. the beach, the bucket, then a look inside: full of crabs
     light('day', True, boost=1); up = W(0, 'מלא')
     for c, n, ph in ((HERO, 'hero', 0), (PAL, 'pal', 1.3), (TEAL, 'teal', 2.1), (SUNNY, 'sunny', 3.4), (TINY, 'tiny', 4.2)): idle(c, n, t, ph, pitch=-.42, look=(math.sin(t * .9 + ph) * .3, .9), claws=(('l', -.7, -.3, .75 + .16 * math.sin(t * 4 + ph)), ('l', .7, -.3, .75 + .16 * math.sin(t * 4 + ph + 1.5))), pinch=(.5 + .5 * math.sin(t * 7 + ph), .5 + .5 * math.sin(t * 7 + ph + 2)), brow=.4)
-    rig_cam(t, 0, [(0, 0, (0, 0, 2.1, 6.2, .22, .05)), (.1, 2.0, (0, 0, 1.9, 5.6, .1, .3)), (up - .5, 1.5, (0, -.05, .5, 4.1, 0, 1.2))])
+    rig_cam(t, 0, [(0, 0, (0, 0, 2.1, 6.2, .22, .05)), (.25, 2.5, (0, -.05, .5, 4.1, 0, 1.2))])
 def s_in(t):             # 1-3. nobody even tries; one crab looks up, and sees the sea; they laugh at him
     light('day'); up = W(2, 'הרים'); sea = W(2, 'וראה', -.1); say = L[3]; se = W(3, 'מכאן', end=True); ha = W(3, 'וכולם', -.05); he = E[3] + .25; bored = 1 - ease(seg(t, up - .1, up + .4)); lk = ease(seg(t, up, up + .7)); back = ease(seg(t, say - .1, say + .3))
     pose_crab(HERO, t, P('hero'), yaw=lerp(0, .35, back), look=(lerp(-.1, .3, lk) * (1 - back) + .4 * back, 1.0 * lk * (1 - back * .8) - .25 * bored), lid=.42 * bored, brow=.5 * lk - .1, mouth=max(.45 * pulse(t, sea, sea + 1.0), talk(t, say, se)), squash=-.5 * pulse(t, up, up + .5), claws=(None, ('l', .5, -.5, 1.25) if False else None) if t < say else (None, tuple(('l', *V((.68, -.33, .42)).lerp(V((.55, -.45, 1.3)), pulse(t, say - .05, ha + .5, .3))))), sad=.6 * ease(seg(t, ha + .3, ha + .8)))
@@ -200,7 +200,7 @@ def scene_at(t): return max(i for i, c in enumerate(CUTS) if c <= t + 1e-6)
 def pose(t, scene=None):
     for o in RING + DROP + ZZ: o.scale = (0, 0, 0)
     for c in ALL: hide(c)
-    WN.inputs['Scale'].default_value = 1.6 + math.sin(t * .8) * .02; SCN[scene_at(t) if scene is None else scene](t)
+    WN.inputs['Scale'].default_value = 1.6 + math.sin(t * .8) * .02; run = SCN[scene_at(t) if scene is None else scene]; smooth(run, t); [hide(c) for c in ALL]; run(t)
 
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SAMPLES; S.cycles.use_denoising = True; S.cycles.max_bounces = 4; S.cycles.diffuse_bounces = 2; S.cycles.glossy_bounces = 2; S.cycles.transmission_bounces = 2; S.render.use_persistent_data = True
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1920, PCT; S.render.fps = FPS
