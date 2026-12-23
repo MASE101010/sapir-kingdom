@@ -44,3 +44,6 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
   both text and voice back after the credits count has changed (a slow generation is not a failed one).
 - One generation gives two takes: `dub.yml` input `nth` (0 newest) brings either; `out/assemble.py` style joins at the
   quietest 60 ms. Fables get their own music: `explainers/fable_sound.py <id>`.
+- 23.12, Michael heard the fully vocalised dub of 9005 and called it wrong: do NOT vocalise every word. Nikud only on words
+  that can be read more than one way (שָׁאֲלָה, קָרָאתָ, לְךָ, מַרְפֵּא, רָצִית); plain קוברה, מכאב, הביתה came out right without it.
+  Prefer one whole take to a dub joined from several. Send him the voice alone and wait for his ear before rendering.
