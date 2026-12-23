@@ -17,7 +17,7 @@ def make_crab(name, main, light, scale=1, spots=True):
     for s in (-1, 1):
         c['stalk'].append(cyl((s * .16, -.17, .72), .055, .3, C, body)); ec = empty((s * .185, -.2, .92), body); ec.rotation_euler = (0, 0, s * .12); c['ec'].append(ec); e = empty((0, 0, 0), ec); ball((0, 0, 0), .16, m['WHITE'], e, seg=48)
         ball((0, -.126, 0), (.096, .042, .096), m['IRIS'], e, seg=32); ball((0, -.141, 0), (.062, .03, .062), m['PUPIL'], e, seg=32); ball((s * -.03 + .012, -.158, .042), .024, m['GLINT'], e, seg=12); ball((.03, -.156, -.036), .012, m['GLINT'], e, seg=10)
-        c['eyes'].append(e); c['lidsU'].append(dome(.169, C, ec)); c['lidsL'].append(dome(.167, C, ec, bottom=True)); c['brows'].append(ball((0, -.12, .2), (.09, .035, .024), D, ec, seg=16)); c['tears'].append(ball((0, 0, 0), .035, m['TEAR'], body, seg=14))
+        c['eyes'].append(e); c['lidsU'].append(dome(.197, C, ec)); c['lidsL'].append(dome(.195, C, ec, bottom=True)); c['brows'].append(ball((0, -.13, .225), (.09, .035, .024), D, ec, seg=16)); c['tears'].append(ball((0, 0, 0), .035, m['TEAR'], body, seg=14))
     c['claws'] = []; c['arms'] = []; c['legs'] = []
     for s in (-1, 1):
         k = empty((0, 0, 0), root); ball((0, 0, .1), (.17, .125, .17), C, k, seg=32); ball((-.085 * s, 0, .3), (.075, .085, .17), C, k, rot=(0, -.16 * s, 0), seg=28); p = empty((.075 * s, 0, .19), k); ball((.0, 0, .13), (.06, .07, .16), D, p, rot=(0, .1 * s, 0), seg=28); ball((0, -.09, .1), (.1, .06, .09), C2, k, seg=20); c['claws'].append((k, p))
@@ -32,7 +32,7 @@ def pose_crab(c, t, pos=(0, 0, 0), yaw=0, roll=0, pitch=0, look=(0, 0), lid=0, l
     bt = ((t * .29 + .31 * ph + .2) % 1) / .29 - 3.1; bl = max(0, 1 - abs(bt) / .11) if blink else 0; bl = bl * bl * (3 - 2 * bl); close = max(lid, bl)
     for i, e in enumerate(c['eyes']):
         sd = -1 if i == 0 else 1; e.rotation_euler = (-look[1] * .5, 0, -look[0] * .5); c['lidsU'][i].rotation_euler = (math.radians(-62 + 156 * close), 0, 0); c['lidsL'][i].rotation_euler = (math.radians(64 - 64 * max(low, close * .5)), 0, 0)
-        tilt = math.sin(t * 1.6 + i + ph) * .03; c['ec'][i].location = (sd * .185 + look[0] * .03, -.2, .92 - lid * .05 + look[1] * .02); c['ec'][i].rotation_euler = (0, tilt, sd * .12); stick(c['stalk'][i], (sd * .15, -.13, .6), c['ec'][i].location, 1); c['brows'][i].rotation_euler = (0, sd * brow * .55, 0); c['brows'][i].location = (0, -.13, .2 + (.02 if brow > 0 else 0) - lid * .03)
+        tilt = math.sin(t * 1.6 + i + ph) * .03; c['ec'][i].location = (sd * .185 + look[0] * .03, -.2, .92 - lid * .05 + look[1] * .02); c['ec'][i].rotation_euler = (0, tilt, sd * .12); stick(c['stalk'][i], (sd * .15, -.13, .6), c['ec'][i].location, 1); c['brows'][i].rotation_euler = (0, sd * brow * .55, 0); c['brows'][i].location = (0, -.14, .225 + (.02 if brow > 0 else 0) - lid * .03)
         u = (t * .8 + i * .5) % 1; k = (1 - u * .4) if tear else 0; c['tears'][i].location = (sd * .2, -.36, .78 - u * .4); c['tears'][i].scale = (k, k, k * 1.4)
     mo = max(.0, mouth); c['mouthO'].scale = (.085 * (1 + .25 * mo), .03, .012 + .075 * mo) if mo > .06 else (0, 0, 0); c['smile'].scale = (0, 0, 0) if mo > .06 else (1, 1, 1 - 1.9 * sad); c['smile'].location = (0, 0, .74 * sad if sad else 0)
     for i, (k, p) in enumerate(c['claws']):
