@@ -34,6 +34,7 @@ jobs:
         with: { path: frames, pattern: 'frames-*', merge-multiple: true, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q --break-system-packages opencv-python-headless && python3 explainers/blender/dissolve.py frames && rm -f frames/x*
           n=$(ls frames | wc -l); echo "$n frames"; ls frames | head -3
           ffmpeg -y -loglevel error -framerate 24 -start_number 0 -i "frames/f%05d.$(ls frames | head -1 | sed 's/.*\.//')" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
           rm -rf frames
