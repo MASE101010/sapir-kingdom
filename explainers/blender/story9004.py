@@ -217,7 +217,7 @@ def s_end(t):           # 16-17. she stands up, bandaged, her heart still hers; 
     for j, ho in enumerate(HEARTS): u = ((t - L[17]) * .45 + j * .33) % 1; q = wv * math.sin(u * math.pi); show(ho, q); ho.location = ((j - 1) * .7 + math.sin(u * 6 + j) * .08, -.4, 1.75 + u * .8)
     rig_cam(t, L[16], [(0, 0, (0, 0, .85, 2.3, 0, .07)), (L[16] + .2, 1.6, (0, 0, .95, 2.45, 0, .06)), (L[17] - .2, 1.2, (0, 0, 1.0, 2.2, 0, .06))])
 CUTS = [0, L[1], L[3], L[4], L[6], W(6, 'וטיפלה', -.1), L[7], L[9], L[14], L[16]]; SCN = [s_hook, s_night, s_home, s_morning, s_mount, s_care, s_river, s_bite, s_moral, s_end]
-CUTS = [c - .2 if c and i != 5 else c for i, c in enumerate(CUTS)]; FADE = 5          # a scene change is a dissolve of 2 x FADE frames, in the pause before the line
+CUTS = [round((c - .2 if c and i != 5 else c) * FPS) / FPS for i, c in enumerate(CUTS)]; FADE = 5          # a scene change is a dissolve of 2 x FADE frames, in the pause before the line
 def scene_at(t): return max(i for i, c in enumerate(CUTS) if c <= t + 1e-6)
 def pose(t, scene=None):
     for o in FLY + FEATH + HEARTS + [BOWL, LEAFB, HERB, ROCKS] + ICON:
