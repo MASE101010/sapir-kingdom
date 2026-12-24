@@ -3,5 +3,8 @@
 export default {
   palette: { top: '#10173a', bottom: '#39407e', floor: 0xdde7f5, fog: [14, 40] },
   build(S) { S.setShots([{ t: 0, pos: [0, 2, 8], look: [0, 1, 0], fov: 30 }]); },
-  update() {},
+  update(S, t) {                                                       // the caption steps aside: up while the donkey sinks past it, down under his hooves
+    const cap = document.querySelector('.cap'); if (!cap) return; const q = Math.min(1, Math.max(0, (t - 4.15) / .55)), u = q * q * (3 - 2 * q);
+    cap.style.top = (t > 3.8 && t < 5.18 ? 500 + 260 * u : t > 46 && t < 50.92 ? 1448 : 1330) + 'px';
+  },
 };
