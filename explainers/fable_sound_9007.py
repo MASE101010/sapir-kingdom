@@ -2,7 +2,8 @@
 A slow harp in the well that gains a walking bass with every step up, earth that thuds, a shovel that scrapes, a donkey that brays."""
 import sys
 src = open('explainers/fable_sound.py').read().split('\n'); a = next(i for i, l in enumerate(src) if l.startswith('Am, F, C')); e0 = next(i for i, l in enumerate(src) if l.startswith('# ---- effects')); m0 = next(i for i, l in enumerate(src) if l.startswith('# ---- a small room'))
-sys.argv = ['x', '9007']; exec('\n'.join(src[:a + 1])); exec('\n'.join(l for l in src[e0:m0] if l.startswith(('def ', 'nz', '    '))))
+sys.argv = ['x', '9007']; exec('\n'.join(src[:a + 1])); V = json.load(open('explainers/blender/9007.film.json')); LN = V['lines']; L = [l['start'] for l in LN]; E = [l['end'] for l in LN]   # the effects hang on the picture's own timings
+exec('\n'.join(l for l in src[e0:m0] if l.startswith(('def ', 'nz', '    '))))
 def bass(m, d=.4): return flt(harp(m, d, .8), 'low', 900)
 def march(t0, t1, seq, g=1, beat=.46, high=False):              # bass on the beat, harp off it: the climb
     n = max(2, round((t1 - t0) / beat)); b = (t1 - t0) / n

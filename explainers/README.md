@@ -55,4 +55,5 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 24.12: before every ElevenLabs generation check that Language says Hebrew: another chat had left it on English, and "דלי" came out "beli",
   "יצא" came out "yatse". Put it back as found afterwards. The history holds other chats' items too (dub.yml looks 200 back).
 - 24.12: דְּלִי with a dagesh came out "deli". Write דלי plain or דְלִי, and בַּדְלִי (no dagesh in the ד): "dli", "badli". Latin letters (DLI) are spelled out as "di-el".
-- 24.12: למעלה in the middle of a sentence came out LEmala. Write לְמַאלָה (like לְמַאטָה): leMAla. Check the stress by length and loudness of each vowel.
+- 25.12: למטה and למעלה are written PLAIN, with no nikud and no added א. Tested 8 and 6 spellings in two takes: only plain למטה gave leMAta; every nikud and לְמַאטָה moved the stress to the end (lemaTA, Michael heard it as wrong). Plain למעלה gave leMAla in both takes. Check the stress each time: MA must be higher and louder than the last vowel.
+- 25.12: no fades or dissolves between scenes, straight cuts (FADE = 0 in every new story file).
