@@ -54,3 +54,4 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - A file for posting must be under 25 MB (Cloudflare Pages' limit per file): a full HD Blender film is encoded in two passes at 2250k first.
 - 24.12: before every ElevenLabs generation check that Language says Hebrew: another chat had left it on English, and "דלי" came out "beli",
   "יצא" came out "yatse". Put it back as found afterwards. The history holds other chats' items too (dub.yml looks 200 back).
+- 24.12: דְּלִי with a dagesh came out "deli". Write דלי plain or דְלִי, and בַּדְלִי (no dagesh in the ד): "dli", "badli". Latin letters (DLI) are spelled out as "di-el".
