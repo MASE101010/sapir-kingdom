@@ -131,8 +131,8 @@ def dust(t, T, pos, r=1.0, dur=.9, n0=0, n=6):
     if 0 <= u < 1:
         for i in range(n): o = DUST[(n0 + i) % len(DUST)]; a = i * math.tau / n + .3; o.location = (pos[0] + math.cos(a) * r * (.35 + eout(u)), pos[1] + math.sin(a) * r * .5 * (.35 + eout(u)) - .2, pos[2] + .12 + .35 * u); o.scale = ((.17 + .05 * (i % 3)) * r * math.sin(math.pi * min(1, .25 + .75 * u)),) * 3
 def bump(t, T, a=.05, b=.35): return pulse(t, T - .03, T + b, a) if t > T - .04 else 0
-def digging(t, T, base, yaw=0):                                       # the farmer: a throw whose earth leaves the blade at T; returns hands and shovel in the world
-    u = (t - T); lift = ease(seg(u, -.75, -.1)); th = ease(seg(u, -.12, .16)); bk = ease(seg(u, .3, .75)); b = V(base); w = lambda A, B, C: A.lerp(B, lift).lerp(C, th).lerp(A, bk); p = w(V((-1.0, -.4, .85)), V((-.8, -.8, 1.5)), V((.8, -1.25, 1.55))); g = w(V((.15, -.5, 1.6)), V((.4, -.5, 1.05)), V((-.3, -.45, 1.1))); g = p + (g - p).normalized() * 1.42; return (tuple(b + g.lerp(p, .1)), tuple(b + g.lerp(p, .56))), (tuple(b + g), tuple(b + p)), 1 if -.6 < u < 0 else 0
+def digging(t, T, base, gap=1.6):                                       # the farmer: a throw whose earth leaves the blade at T; returns hands and shovel in the world
+    u = (t - T); g_ = min(1.5, gap) / 2; lift = ease(seg(u, -g_, -.08)); th = ease(seg(u, -.12, .14)); bk = ease(seg(u, .18, g_)); b = V(base); w = lambda A, B, C: A.lerp(B, lift).lerp(C, th).lerp(A, bk); p = w(V((-1.0, -.4, .85)), V((-.8, -.8, 1.5)), V((.8, -1.25, 1.55))); g = w(V((.15, -.5, 1.6)), V((.4, -.5, 1.05)), V((-.3, -.45, 1.1))); g = p + (g - p).normalized() * 1.42; return (tuple(b + g.lerp(p, .1)), tuple(b + g.lerp(p, .56))), (tuple(b + g), tuple(b + p)), 1 if -.8 * g_ < u < 0 else 0
 BP = (-.75, 2.62, H)                                               # where the farmer stands, behind the well
 def s_fall(t):           # 0. he falls in; the camera falls with him
     light('day'); T = max(.95, W(0, 'באר') - .35); k = seg(t, -.35, T); z = lerp(H + 2.2, 0, k * k); d = bump(t, T, .05, .5); aft = ease(seg(t, T + .5, T + 1.1)); earth(0)
@@ -159,7 +159,7 @@ def s_cry(t):            # 4. it lands on his back; he understands
     rig_cam(t, L[4], [(0, 0, (0, 0, 1.3, 4.0, .02, .05)), (un - .2, 1.2, (.2, 0, 1.15, 3.0, -.04, .04)), (cr, 2.0, (.35, 0, 1.15, 2.4, -.08, .04))], shake=.02 * d)
 Z5 = .85
 def s_more(t):           # 5. more earth, and more; and then, silence
-    light('day'); a = W(5, 'אדמה') - .1; b = [w for w in VOICE['lines'][5]['words'] if 'אדמה' in w['d']][1]['s'] - .05; q = W(5, 'שקט') - .1; ls = (a, a + .32, b, b + .3); z = path(t, [(0, .14, .1), (a, .3, .3), (a + .32, .45, .3), (b, .65, .3), (b + .3, Z5, .3)]); earth(z); d = max(bump(t, T, .05, .28) for T in ls); T = next((x - .62 for x in ls if t < x - .1), ls[-1] - .62); hands, sv, ld = digging(t, T, BP); still = ease(seg(t, q - .2, q + .3)); hide(DON)
+    light('day'); a = W(5, 'אדמה') - .1; b = [w for w in VOICE['lines'][5]['words'] if 'אדמה' in w['d']][1]['s'] - .05; q = W(5, 'שקט') - .1; ls = (a, a + .32, b, b + .3); z = path(t, [(0, .14, .1), (a, .3, .3), (a + .32, .45, .3), (b, .65, .3), (b + .3, Z5, .3)]); earth(z); d = max(bump(t, T, .05, .28) for T in ls); T = min((a - .55, b - .55), key=lambda x: abs(x - t)); hands, sv, ld = digging(t, T, BP, b - a); still = ease(seg(t, q - .2, q + .3)); hide(DON)
     pose_bear(BEAR, t, BP, pitch=.14 + .14 * still, look=(.2, -.8), brow=lerp(-.3, .6, still), hands=(hands[1], hands[0]), shovel=sv, load=ld, head=(.3 * still, -.02, .25 * still), sad=.4)
     clods(t, ls, lambda x: .8, .05, .0, x0=BP[0] + .8, y0=1.2); dust(t, ls[2] + .05, (0, -.2, z + .3), 1.6, 1.5); dust(t, ls[3] + .05, (0, -.2, z + .2), 1.9, 1.9, 6)
     rig_cam(t, L[5], [(0, 0, (0, .2, H - 1.2, 5.6, .03, .1)), (b - .2, 1.0, (0, 0, 2.6, 5.4, 0, .06)), (q - .2, 1.6, (-.3, .6, H + .6, 4.2, -.05, .04))], shake=.02 * d)
@@ -183,7 +183,7 @@ def s_beat(t):           # 8. earth, shake, step: the rhythm
 def s_both(t):           # 9. he throws, he climbs
     light('day'); a = L[9]; n = 4; pr = (E[9] + .25 - a) / n; ls = [a + .1 + pr * i for i in range(n)]; sh = [x + pr * .3 for x in ls]; sts = [x + pr * .55 for x in ls]; Z = [2.15, 2.85, 3.55, 4.2, 4.8]; z = path(t, [(0, Z[0], .1)] + [(sts[i], Z[i + 1], pr * .42) for i in range(n)]); ze = path(t, [(0, Z[0], .1)] + [(sh[i] + .05, Z[i + 1], pr * .5) for i in range(n)]); d, pl, s_, hop = climb_step(t, z, ls, sh, sts); earth(ze)
     zb = max(z, ze - .1); pose_donkey(DON, t, (-.05, 0, zb + .25 * hop), yaw=.55, look=(.05, .6), pile=pl, shake=.8 * s_, squash=.7 * d - .4 * hop, brow=-.45, mouth=.45 * hop, ears=(-.1 + .5 * d, -.1 + .5 * d), head=(-.1, .2, 0), step=1, dist=(t - a) * .9)
-    T = min(ls, key=lambda x: abs(x - .5 - t)) - .5; hands, sv, ld = digging(t, T, BP); pose_bear(BEAR, t, BP, pitch=.14 + .15 * pulse(t, T - .1, T + .3, .12), look=(.2, -.5), brow=-.2, hands=(hands[1], hands[0]), shovel=sv, load=ld, head=(.1, .12, 0), mouth=.25)
+    T = min(ls, key=lambda x: abs(x - .5 - t)) - .5; hands, sv, ld = digging(t, T, BP, pr); pose_bear(BEAR, t, BP, pitch=.14 + .15 * pulse(t, T - .1, T + .3, .12), look=(.2, -.5), brow=-.2, hands=(hands[1], hands[0]), shovel=sv, load=ld, head=(.1, .12, 0), mouth=.25)
     clods(t, ls, lambda q: Z[min(n - 1, max(0, int((q - a) / pr)))] + 1.2, -.05, .1, fall=.5, x0=BP[0] + .8, y0=1.2); [crumbs(t, x, (0, 0, Z[i] + 1.4), 9 * i, 9, 1.4, 1.1, .6) for i, x in enumerate(sh)]
     rig_cam(t, L[9], [(0, 0, (0, .2, 3.7, 5.6, -.05, .04)), (a + .2, max(1.4, E[9] - a), (0, .2, 5.4, 5.1, .05, .06))], shake=.018 * d)
 OUTP = V((3.05, -.75, H))
@@ -222,7 +222,7 @@ CUTS = [0, L[1], L[2], L[3], L[4], L[5], L[6], L[7], L[8], L[9], L[10], L[11], L
 CUTS = [round((c - .15 if c else c) * FPS) / FPS for c in CUTS]; FADE = 4
 def scene_at(t): return max(i for i, c in enumerate(CUTS) if c <= t + 1e-6)
 def pose(t, scene=None):
-    run = SCN[scene_at(t) if scene is None else scene]; smooth(run, t, .12, 5)
+    run = SCN[scene_at(t) if scene is None else scene]; smooth(run, t, .19, 7)
     for o in CLOD + CRUMB + DUST + ICON: o.scale = (0, 0, 0)
     BEAR['shovel'].scale = (0, 0, 0); BEAR['hat'].location = (0, .02, .5); [hide(c) for c in ALL]; run(t)
 
