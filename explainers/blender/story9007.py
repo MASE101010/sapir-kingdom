@@ -38,8 +38,8 @@ for m_, s_, k_ in ((SOIL, 7, .5), (DIRT, 9, .6), (DIRT2, 9, .5), (GRASS, 16, .35
 # ------------------------------------------------------------------ the well, cut open like an ant farm; the farm above it
 H, R, RO, RIM = 6.2, 1.75, 2.12, .72                                # ground level (the well's floor is 0), inner and outer radius, height of the rim
 use('back')
-for s in (-1, 1): box((s * (RO + 5.88), 2.0, H / 2 - 1.05), (12, 4, H + 2), SOIL, bevel=0)
-box((0, .6, -5.06), (30, 5.4, 10), SOIL, bevel=0); box((0, 3.4, H / 2), (2 * RO + .2, 1.2, H), SOIL2, bevel=0); cyl((0, 0, -.12), R + .05, .26, STN[1], v=64)
+for s in (-1, 1): box((s * (RO + 5.88), 2.02, H / 2 - 1.05), (12, 4, H + 2), SOIL, bevel=0)
+box((0, .6, -5.06), (30, 5.4, 10), SOIL, bevel=0); box((0, 3.4, H / 2 - .06), (2 * RO + .2, 1.2, H), SOIL2, bevel=0); cyl((0, 0, -.12), R + .05, .26, STN[1], v=64)
 for i in range(46):                                                # stones, roots and worms in the cut earth
     s = random.choice((-1, 1)); x = s * random.uniform(RO + .3, 6.5); z = random.uniform(.3, H - .5); k = random.uniform(.07, .22); ball((x, -.0, z), (k * 1.3, .07, k), STN[i % 3] if i % 2 else SOIL2, rot=(0, random.uniform(-.6, .6), 0), seg=18)
 for x, z in ((-2.9, 3.6), (2.8, 1.7), (3.0, 4.6)): tube([(x + .1 * k, -.03, z + .1 * math.sin(k * 1.6)) for k in range(6)], .045, WORM)
@@ -73,8 +73,8 @@ for i in range(15): x = -9 + i * 1.3; box((x, 10.5, H + .55), (.16, .12, 1.1), W
 for z in (.4, .8): box((0.1, 10.45, H + z), (19, .08, .13), WHT, bevel=.02)
 for x, y, s in ((4.6, 15, 1.2), (9.5, 18, 1.5), (-13, 17, 1.4), (13.5, 24, 1.8), (1.0, 26, 1.5)): cyl((x, y, H + .9 * s), .22 * s, 1.9 * s, WOOD); [ball((x + dx * s, y + dy, H + (2.5 + dz) * s), r * s, LEAF if k % 2 else LEAF2, seg=28) for k, (dx, dy, dz, r) in enumerate(((0, 0, .3, 1.0), (-.7, 0, -.1, .7), (.7, -.1, -.05, .75), (.1, -.4, .8, .7)))]
 for x, y, r, m_ in ((-22, 62, 24, HILL), (20, 66, 27, HILL2), (52, 64, 22, HILL), (-56, 66, 26, HILL2)): ball((x, y, H - r * .62), r, m_, seg=48)
-pth = tube([(1.0, -16, 0), (2.4, -8, 0), (3.1, -4, 0), (3.2, -1.2, 0), (3.7, 2.5, 0), (3.2, 6, 0), (4.0, 10, 0), (2.6, 16, 0), (3.5, 30, 0)], .75, PATH); pth.location = (0, 0, H); pth.scale = (1, 1, .03)
-use('front'); [box((s_ * (RO + 6.02), 0, H - .021), (12, .6, .03), GRASS, bevel=0) for s_ in (-1, 1)]; sector(math.pi, math.tau, RO - .05, 70, H, GRASS); arc_wall(math.pi, math.tau, R + .05, RO - .03, H - 1.2, H + RIM - .04, MORT); ring(H - .8, H + RIM, math.pi, math.tau, R - .04, RO + .08, 11)
+pth = tube([(3.38, 0, 0), (3.7, 2.5, 0), (3.2, 6, 0), (4.0, 10, 0), (2.6, 16, 0), (3.5, 30, 0)], .75, PATH); pth.location = (0, 0, H); pth.scale = (1, 1, .03)
+use('front'); pth = tube([(.4, -20, 0), (1.0, -16, 0), (2.4, -8, 0), (3.05, -4, 0), (3.22, -1.6, 0), (3.4, .15, 0)], .75, PATH); pth.location = (0, 0, H); pth.scale = (1, 1, .03); [box((s_ * (RO + 6.02), 0, H - .021), (12, .6, .03), GRASS, bevel=0) for s_ in (-1, 1)]; sector(math.pi, math.tau, RO - .05, 70, H, GRASS); arc_wall(math.pi, math.tau, R + .05, RO - .03, H - 1.2, H + RIM - .04, MORT); ring(H - .8, H + RIM, math.pi, math.tau, R - .04, RO + .08, 11)
 for i in range(22):
     x, y = random.uniform(-5, 5.5), random.uniform(-3.4, -.6)
     if math.hypot(x, y) > RO + .4 and not (1.9 < x < 4.6): tuft(x, y) if i % 3 else flower(x, y, FLO[i % 3 if i % 2 else 2])
@@ -106,7 +106,7 @@ def rig_cam(t, t0, keys, shake=0, fstop=4.5, k=1):
     cx, cy, cz, w, az, el = v; w *= 1 - .035 * (1 - math.exp(-(t - t0) / 4)); lens = 48; d = w * lens / 13.5; c = V((cx, cy, cz))
     p = c + V((math.sin(az) * math.cos(el) * d, -math.cos(az) * math.cos(el) * d, math.sin(el) * d)) + V((math.sin(t * .5) * .03, 0, math.sin(t * .4) * .02)) + V((math.sin(t * 60) * shake, 0, math.cos(t * 47) * shake))
     CAM.location = p; CAM.rotation_euler = (c - p).to_track_quat('-Z', 'Y').to_euler(); CAM.data.lens = lens; CAM.data.shift_y = -.045; CAM.data.dof.focus_distance = (c - p).length; CAM.data.dof.aperture_fstop = fstop
-SKY = {'day': ((.22, .62, 1), (.02, .2, .85), .95), 'sunset': ((1, .58, .36), (.36, .26, .62), 1.0)}
+SKY = {'day': ((.22, .62, 1), (.02, .2, .85), .95), 'sunset': ((1, .40, .13), (.42, .17, .62), 1.15)}
 def light(mode, front=False):
     for n in ('day', 'sunset'): COL[n].hide_render = n != mode
     COL['front'].hide_render = not front; a, b, s = SKY[mode]; CI[0].default_value = (*a, 1); CI[1].default_value = (*b, 1); BG.inputs['Strength'].default_value = s
@@ -132,7 +132,7 @@ def dust(t, T, pos, r=1.0, dur=.9, n0=0, n=6):
         for i in range(n): o = DUST[(n0 + i) % len(DUST)]; a = i * math.tau / n + .3; o.location = (pos[0] + math.cos(a) * r * (.35 + eout(u)), pos[1] + math.sin(a) * r * .5 * (.35 + eout(u)) - .2, pos[2] + .12 + .35 * u); o.scale = ((.17 + .05 * (i % 3)) * r * math.sin(math.pi * min(1, .25 + .75 * u)),) * 3
 def bump(t, T, a=.05, b=.35): return pulse(t, T - .03, T + b, a) if t > T - .04 else 0
 def digging(t, T, base, gap=1.6):                                       # the farmer: a throw whose earth leaves the blade at T; returns hands and shovel in the world
-    u = (t - T); g_ = min(1.5, gap) / 2; lift = ease(seg(u, -g_, -.08)); th = ease(seg(u, -.12, .14)); bk = ease(seg(u, .18, g_)); b = V(base); w = lambda A, B, C: A.lerp(B, lift).lerp(C, th).lerp(A, bk); p = w(V((-1.0, -.4, .85)), V((-.8, -.8, 1.5)), V((.8, -1.25, 1.55))); g = w(V((.15, -.5, 1.6)), V((.4, -.5, 1.05)), V((-.3, -.45, 1.1))); g = p + (g - p).normalized() * 1.42; return (tuple(b + g.lerp(p, .1)), tuple(b + g.lerp(p, .56))), (tuple(b + g), tuple(b + p)), 1 if -.8 * g_ < u < 0 else 0
+    u = (t - T); g_ = min(1.5, gap) / 2; lift = ease(seg(u, -g_, -.08)); th = ease(seg(u, -.12, .14)); bk = ease(seg(u, .18, g_)); b = V(base); w = lambda A, B, C: A.lerp(B, lift).lerp(C, th).lerp(A, bk); p = w(V((-1.0, -.45, .8)), V((-.95, -.8, 1.15)), V((.95, -1.2, 1.2))); g = w(V((.15, -.5, 1.35)), V((.4, -.55, .9)), V((-.4, -.5, .9))); g = p + (g - p).normalized() * 1.42; return (tuple(b + g.lerp(p, .1)), tuple(b + g.lerp(p, .56))), (tuple(b + g), tuple(b + p)), 1 if -.8 * g_ < u < 0 else 0
 BP = (-.75, 2.62, H)                                               # where the farmer stands, behind the well
 def s_fall(t):           # 0. he falls in; the camera falls with him
     light('day'); T = max(.95, W(0, 'באר') - .35); k = seg(t, -.35, T); z = lerp(H + 2.2, 0, k * k); d = bump(t, T, .05, .5); aft = ease(seg(t, T + .5, T + 1.1)); earth(0)
@@ -196,7 +196,7 @@ def s_out(t):            # 11-12. he jumps out, shakes the dust off, looks him i
     light('day', True); j = W(11, 'יצא') - .15; k = seg(t, j, j + .62); sh_ = W(11, 'ניער'); ey = W(11, 'והסתכל'); th = L[12]; d = bump(t, j + .62, .05, .4); s_ = pulse(t, sh_ - .05, sh_ + .75, .15); e = ease(seg(t, ey - .1, ey + .5)); p = V((.1, 0, 5.75)).lerp(OUTP, ease(k)); p.z = lerp(5.75, H, k) + 2.1 * math.sin(math.pi * k) * (k < 1); earth(5.35); tl = max(talk(t, L[12], W(12, 'תודה', end=True)), talk(t, W(12, 'בלי'), E[12])); drop = seg(t, W(12, 'הייתי'), W(12, 'הייתי') + .45)
     pose_donkey(DON, t, tuple(p), yaw=lerp(.6, -.62, ease(seg(t, j + .3, ey))), look=(-.45 * e, .12 * e + .1), brow=lerp(-.2, .15, e), mouth=max(.7 * pulse(t, j, j + .5), .8 * tl), shake=s_, squash=1.1 * d, ears=(.3 * d - .15, .3 * d - .15), tuck=pulse(t, j, j + .6, .12), head=(-.28 * e, .06 + .06 * tl, 0), step=0, lid=.1)
     dust(t, j + .62, (OUTP.x, OUTP.y, H), 1.2); [dust(t, sh_ + .15 * i, (OUTP.x, OUTP.y, H + 1.2), 1.3, 1.0, 6 * (i % 2)) for i in range(2)]; [crumbs(t, sh_ + .12 * i, (OUTP.x, OUTP.y, H + 1.3), 9 * i, 9, 1.6, 1.1) for i in range(3)]
-    g = V((-1.35, .75, H + 1.95)); bl = V((-1.3, .62, H + .4)); f = ein(drop); pose_bear(BEAR, t, (-1.55 - .55 * 0, 2.5, H) if False else (-1.9, 2.2, H), yaw=.85, look=(.55, -.1), brow=.9, mouth=.5 * (1 - .6 * e) + .25 * drop, sad=1, lid=.06, head=(.15, .05 + .22 * ease(seg(t, W(12, 'זרקת'), E[12])), 0), hands=((-1.75, 1.35, H + 1.15), (-1.35, 1.6, H + 1.3)) if drop == 0 else (None, None), shovel=(tuple(V((-1.55, 1.4, H + 1.9)).lerp(V((-2.9, .4, H + .1)), f)), tuple(V((-1.5, 1.3, H + .35)).lerp(V((-1.5, .1, H + .12)), f))))
+    g = V((-1.35, .75, H + 1.95)); bl = V((-1.3, .62, H + .4)); f = ein(drop); pose_bear(BEAR, t, (-1.55 - .55 * 0, 2.5, H) if False else (-1.9, 2.2, H), yaw=.85, look=(.55, -.1), brow=.9, mouth=.5 * (1 - .6 * e) + .25 * drop, sad=1, lid=.06, head=(.15, .05 + .22 * ease(seg(t, W(12, 'זרקת'), E[12])), 0), hands=((-2.75, 1.45, H + 1.05), (-1.6, 1.35, H + 1.25)) if drop == 0 else (None, None), shovel=(tuple(V((-2.85, 1.5, H + 1.9)).lerp(V((-4.1, 1.0, H + .1)), f)), tuple(V((-2.8, 1.4, H + .35)).lerp(V((-2.7, .9, H + .12)), f))))
     rig_cam(t, L[11], [(0, 0, (.1, .2, H + 1.25, 4.8, .12, .08)), (j + .05, .9, (.85, .55, H + 1.15, 5.2, .55, .08)), (ey, 1.4, (.8, .65, H + 1.05, 4.8, .6, .07)), (th - .1, 1.0, (2.6, -.5, H + 1.3, 2.9, .12, .03)), (W(12, 'הייתי') - .3, .9, (.8, .65, H + 1.05, 4.9, .55, .07))], shake=.03 * d)
 def s_leave(t):          # 13. and he walks away, and does not come back
     light('sunset', True); a = L[13] - .2; k = seg(t, a, a + 7); earth(5.35); y = lerp(-.4, 17, k); x = 3.0 + .55 * math.sin(k * 3.2)
@@ -207,10 +207,10 @@ def s_moral(t):          # 14-16. mean words, failures, people who did not belie
     light('sunset'); a = W(14, 'מילים') + .1; b = W(14, 'כישלונות') + .15; c = W(14, 'אנשים') + .3; ls = (a, b, c); bur = W(15, 'להיקבר'); up = [w for w in VOICE['lines'][15]['words'] if 'ואפשר' in w['d']][0]['s'] + .1; clm = W(15, 'לעלות'); sh = W(16, 'תתנערו') + .05; stp = W(16, 'ותעלו') + .1; stp2 = W(16, 'צעד') + .0
     ze = path(t, [(0, .6, .1), (a, .8, .3), (b, 1.0, .3), (c, 1.25, .3), (bur - .2, 1.75, .8), (sh + .1, 2.7, .7), (stp2 - .1, 3.5, .5)]); z = path(t, [(0, .5, .1), (up, 1.65, .5), (stp, 2.65, .4), (stp2, 3.45, .4)]); d = max(bump(t, T, .05, .3) for T in ls); dn = ease(seg(t, a, c + .4)) * (1 - ease(seg(t, up, up + .4))); hop = max(pulse(t, x, x + .45, .18) for x in (up, stp, stp2)); s_ = pulse(t, sh - .05, sh + .55, .12); joy = ease(seg(t, up + .2, up + .8)); earth(ze); hide(BEAR); bu = pulse(t, bur - .2, up + .1, .3)
     pose_donkey(DON, t, (-.05, 0, z + .3 * hop), yaw=lerp(.55, .3, joy), look=(.1, .7 * (1 - dn) - .5 * dn * (1 - bu) + .7 * bu), brow=lerp(.9 * dn + .2, -.35, joy), sad=dn, mouth=.35 * d + .5 * hop, squash=.9 * d - .4 * hop, shake=s_, ears=(.95 * dn - .1 * joy, .95 * dn - .1 * joy), head=(-.1, -.25 * dn * (1 - bu) + .32 * bu + .2 * joy, 0), lid=.12 + .3 * dn, tear=.8 * dn * (1 - joy), step=hop, dist=.8 * (seg(t, stp, stp + .4) + seg(t, stp2, stp2 + .4)))
-    xs = ((-.35, -.35), (.55, -.5), (-.05, -.55)); hz = (.5 + 1.75, .5 + 1.2, .5 + 1.6)
+    xs = ((-.35, -.35), (-.15, -.5), (.5, -.5)); hz = (.5 + 1.75, .5 + 1.6, .5 + 1.5)
     for i, T in enumerate(ls):
-        o = ICON[i]; f = .85; k = (t - (T - f)) / f; rest = seg(t, T, T + .5); side = (-1.25, 1.3, 1.0)[i]
-        if k > 0: o.scale = ((1.25 if k < 1 else 1.0) * min(1, k * 5),) * 3; o.location = (xs[i][0], xs[i][1], lerp(H + 1.8, hz[i], k * k)) if k < 1 else (lerp(xs[i][0], side, eout(rest)), lerp(xs[i][1], -.75 - .1 * i, rest), max(ze + .16, lerp(hz[i], ze + .16, ein(rest)) + .35 * math.sin(math.pi * rest))); o.rotation_euler = (0, .35 * math.sin(k * 5), 0) if k < 1 else (0, lerp(.0, (-.5, .3, .6)[i], rest), 0)
+        o = ICON[i]; f = .85; k = (t - (T - f)) / f; rest = seg(t, T, T + .5); side = (-1.32, -.62, 1.12)[i]
+        if k > 0: o.scale = ((1.25 if k < 1 else 1.0) * min(1, k * 5),) * 3; o.location = (xs[i][0], xs[i][1], lerp(H + 1.8, hz[i], k * k)) if k < 1 else (lerp(xs[i][0], side, eout(rest)), lerp(xs[i][1], -.75 - .1 * i, rest), max(ze + (.16, .32, .16)[i], lerp(hz[i], ze + (.16, .32, .16)[i], ein(rest)) + .35 * math.sin(math.pi * rest))); o.rotation_euler = (0, .35 * math.sin(k * 5), 0) if k < 1 else (0, lerp(.0, (-.5, .3, .6)[i], rest), 0)
         if ze > 2.2: o.scale = tuple(x * (1 - ease(seg(ze, 2.2, 2.6))) for x in o.scale)
         crumbs(t, T, (xs[i][0], -.2, hz[i]), 12 * i, 10, .9, .7)
     clods(t, (bur, bur + .35, bur + .7), lambda q: 1.6, .3, -.1, x0=0, y0=.6); [crumbs(t, sh + .1 * j, (0, 0, z + 1.3), 9 * j, 9, 1.6, 1.2) for j in range(3)]; dust(t, up + .1, (0, 0, 1.6), 1.2)
