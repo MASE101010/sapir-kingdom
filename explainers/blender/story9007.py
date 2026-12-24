@@ -219,7 +219,7 @@ def s_end(t):            # 17. out in the light
     light('sunset', True); w = math.sin(t * 6); earth(5.35); pose_donkey(DON, t, (.9, -2.7, H), yaw=-.18, look=(.05, .12), brow=.3, mouth=.45 + .1 * w, ears=(-.1 + .3 * w, -.1 - .1 * w), head=(.05, .08, .1 * math.sin(t * 2.2)), lid=.08); hide(BEAR)
     rig_cam(t, L[17], [(0, 0, (.7, -2.7, H + 1.1, 4.3, .05, .07)), (L[17] - .1, 2.2, (.8, -2.7, H + 1.15, 3.3, -.04, .05))])
 CUTS = [0, L[1], L[2], L[3], L[4], L[5], L[6], L[7], L[8], L[9], L[10], L[11], L[13], L[14], L[17]]; SCN = [s_fall, s_call, s_think, s_throw, s_cry, s_more, s_peek, s_rise, s_beat, s_both, s_ears, s_out, s_leave, s_moral, s_end]
-CUTS = [round((c - .15 if c else c) * FPS) / FPS for c in CUTS]; FADE = 4
+CUTS = [round((c - .15 if c else c) * FPS) / FPS for c in CUTS]; FADE = 0          # straight cuts: Michael does not want fades between scenes (24.12)
 def scene_at(t): return max(i for i, c in enumerate(CUTS) if c <= t + 1e-6)
 def pose(t, scene=None):
     run = SCN[scene_at(t) if scene is None else scene]; smooth(run, t, .19, 7)
