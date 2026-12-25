@@ -14,7 +14,7 @@ def make_frog(name, main, light, dark, scale=1, scarf=None):
     ball((0, 0, .5), (.34, .29, .4), G, b, seg=48); ball((0, -.06, .47), (.29, .26, .35), B, b, seg=48)
     h = c['head'] = empty((0, -.02, .86), b); ball((0, 0, .16), (.47, .37, .28), G, h, seg=56); ball((0, -.045, .07), (.44, .35, .215), B, h, seg=56)
     for s in (-1, 1):
-        ball((s * .45, .06, .18), (.045, .105, .105), D, h, rot=(0, 0, -s * .12), seg=28); ball((s * .478, .06, .18), (.03, .06, .06), B, h, seg=20)           # the ears: round discs
+        ball((s * .45, .06, .18), (.055, .13, .13), D, h, rot=(0, 0, -s * .12), seg=28); ball((s * .49, .06, .18), (.032, .08, .08), B, h, seg=20)           # the ears: round discs
         ball((s * .06, -.352, .235), (.014, .012, .012), D, h, seg=10); ball((s * .31, -.27, .1), (.07, .04, .045), m['BLUSH'], h, seg=18)
     for x, y, z, r in ((-.16, .16, .4, .07), (.12, .22, .37, .055), (.0, .1, .435, .045)): ball((x, y, z), (r, r, r * .35), D, h, rot=(-.4, 0, 0), seg=18)
     c['smile'] = tube([(-.3, -.262, .1), (-.18, -.372, .035), (0, -.412, .012), (.18, -.372, .035), (.3, -.262, .1)], .014, m['BROW'], h)
@@ -24,8 +24,8 @@ def make_frog(name, main, light, dark, scale=1, scarf=None):
         K = M(name + 's', scarf, .9, sheen=1); torus((0, -.01, .84), .235, .066, K, b, scale=(1.05, 1, 1)); c['tailk'] = empty((.1, .2, .84), b); c['tail'] = [ball((0, 0, 0), (.08, .05, .06), K, c['tailk'], seg=16) for _ in range(9)]
     c['limb'] = [(cyl((0, 0, 0), .07, 1, G, root, v=20), cyl((0, 0, 0), .058, 1, G, root, v=20), ball((0, 0, 0), .072, G, root, seg=18), hand(G, D, root, .085)) for _ in (0, 1)] + [(cyl((0, 0, 0), .1, 1, G, root, v=20), cyl((0, 0, 0), .07, 1, G, root, v=20), ball((0, 0, 0), .1, G, root, seg=20), hand(G, D, root, .1, True)) for _ in (0, 1)]
     return c
-def pose_frog(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.08, low=0, brow=0, mouth=0, sad=0, head=(0, 0, 0), hands=(None, None), feet=(None, None), grip=None, squash=0, wind=0, step=0, dist=0, tear=0, shake=0, ph=0, blinks=True, grow=1):
-    """hands, feet: a point in the world, ('l', x, y, z) in her own space, or None. grip: the way fingers point out of the wall (world), when she climbs. head: turn, nod, tilt."""
+def pose_frog(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.08, low=0, brow=0, mouth=0, sad=0, head=(0, 0, 0), hands=(None, None), feet=(None, None), grip=None, squash=0, wind=0, step=0, dist=0, tear=0, shake=0, ph=0, blinks=True, grow=1, aim=None):
+    """hands, feet: a point in the world, ('l', x, y, z) in her own space, or None. grip: the way fingers point out of the wall (world), when she climbs. head: turn, nod, tilt. aim: a point (her own space, right side) both hands point at."""
     r = c['root']; s = c['scale'] * grow; r.location = pos; r.rotation_euler = (pitch, roll, yaw); r.scale = (s * (1 + .12 * squash), s * (1 + .12 * squash), s * (1 - .18 * squash)); mw = Matrix.LocRotScale(V(pos), Euler((pitch, roll, yaw)), V(r.scale)); inv = mw.inverted(); b = c['body']
     q = dist * 6 / s; b.location = (math.sin(t * 38) * .02 * shake, 0, math.sin(t * 2.1 + ph) * .01 + abs(math.sin(q)) * .06 * step); b.rotation_euler = (0, math.sin(q) * .06 * step, 0); c['head'].rotation_euler = (head[1], head[2], head[0]); close = max(lid, blink(t, ph) if blinks else 0)
     for i, e in enumerate(c['eyes']): sd = -1 if i == 0 else 1; set_eye(e, sd, look, close, low, brow); e['b'].location = (0, -.155, .125 + .03 * max(0, brow) - .1 * close)
@@ -42,9 +42,10 @@ def pose_frog(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.08,
         key = (id(c), i)
         if REC[0] is not None: REC[0].setdefault(key, []).append((g.copy(), V((0, 0, 1)))); continue
         if key in SMOOTH: g = SMOOTH[key][0]
-        gap = (g - so).length; mid = (so + g) / 2 + (V((sd * .16, .05, -.08)) if arm else V((sd * .22, -.12, .1))) * max(.15, 1 - gap * .8); stick(a1, so, mid); stick(a2, mid, g); el.location = mid; pw.location = g; pw.rotation_mode = 'QUATERNION'
+        gap = (g - so).length; mid = (so + g) / 2 + (V((sd * .2, .0, -.36)) if arm and aim else V((sd * .16, .05, -.08)) if arm else V((sd * .22, -.12, .1))) * max(.15, 1 - gap * .8); stick(a1, so, mid); stick(a2, mid, g); el.location = mid; pw.location = g; pw.rotation_mode = 'QUATERNION'
         if grip is not None and not (free or (hands[i] if arm else feet[i - 2])[0] == 'l'):                 # on the wall: palms to it, fingers up
             n = (inv.to_3x3() @ V(grip)).normalized(); up = (inv.to_3x3() @ V((0, 0, 1))).normalized(); y = -(up if arm else (up * .75 + n.cross(up) * (.6 * sd)).normalized()); y = (y - n * y.dot(n)).normalized(); x = y.cross(n); pw.rotation_quaternion = Matrix((x, y, n)).transposed().to_quaternion()
+        elif arm and aim: d = (V((sd * aim[0], aim[1], aim[2])) - g).normalized(); pw.rotation_quaternion = (-d).to_track_quat('Y', 'Z')
         elif arm: d = (g - mid).normalized(); pw.rotation_quaternion = (-d).to_track_quat('Y', 'Z')
         else: pw.rotation_quaternion = Euler((0, 0, sd * .3)).to_quaternion()
 # ------------------------------------------------------------------ the crowd: one round body, five kinds
