@@ -19,20 +19,20 @@ def make_frog(name, main, light, dark, scale=1, scarf=None):
     for x, y, z, r in ((-.16, .16, .4, .07), (.12, .22, .37, .055), (.0, .1, .435, .045)): ball((x, y, z), (r, r, r * .35), D, h, rot=(-.4, 0, 0), seg=18)
     c['smile'] = tube([(-.3, -.262, .1), (-.18, -.372, .035), (0, -.412, .012), (.18, -.372, .035), (.3, -.262, .1)], .014, m['BROW'], h)
     j = c['jaw'] = empty((0, -.3, .05), h); ball((0, 0, 0), (.2, .1, .1), m['MOUTH'], j, seg=36); ball((0, -.055, -.05), (.12, .065, .04), m['TONGUE'], j, seg=24)
-    c['eyes'] = [eye(h, (s * .23, -.09, .42), .172, G, s * .16, D) for s in (-1, 1)]; c['tears'] = [ball((0, 0, 0), .04, m['TEAR'], h, seg=14) for _ in range(2)]
+    c['eyes'] = [eye(h, (s * .23, -.09, .42), .172, G, s * .16, D) for s in (-1, 1)]; [setattr(e['b'], 'scale', (.1, .03, .026)) for e in c['eyes']]; c['tears'] = [ball((0, 0, 0), .04, m['TEAR'], h, seg=14) for _ in range(2)]
     if scarf:
-        K = M(name + 's', scarf, .9, sheen=1); torus((0, -.01, .84), .235, .066, K, b, scale=(1.05, 1, 1)); c['tailk'] = empty((.1, .2, .84), b); c['tail'] = [ball((0, 0, 0), (.075, .085, .035), K, c['tailk'], seg=16) for _ in range(6)]
+        K = M(name + 's', scarf, .9, sheen=1); torus((0, -.01, .84), .235, .066, K, b, scale=(1.05, 1, 1)); c['tailk'] = empty((.1, .2, .84), b); c['tail'] = [ball((0, 0, 0), (.08, .05, .06), K, c['tailk'], seg=16) for _ in range(9)]
     c['limb'] = [(cyl((0, 0, 0), .07, 1, G, root, v=20), cyl((0, 0, 0), .058, 1, G, root, v=20), ball((0, 0, 0), .072, G, root, seg=18), hand(G, D, root, .085)) for _ in (0, 1)] + [(cyl((0, 0, 0), .1, 1, G, root, v=20), cyl((0, 0, 0), .07, 1, G, root, v=20), ball((0, 0, 0), .1, G, root, seg=20), hand(G, D, root, .1, True)) for _ in (0, 1)]
     return c
 def pose_frog(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.08, low=0, brow=0, mouth=0, sad=0, head=(0, 0, 0), hands=(None, None), feet=(None, None), grip=None, squash=0, wind=0, step=0, dist=0, tear=0, shake=0, ph=0, blinks=True, grow=1):
     """hands, feet: a point in the world, ('l', x, y, z) in her own space, or None. grip: the way fingers point out of the wall (world), when she climbs. head: turn, nod, tilt."""
     r = c['root']; s = c['scale'] * grow; r.location = pos; r.rotation_euler = (pitch, roll, yaw); r.scale = (s * (1 + .12 * squash), s * (1 + .12 * squash), s * (1 - .18 * squash)); mw = Matrix.LocRotScale(V(pos), Euler((pitch, roll, yaw)), V(r.scale)); inv = mw.inverted(); b = c['body']
     q = dist * 6 / s; b.location = (math.sin(t * 38) * .02 * shake, 0, math.sin(t * 2.1 + ph) * .01 + abs(math.sin(q)) * .06 * step); b.rotation_euler = (0, math.sin(q) * .06 * step, 0); c['head'].rotation_euler = (head[1], head[2], head[0]); close = max(lid, blink(t, ph) if blinks else 0)
-    for i, e in enumerate(c['eyes']): set_eye(e, -1 if i == 0 else 1, look, close, low, brow)
+    for i, e in enumerate(c['eyes']): sd = -1 if i == 0 else 1; set_eye(e, sd, look, close, low, brow); e['b'].location = (0, -.155, .125 + .03 * max(0, brow) - .1 * close)
     mo = max(0, mouth); c['jaw'].scale = (.55 + .45 * min(1, mo * 1.6), 1, .12 + 1.05 * mo) if mo > .06 else (0, 0, 0); c['jaw'].location = (0, -.3, .055 - .05 * mo); c['smile'].scale = (0, 0, 0) if mo > .06 else (1, 1, 1 - 1.75 * sad); c['smile'].location = (0, 0, .11 * sad)
     for i, o in enumerate(c['tears']): u = (t * .8 + i * .5) % 1; k = (1 - u * .4) * tear; o.location = ((-1 if i == 0 else 1) * (.27 + .03 * u), -.36, .3 - u * .34); o.scale = (.036 * k, .03 * k, .05 * k)
     if 'tail' in c:
-        for i, o in enumerate(c['tail']): u = (i + .5) / 6; o.location = (.05 * math.sin(t * 3 - i) + wind * u * .62, .05 + .05 * u, -.4 * u * (1 - .85 * wind) + wind * .07 * math.sin(t * 13 - i * 1.3)); o.rotation_euler = (0, .3 * math.sin(t * 3 - i), 0)
+        for i, o in enumerate(c['tail']): u = (i + .5) / 9; o.location = (.05 * math.sin(t * 3 - i) + wind * u * .62, .05 + .05 * u, -.4 * u * (1 - .85 * wind) + wind * .07 * math.sin(t * 13 - i * 1.3)); o.rotation_euler = (0, .3 * math.sin(t * 3 - i), 0)
     bl = V(b.location)
     for i, (a1, a2, el, pw) in enumerate(c['limb']):
         sd = -1 if i % 2 == 0 else 1; arm = i < 2; so = (V((sd * .27, -.05, .72)) if arm else V((sd * .24, .02, .27))) + bl; g = hands[i] if arm else feet[i - 2]; free = g is None
