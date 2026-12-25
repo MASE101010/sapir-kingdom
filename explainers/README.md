@@ -57,3 +57,5 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 24.12: דְּלִי with a dagesh came out "deli". Write דלי plain or דְלִי, and בַּדְלִי (no dagesh in the ד): "dli", "badli". Latin letters (DLI) are spelled out as "di-el".
 - 25.12: למטה and למעלה are written PLAIN, with no nikud and no added א. Tested 8 and 6 spellings in two takes: only plain למטה gave leMAta; every nikud and לְמַאטָה moved the stress to the end (lemaTA, Michael heard it as wrong). Plain למעלה gave leMAla in both takes. Check the stress each time: MA must be higher and louder than the last vowel.
 - 25.12: no fades or dissolves between scenes, straight cuts (FADE = 0 in every new story file).
+
+- 25.12 (9008): import `fast` right after `rig` in a new story: shapes without bpy.ops (2,200 objects in 3 s instead of 5 minutes). Coplanar faces render black: always offset by a few mm. Dub: ענתה came out onta (write עַנְתָה), תִּבְחֲרוּ came out tivxeru (write תִּבְחָארוּ), מעודדות lost its m (write מְעוֹדֵדוֹת). Never edit tracked files while out/get.sh runs: its pull fails.

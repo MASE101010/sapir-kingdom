@@ -1,0 +1,46 @@
+"""The deaf frog: music and effects, with the instruments of fable_sound.py: python3 explainers/fable_sound_9008.py
+A hopping tune that climbs with the frogs, a crowd that grumbles, words that whizz and pop, wind; and when we learn she cannot hear, the world goes under water."""
+import sys
+src = open('explainers/fable_sound.py').read().split('\n'); a = next(i for i, l in enumerate(src) if l.startswith('Am, F, C')); e0 = next(i for i, l in enumerate(src) if l.startswith('# ---- effects')); m0 = next(i for i, l in enumerate(src) if l.startswith('# ---- a small room'))
+sys.argv = ['x', '9008']; exec('\n'.join(src[:a + 1])); V = json.load(open('explainers/blender/9008.film.json')); LN = V['lines']; L = [l['start'] for l in LN]; E = [l['end'] for l in LN]
+exec('\n'.join(l for l in src[e0:m0] if l.startswith(('def ', 'nz', '    '))))
+k0 = open('explainers/fable_sound_9007.py').read().split('\n'); exec('\n'.join(l for l in k0 if l.startswith(('def bass', 'def rattle', 'def boing', 'def hoof'))))
+i0 = next(i for i, l in enumerate(k0) if l.startswith('def march')); exec('\n'.join(k0[i0:i0 + 7])); i0 = next(i for i, l in enumerate(k0) if l.startswith('def birds')); exec('\n'.join(k0[i0:i0 + 5]))
+# music
+march(0, L[2] - .15, [C, F, C, G], .9, .42, True); march(L[2] - .1, L[3] - .15, [Am, Dm, E7], .8, .46); addpad((45, 52, 57), L[3] - .15, L[5] - L[3] + .1, 1.0); [put(mus, harp(m, 1.8), L[3] + i * .42, .2) for i, m in enumerate((69, 67, 64, 60, 62, 60, 57, 55, 57, 53, 52, 50, 48))]
+march(L[5] - .1, L[6] - .3, [Am, F, E7], 1.0, .38); chords(L[6] - .15, L[7] - .15, [Am, F, C], 'high', .85, 5); addpad((40, 47, 52), L[7] - .15, W(7, 'והיא') - L[7] + .2, 1.4, 700); march(W(7, 'והיא'), L[8] - .1, [F, G], .8, .46)
+march(L[8] - .1, L[9] - .1, [C, G, F, G], 1.1, .36, True); addpad((55, 59, 62, 65), L[9] - .1, W(9, 'המגדל') - L[9] + .2, 1.1); top = W(9, 'המגדל') - .05; [put(mus, harp(m, 1.8), top + i * .05, .26) for i, m in enumerate((48, 60, 64, 67, 72, 76))]; [put(mus, bell(m, 2.0), top + .1 + i * .07, .14) for i, m in enumerate((84, 88, 91))]
+hush = W(9, 'השתתק'); addpad((48, 55, 60, 64), top, hush - top, 1.0); chords(L[10] - .1, L[11] - .1, [C, F], g=.8); chords(L[11] - .1, L[12] - .1, [F, C, Am, G], 'high', .8, 5)
+deaf, dream = W(12, 'היא') - .2, W(13, 'והייתה') - .1; addpad((53, 57, 60, 64), L[12] - .1, deaf - L[12] + .2, .9); addpad((41, 48, 53), deaf, L[13] - deaf + .1, 1.7, 340); addpad((41, 48, 53, 57), L[13] - .1, dream - L[13] + .15, 1.6, 420)
+[put(mus, harp(m, 1.8), dream + i * .06, .22) for i, m in enumerate((53, 60, 65, 69, 72, 77))]; march(dream, L[14] - .1, [F, C, G], 1.0, .44, True); march(L[14] - .1, L[15] - .1, [Am, E7], .9, .42); chords(L[15] - .1, W(15, 'להיכנס'), [Dm, E7], g=.75)
+ent = W(15, 'ללב') + .05; addpad((53, 57, 60, 65), W(15, 'להיכנס'), L[16] - W(15, 'להיכנס'), 1.0); [put(mus, harp(m, 1.6), ent - .25 + i * .06, .22) for i, m in enumerate((60, 65, 69, 72, 77))]; march(L[16] - .1, L[17] - .1, [C, F, G], 1.1, .42, True); march(L[17] - .1, DUR - .95, [F, G], 1.0, .44, True); addpad((48, 55, 60, 64), DUR - 1.1, 1.1, 1.1); [put(mus, harp(m, 1.2), DUR - .95 + i * .06, .26) for i, m in enumerate((48, 60, 64, 67, 72))]
+# effects
+def croak(p=150, d=.2): t = T(d); ph = 2 * np.pi * np.cumsum(p * (1 + .5 * t / d)) / SR; return flt(np.tanh(3 * np.sin(ph)) * (.5 + .5 * np.sin(2 * np.pi * 42 * t)), 'band', [250, 2200]) * np.sin(np.pi * t / d) ** .5 * .4
+def grab(): t = T(.07); return flt(nz(.07), 'band', [500, 2600]) * np.exp(-t * 70) * .5 + np.sin(2 * np.pi * 240 * t) * np.exp(-t * 60) * .3
+def murmur(d, up=1.0):                                         # a crowd with no words: many small throats, each opening and closing
+    x = np.zeros(int(d * SR)); t = np.arange(len(x)) / SR
+    for _ in range(16): f = rng.uniform(120, 330) * up; r = rng.uniform(3, 6); q = rng.uniform(0, 6.28); ph = 2 * np.pi * np.cumsum(f * (1 + .10 * np.sin(2 * np.pi * r * .5 * t + q))) / SR; y = np.tanh(2 * np.sin(ph)) * np.clip(np.sin(2 * np.pi * r * t + q), 0, 1); x += flt(y, 'band', [rng.uniform(350, 800), rng.uniform(1100, 2600)]) * .06
+    return fade(x, .12, .15)
+def pop(): t = T(.12); return np.sin(2 * np.pi * np.cumsum(900 - 5200 * t.clip(0, .11)) / SR) * np.exp(-t * 40) * .35 + flt(nz(.12), 'high', 2500) * np.exp(-t * 90) * .2
+def zip_(d=.55): return whoosh(d, 700, 3800)
+def climbs(t0, t1, n, g=.35, pan=.3): [put(fx, grab(), x, g * rng.uniform(.7, 1.1), pan) for x in np.linspace(t0, t1, n)]
+def wind(d): t = T(d); x = flt(nz(d), 'band', [250, 1400]); return fade(x * (.55 + .45 * np.sin(2 * np.pi * .7 * t)), .5, .5) * .5
+birds(.2, L[2] - .3, .09); [(put(fx, boing(330 + 60 * (i % 3), .2), x, .55, (i % 3 - 1) * .3), put(fx, croak(130 + 25 * (i % 4)), x + .1, .4, (i % 3 - 1) * .4)) for i, x in enumerate((.1, .5, .95, 1.4, 1.85))]; put(fx, whoosh(1.4, 300, 1600), W(0, 'המגדל') - .1, .5)
+[put(fx, hoof(), L[1] - .1 + i * .11, .35, (i % 2 - .5)) for i in range(12)]; put(fx, murmur(E[1] - W(1, 'ואף') + .2, .8), W(1, 'ואף'), .5); climbs(L[1], L[2] - .2, 9, .25)
+for a, b in ((L[2] - .05, W(2, 'הן')), (W(2, 'זה'), W(2, 'זה') + 1.2), (W(2, 'אתן'), E[2] + .1)): put(fx, murmur(b - a), a, .75)
+for x, p in ((L[2], -.4), (L[2] + .35, .4), (W(2, 'זה') + .05, -.4), (W(2, 'זה') + .5, .4), (W(2, 'אתן'), -.2), (W(2, 'אתן') + .2, .3), (W(2, 'אתן') + .45, -.4)): put(fx, pop(), x, .5, p); put(fx, zip_(.7), x + .05, .3, p)
+h = W(3, 'שמעה') + .05; climbs(L[3], h, 4); put(fx, zip_(.7), h - .7, .5); put(fx, thud(90), h, .8, .2); put(fx, pop(), h, .7, .2); sl = W(3, 'וירדה') - .05; put(fx, np.sin(2 * np.pi * np.cumsum(np.linspace(720, 230, int(.9 * SR))) / SR) * np.sin(np.pi * T(.9) / .9) * .13, sl, .8, .3); put(fx, fade(flt(nz(.9), 'band', [600, 2500]), .05, .4), sl, .10, .3)
+for x, p, d in ((W(4, 'עוד') - .1, -.35, .4), (W(4, 'ועוד') + .15, .35, .35)): put(fx, zip_(.55), x - .55, .45, p); put(fx, thud(95), x, .75, p); put(fx, pop(), x, .6, p); put(fx, np.sin(2 * np.pi * np.cumsum(np.linspace(700, 220, int(.8 * SR))) / SR) * np.sin(np.pi * T(.8) / .8) * .12, x + d, .8, p)
+a = W(5, 'צעק'); put(fx, murmur(W(5, 'תוותרו') - a + .15, 1.05), a - .1, 1.8); [(put(fx, pop(), a - .1 + .27 * i, .5, (i % 2 - .5)), put(fx, zip_(.7), a - .05 + .27 * i, .3, (i % 2 - .5))) for i in range(6)]; mg = W(5, 'תוותרו'); put(fx, flt(murmur(.8, 1.3), 'band', [700, 2600]), mg - .05, 2.4, -.2); put(fx, flt(murmur(1.6, 1.3), 'band', [700, 2600]), W(5, 'אף'), 2.2, -.2); [put(fx, pop(), mg - .05 + .26 * i, .45, -.1) for i in range(8)]
+put(fx, whoosh(1.2, 300, 1500), W(6, 'רק') - .1, .4); climbs(L[6], E[6], 7, .3); put(fx, croak(260, .16), W(6, 'הכי') + .5, .35, .2)
+put(fx, wind(L[8] - L[7] + .1), L[7] - .15, .55); put(fx, rattle(.9), W(7, 'הרגליים') + .2, .45, .2); climbs(W(7, 'המשיכה'), L[8] - .1, 4)
+s = W(8, 'היא'); [put(fx, zip_(.6), L[8] - .3 + .3 * i, .42, (-.5, .5)[i % 2]) for i in range(12)]; put(fx, murmur(s - L[8]), L[8], .6); climbs(L[8], s, 3, .35); climbs(s, L[9] - .1, 9, .5)
+j = W(9, 'הגיעה') + .08; climbs(L[9], j, 5, .4); put(fx, boing(360, .3), j, .8); put(fx, thud(110), j + .6, .5); put(fx, murmur(hush - W(9, 'וכל') + .1), W(9, 'וכל') - .1, .7); t = T(.35); put(fx, (np.sin(2 * np.pi * 330 * t) + .5 * np.sin(2 * np.pi * 870 * t)) * np.exp(-t * 18) * .3, hush + .3, .7, -.3); put(fx, fade(cricket(L[10] - hush - .1)), hush + .3, .45, .4)
+d = W(10, 'ירדה') + .1; put(fx, boing(300, .3), d - .5, .6); put(fx, thud(105), d, .55); [put(fx, hoof(), W(10, 'כולן') - .2 + i * .085, .4, (i % 2 - .5) * 1.2) for i in range(14)]; birds(L[11], L[12], .06); put(fx, croak(280, .14), W(11, 'חייכה'), .35); [put(fx, grab(), W(11, 'והצביעה') + .4 + i * .35, .3, (-.4, .4)[i % 2]) for i in range(3)]
+put(fx, boing(420, .22), W(12, 'הבינו') - .2, .6); put(fx, flt(zip_(.7), 'low', 500), deaf + .1, .8, .4); put(fx, flt(thud(60), 'low', 160), W(12, 'שומעת') + .05, .5, .3)
+put(fx, flt(murmur(dream - L[13] + .1), 'low', 330), L[13] - .1, 1.5); put(fx, bell(84, 2.2), dream, .2); [put(fx, bell(m, 1.4), dream + .3 + i * .3, .1, (i % 2 - .5)) for i, m in enumerate((88, 91, 84, 88, 93))]; [put(fx, flt(nz(.03), 'band', [900, 4000]) * np.exp(-T(.03) * 90), x, .5 * rng.uniform(.5, 1), rng.uniform(-.7, .7)) for x in np.arange(dream + .1, L[14] - .3, .035)]
+put(fx, murmur(E[14] - L[14] + .2, 1.1), L[14] - .1, .95); [(put(fx, pop(), L[14] - .1 + .24 * i, .45, (i % 2 - .5)), put(fx, zip_(.8), L[14] + .24 * i, .4, (i % 2 - .5))) for i in range(7)]
+for x, p in ((L[15] + .2, -.2), (W(15, 'קול') - .1, .2), (W(15, 'צריך') + .1, -.2)): put(fx, zip_(.45), x - .45, .4, p); put(fx, thud(130), x, .8, p); put(fx, boing(260, .25), x + .03, .6, p)
+o = W(15, 'להיכנס') - .05; put(fx, flt(np.sign(np.sin(2 * np.pi * np.cumsum(np.linspace(55, 95, int(.35 * SR))) / SR)) * .2, 'band', [500, 2200]) * np.sin(np.pi * T(.35) / .35), o, .5); put(fx, thud(120), ent + .15, .4); [put(fx, bell(m, 1.5), ent + .05 + i * .07, .16) for i, m in enumerate((77, 81, 84, 89))]; [put(fx, flt(thud(58), 'low', 200), ent + .3 + q, .7) for q in (0, .22)]
+y = W(16, 'להקשיב'); put(fx, zip_(.7), L[16] - .4, .4, -.4); put(fx, pop(), y + .05, .8, -.3); put(fx, bell(88, 1.4), y + .05, .16, .3); climbs(W(16, 'ותמשיכו'), L[17] - .15, 8, .45); put(fx, croak(280, .16), E[17] + .05, .4); birds(L[17], DUR - .3, .07)
+exec('\n'.join(src[m0:]))
