@@ -86,7 +86,7 @@ export async function createStage(voice, { palette = {}, shadows = true } = {}) 
   // captions: at most three words, cut at the script's commas, the spoken word lights up
   const cap = el('cap'); const chunks = [];
   lines.forEach((ln, li) => { let cur = []; const flush = () => { if (cur.length) { chunks.push({ li, words: cur }); cur = []; } };
-    ln.words.forEach(w => { cur.push(w); const txt = cur.map(x => plain(x.d ?? x.w)).join(' '); if (/[,.:?!…]$/.test(w.w) || cur.length >= 3 || txt.length > 15) flush(); }); flush(); });
+    ln.words.forEach(w => { cur.push(w); const txt = cur.map(x => plain(x.d ?? x.w)).join(' '); if (/[,.:?!…]$/.test(w.w) || cur.length >= 3 || txt.length > 15) { const no = cur.length > 1 && plain(w.d ?? w.w) === 'לא' ? cur.pop() : null; flush(); if (no) cur = [no]; } }); flush(); });   // לא stays with its verb: "תצליח!" alone says the opposite
   chunks.forEach(c => c.s = c.words[0].s);
   chunks.forEach((c, i) => { c.e = i + 1 < chunks.length ? Math.min(chunks[i + 1].s, c.words.at(-1).e + .5) : c.words.at(-1).e + .4; });
   const clean = w => plain(w).replace(/[,.:…]/g, '');
