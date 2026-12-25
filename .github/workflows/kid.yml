@@ -1,20 +1,20 @@
 name: kid
-# Renders the boy's test clip on 4 machines and commits the silent mp4.
+# Renders the boy's test clip on 12 machines and commits the silent mp4.
 on: { workflow_dispatch: { inputs: { pct: { default: '100' }, samples: { default: '24' } } } }
 permissions: { contents: write, actions: read }
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 200
-    strategy: { fail-fast: false, matrix: { chunk: [0, 1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1
       - run: pip install -q bpy scikit-image
-      - run: python explainers/blender/kid_wave.py frames ${{ inputs.pct }} ${{ inputs.samples }} ${{ matrix.chunk }}/4 | grep -v "^Fra\|Saved\|Time:" || true
-      - run: test $(ls frames | wc -l) = 30
+      - run: python explainers/blender/kid_wave.py frames ${{ inputs.pct }} ${{ inputs.samples }} ${{ matrix.chunk }}/12 | grep -v "^Fra\|Saved\|Time:" || true
+      - run: test $(ls frames | wc -l) = 10
       - uses: actions/upload-artifact@v4
         with: { name: 'kid-${{ matrix.chunk }}', path: frames, retention-days: 2 }
   join:

@@ -15,10 +15,10 @@ def pose(t):
     e = mixe(EXPR['happy'], EXPR['laugh'], sg(t, .5, .8) * (1 - sg(t, 2.4, 2.7))); talk = sg(t, .8, .9) * (1 - sg(t, 2.1, 2.3)); e['open'] *= 1 - talk * (.45 + .45 * math.sin(t * 17)); e = mixe(e, EXPR['cheeky'], sg(t, 3.1, 3.3)); e['up'] = tuple(u if t < 3.0 else u for u in e['up'])
     bl = max(math.exp(-((t - c) / .05) ** 2) for c in (.3, 1.75, 2.75)); e['up'] = tuple(u + (-16 - u) * bl for u in e['up']); e['low'] = tuple(u + (-18 - u) * bl for u in e['low']); hd = (.07 * w - .06 * th + .02 * math.sin(t * 1.9), -.02 * w + .03 * math.sin(t * 3) * talk - .03 * th, .10 * w - .09 * th + .03 * wag)
     arms = tuple(tuple(q + V((0, 0, br)) for q in a) for a in (Ra, La)); return dict(STAND, expr=e, head=hd, arms=arms, dirs=(rd, ld), backs=(rb, lb), hands=(handmix('rest', 'thumb', th), handmix('rest', 'open', w)))
-bpy.ops.wm.read_factory_settings(use_empty=True); m = materials(); studio(); S = bpy.context.scene; keep = set(bpy.data.objects); camera(((0, 0, 2.02), 2.95, 0, .02), 1080, 1350); keep = set(bpy.data.objects)
+bpy.ops.wm.read_factory_settings(use_empty=True); m = materials(); studio(); S = bpy.context.scene; keep = set(bpy.data.objects); camera(((0, 0, 2.08), 3.0, 0, .02), 1080, 1350); keep = set(bpy.data.objects)
 S.render.engine = 'CYCLES'; S.cycles.samples = smp; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1350, pct; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 94
 for f in only:
     fn = '%s/f%04d.jpg' % (os.path.abspath(out), f)
     if os.path.exists(fn): continue
-    for o in set(bpy.data.objects) - keep: d = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
+    for o in set(bpy.data.objects) - keep: d = o.data; bpy.data.objects.remove(o); bpy.data.batch_remove([d])
     boy(pose(f / FPS), m); S.render.filepath = fn; bpy.ops.render.render(write_still=True)
