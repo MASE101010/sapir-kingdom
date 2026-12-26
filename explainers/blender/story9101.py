@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix, Euler
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 arg = lambda n, d: A[A.index('--' + n) + 1] if '--' + n in A else d
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = arg('out', 'frames'); PCT = int(arg('pct', 100)); SAMPLES = int(arg('samples', 24)); FPS = 24
-V_ = json.load(open(HERE + '/9101.film.json')); LN = V_['lines']; END = V_['duration']; L = [l['start'] for l in LN]
+V_ = json.load(open(HERE + '/9101.film.json')); LN = V_['lines']; END = V_['duration'] + .8; L = [l['start'] for l in LN]
 strip = lambda s: ''.join(c for c in s if not '\u0591' <= c <= '\u05c7')
 def Wd(i, w, dt=0): return next(x['s'] for x in LN[i]['words'] if w in strip(x['w'])) + dt
 rng = np.random.default_rng(7); arr = lambda *a: np.array(a, float)
@@ -195,7 +195,7 @@ SUNM = bpy.data.materials.new('glow'); SUNM.use_nodes = True; SUNM.node_tree.nod
 # ---------------------------------------------------------------- light, camera, world
 def area(loc, at, e, size, c):
     l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.size = size; l.color = c; o = bpy.data.objects.new('a', l); COL.objects.link(o); o.location = loc; o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
-area((-4.5, -5, 7), (0, 0, 0), 620, 3.2, (1, .95, .87)); area((5.5, -4, 4.5), (0, 0, 0), 190, 4, (.82, .92, 1)); FL = area((0, -4.6, 4.7), (0, 1.2, 1.4), 150, 2.6, (.93, .97, 1)); GROUP['FRZ'].append(FL); FL2 = area((0, -8.5, 1.8), (0, 1, 1.6), 100, 3, (1, .97, .93)); GROUP['FRZ'].append(FL2); RIM = area((2, 6.5, 4), (0, 0, 0), 420, 3, (1, .86, .7))
+area((-4.5, -5, 7), (0, 0, 0), 620, 3.2, (1, .95, .87)); area((5.5, -4, 4.5), (0, 0, 0), 190, 4, (.82, .92, 1)); FL = area((0, -4.6, 4.7), (0, 1.2, 1.4), 210, 2.6, (.93, .97, 1)); GROUP['FRZ'].append(FL); FL2 = area((0, -8.5, 1.8), (0, 1, 1.6), 150, 3, (1, .97, .93)); GROUP['FRZ'].append(FL2); RIM = area((2, 6.5, 4), (0, 0, 0), 420, 3, (1, .86, .7))
 w = bpy.data.worlds.new('w'); SC.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']; lp = nt.nodes.new('ShaderNodeLightPath'); b2 = nt.nodes.new('ShaderNodeBackground'); mx = nt.nodes.new('ShaderNodeMixShader'); bg.inputs[0].default_value = (.8, .9, 1, 1); bg.inputs[1].default_value = .55
 tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); rp = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(tc.outputs['Window'], sp.inputs[0]); nt.links.new(sp.outputs[1], rp.inputs[0]); rp.color_ramp.elements[0].color = (*lin((16, 78, 92)), 1); rp.color_ramp.elements[1].color = (*lin((70, 176, 172)), 1); nt.links.new(rp.outputs[0], b2.inputs[0]); nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(b2.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes['World Output'].inputs[0])
 cam = bpy.data.cameras.new('c'); CAM = bpy.data.objects.new('c', cam); COL.objects.link(CAM); SC.camera = CAM; cam.sensor_fit = 'VERTICAL'; cam.clip_start = .02
@@ -232,7 +232,7 @@ def s_dive(t):
 def s_land(t):
     show('FIB'); slab('clean'); u = 1 - (1 - clamp((t - DIVE) / (L[2] - .1 - DIVE))) ** 3; a = arr(0, -.3, 3.4), arr(0, .35, 0); b = arr(-.5, -4.7, 1.75), arr(0, -.3, -.42); shot(mix(a[0], b[0], u), mix(a[1], b[1], u), mix(52, 40, u))
 FORKT = Wd(2, 'כמו') - .05
-def s_heap(t): show('FIB'); slab('clean'); glide(t, [(L[2] - .1, (-.5, -4.7, 1.75), (0, -.3, -.42), 40), (FORKT, (.7, -3.7, .85), (.1, -.5, -.42), 40)])
+def s_heap(t): show('FIB'); slab('clean'); glide(t, [(L[2] - .1, (-.5, -4.7, 1.75), (0, -.3, -.42), 40), (FORKT, (.95, -2.55, .42), (.0, -.75, -.22), 42)])
 def s_fork(t):
     show('FIB', 'FORK'); slab('clean'); sp_ = Wd(2, 'ספגטי'); q = k(t, FORKT + .1, sp_ + .05); a = k(t, FORKT, FORKT + .25); up = k(t, sp_ - .05, sp_ + .55); hset(NEST, nest(max(q, .02)), np.full((NS, KS), .030 * min(1, q * 4))); z = mix(1.5, -.18, a) + up * 1.05
     put(FORK, (0, -.5, z), (-.18 + .10 * up, .10, .2)); FORK.rotation_euler = (Euler((-.22 + .12 * up, .12, 0)).to_matrix() @ Matrix.Rotation(q * 9.5 + .5, 3, 'Z')).to_euler(); glide(t, [(FORKT, (.2, -5.0, 2.3), (0, -.4, .35), 40), (sp_ + .6, (0, -4.9, 2.0), (0, -.45, .95), 40)])
@@ -286,7 +286,7 @@ def s_heat(t):
     show('FIB'); al, C = ink(0, .75, -.75, .36, .5, PURPLE); h = k(t, MAC - .1, CLR); c = k(t, CLR + .05, CLR + 1.05); front = S01((c * 3.6 - (FP[..., 0] + 1.5)) / .5)[..., None]; al2 = al * (1 - front); C = TONE * (1 - al2) + PURPLE * .95 * al2; edge = np.exp(-((c * 3.6 - (FP[..., 0] + 1.5) - .2) / .22) ** 2)[..., None] * (c > 0) * (c < 1); G = al * (h * (.45 + .25 * np.sin(t * 9 + FP[..., :1] * 5)) * (1 - front) + 1.2 * edge) * lin((255, 120, 30)); slab(('heat', round(t * FPS)), C=C, G=G); glide(t, [(MAC, (-.7, -3.6, 1.5), (-.1, -.75, -.1), 38), (L[10] - .3, (.6, -3.3, 1.25), (.1, -.75, -.1), 38)])
 P10 = L[10] - .3; BACK = Wd(10, 'והכתב') - .05
 def s_freeze(t):
-    show('FRZ', 'PAGE', 'SECRET'); u = k(t, Wd(10, 'שימו') - .15, Wd(10, 'במקפיא') + .1); sheet((mix(3.6, -.12, u), mix(-2.6, .9, u), 1.50 + .12 * math.sin(u * math.pi)), (1.42, mix(-.25, .03, u), mix(-.5, 0, u)), .56); b = k(t, BACK, BACK + .95); x0, x1 = SECRET['x0'], SECRET['x1']; ctl('SECRET', **{**FULL, 'lo': mix(x1 + .1, x0 - .1, b)}); snow(t); glide(t, [(P10, (.3, -8.0, 2.9), (0, 0, 1.75), 40), (BACK, (.1, -7.4, 2.5), (-.05, .2, 1.7), 40), (L[11] - .25, (-.05, -5.2, 2.1), (-.12, .5, 1.62), 40)])
+    show('FRZ', 'PAGE', 'SECRET'); u = k(t, Wd(10, 'שימו') - .15, Wd(10, 'במקפיא') + .1); pk = k(t, P10 + .15, P10 + .7); sheet((mix(3.6 - 1.55 * pk, -.12, u), mix(-1.2, .9, u), 1.50 + .12 * math.sin(u * math.pi)), (1.42, mix(-.25, .03, u), mix(-.5, 0, u)), .56); b = k(t, BACK, BACK + .95); x0, x1 = SECRET['x0'], SECRET['x1']; ctl('SECRET', **{**FULL, 'lo': mix(x1 + .1, x0 - .1, b)}); snow(t); glide(t, [(P10, (.3, -8.0, 2.9), (0, 0, 1.75), 40), (BACK, (.1, -7.4, 2.5), (-.05, .2, 1.7), 40), (L[11] - .25, (-.05, -4.4, 2.0), (-.12, .5, 1.66), 40)])
 P11 = L[11] - .25
 def s_end(t):
     show('PAGE', 'DESK', 'FOLLOW', 'PC', 'ER', 'PN'); sheet(); a, b = P11 + .1, L[11] + .95; u = clamp((t - a) / (b - a)); x0, x1 = FOLLOW['x0'], FOLLOW['x1']; x = mix(x1 + .1, x0 - .1, u); ctl('FOLLOW', **{**FULL, 'lo': x}); up = k(t, b, b + .35); put(PC, (mix(x, -1.45, up), .35 + .26 * math.sin(u * 40) * (1 - up) + 1.35 * up, .02 + .20 * up + .3 * math.sin(math.pi * up)), (-.55 * (1 - up), mix(.32, 1.571, up), .05 * up), .40); put(ER, (.95, -.85, .24), (0, 0, .4), .5); put(PN, (-1.55, 2.55, .20), (0, 1.571, -.08), .40); glide(t, [(P11, (.1, -4.9, 7.5), (.05, .75, 0), 38), (END, (0, -4.5, 6.9), (0, .8, 0), 38)])
