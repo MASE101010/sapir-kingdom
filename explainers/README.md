@@ -59,3 +59,10 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 25.12: no fades or dissolves between scenes, straight cuts (FADE = 0 in every new story file).
 
 - 25.12 (9008): import `fast` right after `rig` in a new story: shapes without bpy.ops (2,200 objects in 3 s instead of 5 minutes). Coplanar faces render black: always offset by a few mm. Dub: ענתה came out onta (write עַנְתָה), תִּבְחֲרוּ came out tivxeru (write תִּבְחָארוּ), מעודדות lost its m (write מְעוֹדֵדוֹת). Never edit tracked files while out/get.sh runs: its pull fails.
+
+## Macro explainers (from 26.12, 9101)
+
+Michael wants explainers in the spirit of @_meetkeanu (2.9M views on "why can you erase pencil but not pen", others there ~2K): a question everybody knows and nobody asked,
+the camera goes INSIDE the material, one surprise, no character before the end. Own scripts, designs and twists, never his. `story9101.py`: paper as 15,500 fibres
+(hair_curves, colours per point: ink soaks, heat glows, a crater is cut by radius 0), tools by `lathe`/`rbox`, masks for writing. `dub_lines.py` cuts one take into lines with
+breaths and writes voice.json. Next: 9102 square root as chocolate (script ready), then paper cuts, fries, mosquito, dividing by zero. One at a time, after his approval.
