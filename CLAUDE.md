@@ -189,3 +189,7 @@ the camera eases into it over `ease` seconds (1.6) and turns `orbit` degrees a s
 - `tools/` bake (the frozen plan), ingest (the daily count), check, dev-seed (test residents, never deployed).
 - `reel/` voice (ElevenLabs), render (frame by frame in headless Chromium), publish (Instagram Graph API).
 - `.github/workflows/` deploy, ingest, publish, token (refreshes the Instagram token weekly).
+
+## Which engine for which video (Michael, 27.12)
+
+Only the fables are 3D (Blender). Tricks, tips and explainers are made in the regular engine (`explainers/scenes`, no Blender). 9101 and 9102 were the exceptions.
