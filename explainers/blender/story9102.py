@@ -145,7 +145,7 @@ def s_free(t):
     show('TABLE', 'CH', 'CA', 'CD'); hidech(); h1 = Wd(9, 'מחשבון') + .34; h2 = Wd(9, 'לשנן') + .26; bx_ = lambda h: math.exp(-((t - h) * 7) ** 2); o = BR[0]; o.hide_render = False; o.location = (0, -.4, .02 + .30 * abs(math.sin(t * 5)) * (1 - max(bx_(h1), bx_(h2)))); lean = .45 * bx_(h1) - .45 * bx_(h2); o.rotation_euler = (0, lean, -.2 * bx_(h1) + .2 * bx_(h2)); o.scale = (2.0,) * 3; o.location.x = .75 * bx_(h1) - .75 * bx_(h2)
     a = k(t, C9, C9 + .3); s = max(0, t - h1); CA.location = (mix(5, 1.85, a) + 9 * s, .3 + 3 * s, 1.35 + 4.5 * s - 4 * s * s); CA.rotation_euler = (1.15 + 5 * s, .15 + 7 * s, -.12 + 3 * s); CA.scale = (.95,) * 3
     a2 = k(t, h1 + .2, h1 + .5); s = max(0, t - h2)
-    for i, e in enumerate(CDS): e.location = (mix(-5, -1.8, a2) - (6 + i * 1.3) * s + .03 * i, .4 + .04 * i + (i - 3) * 1.1 * s, 1.2 + .03 * i + (2.5 + (i * 37 % 7) * .7) * s - 3.4 * s * s); e.rotation_euler = (1.15 + (i - 3) * 3 * s, (i * 53 % 7 - 3) * 2.4 * s, .12 + .05 * (i - 3) - 2.5 * s); e.scale = (.92,) * 3
+    for i, e in enumerate(CDS): e.location = (mix(-5, -1.8, a2) - (6 + i * 1.3) * s + .02 * i, .4 - .085 * i + (i - 3) * 1.1 * s, 1.2 + .035 * i + (2.5 + (i * 37 % 7) * .7) * s - 3.4 * s * s); e.rotation_euler = (1.15 + (i - 3) * 3 * s, (i * 53 % 7 - 3) * 2.4 * s, .12 + .05 * (i - 3) - 2.5 * s); e.scale = (.92,) * 3
     cam(t, [(C9, (0, -14.2, 6.0), (0, 0, .9), 34), (L[10], (0, -13.6, 5.8), (0, 0, .9), 34)])
 C10 = L[10] - .15
 def s_end(t):
