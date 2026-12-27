@@ -60,6 +60,11 @@
    "day": 9008,
    "at": "2027-01-01T15:00:00Z",
    "about": "משל: הצפרדע החירשת"
+  },
+  {
+   "day": 9101,
+   "at": "2027-01-02T15:00:00Z",
+   "about": "הסבר: עיפרון ועט"
   }
  ],
  "web": "22.12: the built-in browser is not signed in to Instagram (the profile opens with the sign up dialog), so sharing a trial to everyone could not be tried on the site. Until Michael signs in there, only remind him to tap 'שיתוף עם כולם' in the app."
