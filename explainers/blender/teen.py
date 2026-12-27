@@ -50,7 +50,7 @@ def mat(name, col=None, rough=.5, sss=0, sheen=0, coat=0, bump=None, spec=.5, me
 def mix(k, a, b): k = np.clip(k, 0, 1)[:, None]; return (lin(a) * k + lin(b) * (1 - k)).astype(F)
 def soft(d, w=.0045): return S01(.5 - d / (2 * w))                       # 1 inside, 0 outside, with a clean edge
 SKIN = (243, 176, 142); BLUSH = (226, 104, 86); HAIR = (52, 33, 27)
-JACK = (38, 44, 62); LINE = (246, 120, 48); PANT = (200, 182, 150)
+JACK = (38, 44, 62); LINE = (246, 120, 48); STRIPE = LINE; PANT = (200, 182, 150)
 def materials():
     return dict(skin=mat('skin', None, .5, sss=.55, spec=.3, sheen=.12, bump=[(150, .03, .002)], scale=.075), eye=mat('eye', None, .12, coat=1, spec=.6), glint=mat('glint', (255, 255, 255), .3, emit=3), hair=mat('hair', None, .58, spec=.32, sheen=.25), brow=mat('brow', HAIR, .75), teeth=mat('teeth', None, .22, sss=.25, spec=.45, coat=.35, scale=.02), tongue=mat('tongue', (216, 92, 96), .4, sss=.4),
         frame=mat('frame', (36, 116, 132), .16, coat=1), nylon=mat('nylon', None, .56, spec=.38, sheen=.25, bump=[(9, .22, .02), (30, .12, .008)]), strand=mat('strand', tuple(int(c * 1.05) for c in HAIR), .42, spec=.45), nail=mat('nail', (250, 196, 170), .5, spec=.25), steel=mat('steel', (206, 209, 216), .38, metal=.8), wool=mat('wool', (222, 84, 62), .95, sheen=.9, bump=[(38, .35, .012), (190, .7, .006)], vary=120), fibre=mat('fibre', (243, 116, 90), .9, sheen=.4), sleeve=mat('sleeve', (244, 230, 206), .62, sheen=.35, bump=[(26, .16, .012), (260, .25, .003)]), rib=mat('rib', None, .9, sheen=.6, bump=[(240, .35, .003)]), tee=mat('tee', (250, 248, 244), .85, sheen=.3, bump=[(260, .25, .003)]),
@@ -176,9 +176,10 @@ KA = ((1.60, .285), (1.80, .290), (2.05, .300), (2.30, .345), (2.50, .350), (2.6
 def torso(P, grow=0): z = P[..., 2]; a = prof(z, KA) + grow; b = prof(z, KB) + grow; r = (np.abs(P[..., 0] / a) ** 2.3 + np.abs(P[..., 1] / b) ** 2.3) ** (1 / 2.3) + 1e-6; return (r - 1) * b
 OPENW = lambda z: .085 + .075 * S01((2.72 - z) / .35) + .035 * S01((2.35 - z) / .5)                                               # half the gap of the open jacket
 def tube(pts, r, mt, col=None, k=.004): pa = np.array([list(p) for p in pts], F); v, t = skin(lambda P: U(*[cap(P, a, b, r, r) for a, b in zip(pa[:-1], pa[1:])], k=k), pa.min(0) - r * 3, pa.max(0) + r * 3, max(.0035, r * .42)); mk('tube', v, t, mt, col)
-def body(m, arms, legs):
-    tee = lambda P: smax(smax(torso(P) + wob(P * .7, .4, 1.1) + .004 * np.sin(P[..., 2] * 34 + P[..., 0] * 9) * S01((2.0 - P[..., 2]) / .3), P[..., 2] - 2.775, .03), 1.615 - P[..., 2], .02); v, t = skin(tee, (-.42, -.32, 1.55), (.42, .32, 2.84), .0105); mk('tee', v, t, m['tee'])
-    ring = lambda P: np.hypot((np.hypot(P[..., 0] / 1.04, P[..., 1] - .035) - .142), (P[..., 2] - 2.768 - (P[..., 1]) * .38) * .62) - .0155; v, t = skin(ring, (-.24, -.2, 2.62), (.24, .26, 2.92), .006); mk('neck', v, t, m['tee'])
+TEE = (2.775, .142, 0)
+def body(m, arms, legs, trousers=True):
+    tee = lambda P: smax(smax(torso(P) + wob(P * .7, .4, 1.1) + .004 * np.sin(P[..., 2] * 34 + P[..., 0] * 9) * S01((2.0 - P[..., 2]) / .3), P[..., 2] - TEE[0], .03), 1.615 - P[..., 2], .02); v, t = skin(tee, (-.42, -.32, 1.55), (.42, .32, 2.84), .0105); mk('tee', v, t, m['tee'])
+    ring = lambda P: np.hypot((np.hypot(P[..., 0] / 1.04, P[..., 1] - .035 - TEE[2]) - TEE[1]), (P[..., 2] - (TEE[0] - .007) - (P[..., 1]) * .38) * .62) - .0155; v, t = skin(ring, (-.24, -.2, 2.62), (.24, .26, 2.92), .006); mk('neck', v, t, m['tee'])
     def outer(P):
         d = torso(P, .055) + wob(P * .6, 1.7, 1.6)
         z = P[..., 2]; d = d - .020 * np.exp(-((z - 1.96) / .07) ** 2) + .010 * np.sin(z * 46 + P[..., 0] * 6) * np.exp(-((z - 2.0) / .10) ** 2); return smax(d, z - 2.735, .03)
@@ -191,19 +192,21 @@ def body(m, arms, legs):
     al = np.array([list(p) for a_ in arms for p in a_]); v, t = skin(jac, np.minimum(al.min(0) - .19, (-.5, -.42, 1.84)), np.maximum(al.max(0) + .19, (.5, .42, 2.80)), .0092); inn = (soft(outer(v) + .017, .005) * (SL(v) > .02))[:, None]; mk('jacket', v, t, m['nylon'], lin(JACK) * (1 - inn) + lin(LINE) * inn)
     ang = lambda P: np.arctan2(P[..., 1], P[..., 0])
     def hem(P): z = P[..., 2]; q = P.copy(); q[..., 2] = 1.88; d = torso(q, .040) - .012 * np.sqrt(np.clip(1 - ((z - 1.845) / .07) ** 2, 0, 1)) + .0035 * np.sin(ang(P) * 92); return smax(smax(smax(d, -(d + .034), .01), np.abs(z - 1.845) - .058, .02), gap(P), .012)
-    v, t = skin(hem, (-.45, -.34, 1.76), (.45, .34, 1.93), .0075); st = soft(np.abs(v[:, 2] - 1.845) - .010)[:, None]; mk('hem', v, t, m['rib'], lin(JACK) * (1 - st) + lin(LINE) * st)
+    v, t = skin(hem, (-.45, -.34, 1.76), (.45, .34, 1.93), .0075); st = soft(np.abs(v[:, 2] - 1.845) - .010)[:, None]; mk('hem', v, t, m['rib'], lin(JACK) * (1 - st) + lin(STRIPE) * st)
     def col(P): q = P - A(0, .035, 2.755); zz = q[..., 2] - q[..., 1] * .30; an = np.arctan2(q[..., 0], -q[..., 1]); R_ = np.hypot(q[..., 0] / 1.08, q[..., 1]) - .035 * np.clip(-zz / .06, -1, 1); d = np.hypot(np.maximum(np.abs(R_ - .188) - .008, 0), np.maximum(np.abs(zz) - .045, 0)) - .012; return smax(d + .0028 * np.sin(an * 84), .10 - np.abs(q[..., 0]) - 9 * (q[..., 1] > 0), .02)
-    v, t = skin(col, (-.32, -.3, 2.62), (.32, .34, 2.92), .0065); q = v - A(0, .035, 2.755); zz = q[:, 2] - q[:, 1] * .30; st = soft(np.abs(zz - .018) - .008)[:, None]; mk('collar', v, t, m['rib'], lin(JACK) * (1 - st) + lin(LINE) * st)
+    v, t = skin(col, (-.32, -.3, 2.62), (.32, .34, 2.92), .0065); q = v - A(0, .035, 2.755); zz = q[:, 2] - q[:, 1] * .30; st = soft(np.abs(zz - .018) - .008)[:, None]; mk('collar', v, t, m['rib'], lin(JACK) * (1 - st) + lin(STRIPE) * st)
     for s in (-1, 1):
         zs = np.linspace(1.80, 2.705, 46); ys = np.array([surface(lambda P: outer(P), s * (OPENW(z) + .03), max(z, 1.90), -.6) for z in zs]); ker = np.ones(9) / 9; ys = np.convolve(np.pad(ys, 4, 'edge'), ker, 'valid'); strands('zip', np.array([[(s * (OPENW(z) + .002), y + .004, z) for y, z in zip(ys, zs)]], F), .0095, m['steel'], Matrix())
     ch = []
     for a in np.linspace(-1.25, 1.25, 34): x = .150 * math.sin(a); z = 2.755 - .115 * max(0, math.cos(a)) ** 1.5; ch.append((x, surface(lambda P: tee(P), x, z, -.5) - .008, z))
-    strands('chain', np.array([ch], F), .0075, m['steel'], Matrix()); c = ch[17]; v, t = skin(lambda P: smax(np.hypot(P[..., 0] - c[0], P[..., 2] - c[2] + .030) - .026, np.abs(P[..., 1] - c[1] + .002) - .005, .006), np.array(c) - A(.05, .03, .08), np.array(c) + A(.05, .03, .04), .0035); mk('disc', v, t, m['steel'])
+    strands('chain', np.array([ch], F), .0075, m['steel'], Matrix()); c = ch[17]
+    if trousers: v, t = skin(lambda P: smax(np.hypot(P[..., 0] - c[0], P[..., 2] - c[2] + .030) - .026, np.abs(P[..., 1] - c[1] + .002) - .005, .006), np.array(c) - A(.05, .03, .08), np.array(c) + A(.05, .03, .04), .0035); mk('disc', v, t, m['steel'])
     for s, (sh, el, wr) in zip((-1, 1), arms):                                                                               # sleeves and cuffs
         d1, d2 = (el - sh).normalized(), (wr - el).normalized(); l2 = (wr - el).length; we = wr - d2 * .05
         x = d2.orthogonal().normalized(); y = d2.cross(x)
         def fc(P): q = P - A(*wr); w = q @ A(*d2); a = np.arctan2(q @ A(*y), q @ A(*x)); r = np.hypot(q @ A(*x), q @ A(*y)); return smax(smax(r - .073 - .010 * np.sqrt(np.clip(1 - (w / .06) ** 2, 0, 1)) + .003 * np.sin(a * 32), np.abs(w) - .055, .02), -(r - .050), .015)
-        v, t = skin(fc, np.array(wr) - .14, np.array(wr) + .14, .0055); w = (v - A(*wr)) @ A(*d2); st = soft(np.abs(w) - .010)[:, None]; mk('cuff', v, t, m['rib'], lin(JACK) * (1 - st) + lin(LINE) * st)
+        v, t = skin(fc, np.array(wr) - .14, np.array(wr) + .14, .0055); w = (v - A(*wr)) @ A(*d2); st = soft(np.abs(w) - .010)[:, None]; mk('cuff', v, t, m['rib'], lin(JACK) * (1 - st) + lin(STRIPE) * st)
+    if not trousers: return
     def fl(P):                                                                                                              # cargo trousers, tapered
         d = ell(P, (0, 0, 1.64), (.292, .208, .17))
         for s, (hp, kn, ak) in zip((-1, 1), legs): a = cap(P, hp, kn, .158, .128); b = cap(P, kn, ak, .128, .102); z = P[..., 2] - ak.z; c = smin(a, b, .06); c = c - .022 * np.exp(-((z - .11) / .07) ** 2) + .009 * np.sin(z * 62 + P[..., 0] * 9 * s + P[..., 1] * 14) * (np.exp(-((z - .16) / .14) ** 2) + .6 * np.exp(-((P[..., 2] - kn.z) / .1) ** 2)); d = smin(d, c, .04)
