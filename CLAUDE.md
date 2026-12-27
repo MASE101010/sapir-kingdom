@@ -193,3 +193,5 @@ the camera eases into it over `ease` seconds (1.6) and turns `orbit` degrees a s
 ## Which engine for which video (Michael, 27.12)
 
 Only the fables are 3D (Blender). Tricks, tips and explainers are made in the regular engine (`explainers/scenes`, no Blender). 9101 and 9102 were the exceptions.
+
+The 3D presenter character (`explainers/blender/guy.py`, `teen.py`, `kid.py`) was not approved and is on hold (Michael, 27.12): do not work on it or use it in any video unless he brings it up.
