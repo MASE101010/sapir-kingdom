@@ -133,7 +133,7 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
       await env.DB.batch([env.DB.prepare('UPDATE comments SET house = 1 WHERE id = ?').bind(c.id), env.DB.prepare('UPDATE comments SET house = 3 WHERE u = ? AND house = 0').bind(c.u)]);
       const who = c.uid ? await fetch(`${G}/${c.uid}?fields=username,is_user_follow_business&access_token=${token}`).then(r => r.json()).catch(() => ({})) : {};
       if (who.username && who.is_user_follow_business) { await env.DB.prepare('UPDATE residents SET citizen = 1, changed = ? WHERE u = ?').bind(Date.now(), h.u).run(); citizens.push(h.u); continue; }
-      if (c.dm === 1 || (c.media && general[c.media])) continue;   // no kingdom message to someone who came from a general post                                      // told about citizenship before (an earlier rule)
+      if (c.dm === 1 || (c.media && general(c.media))) continue;   // no kingdom message to someone who came from a general post                                      // told about citizenship before (an earlier rule)
       const r = await dmTo(env, { comment_id: c.id }, `היי ${name(c.u)}! 👑 כאן המלך מיכאל מהממלכה של משפחת ספיר.\nבניתי לך בית בממלכה, מספר ${h.n.toLocaleString('he-IL')}: ${env.SITE_URL ?? 'https://sapir-kingdom.pages.dev'}/?u=${h.u}\nרוצים גם אזרחות? (סימן אזרח בתעודה, השתתפות בהגרלת מפתח הזהב, ובחירת בית מהקטלוג)\nעקבו אחרי @${SELF(env)} וכתבו לי כאן "בית" 🏰`);
       await env.DB.prepare('UPDATE comments SET dm = ? WHERE id = ?').bind(r.error ? -1 : 1, c.id).run(); if (!r.error) invites++;
     }
@@ -151,7 +151,7 @@ export async function sync(env, { force = false, replies = 12, gap = GAP } = {})
     const { results: queue } = await env.DB.prepare('SELECT c.id, c.u, c.text, c.house, c.media, r.n, r.citizen FROM comments c JOIN residents r ON r.u = c.u WHERE (c.replied IS NULL OR c.replied = 2 OR c.replied BETWEEN -2 AND -1) AND c.house IN (1, 3) ORDER BY c.at LIMIT ?').bind(replies).all();
     for (const a of queue) {
       // a comment under a general post (an explainer, a trick): Michael answers about the video, nothing about the kingdom
-      if (a.media && general[a.media]) { const r = await post(env, `${a.id}/replies`, { message: await generalReply(env, a, general[a.media]) });
+      if (a.media && general(a.media)) { const r = await post(env, `${a.id}/replies`, { message: await generalReply(env, a, general.day(a.media), token) });
         await env.DB.prepare('UPDATE comments SET replied = CASE WHEN ? THEN (CASE WHEN replied > 0 THEN 0 ELSE COALESCE(replied, 0) END) - 1 ELSE 1 END WHERE id = ?').bind(r.error ? 1 : 0, a.id).run(); if (!r.error) replied++; continue; }
       // "המשאלה שלי היא...": a note on the royal wall (shown once they are citizens; a doubtful one waits for the daily run)
       const wt = wishText(a.text); let wish = null;
@@ -207,19 +207,22 @@ export async function stories(env, site) {
   }
 }
 
-/** the general posts (days 5000 and up in kingdom.json's reels, trial copies too): media id → day */
+/** which posts are general: every one that is not a reel of the kingdom's own days (under 5000 in kingdom.json). A new reel's id
+ *  reaches the live site only with the next deploy, so an unknown post is a general one (28.12: the first comments on a fable got
+ *  the kingdom's answers). general(id) → true or false, general.day(id) → its day when known */
 async function generalPosts(env) {
   const site = env.SITE_URL ?? 'https://sapir-kingdom.pages.dev';
   const k = await fetch(`${site}/data/kingdom.json`, { cf: { cacheTtl: 120 } }).then(r => r.json()).catch(() => ({}));
-  const out = {}; for (const [key, id] of Object.entries(k.reels ?? {})) { const d = parseInt(key, 10); if (d >= 5000) out[id] = d; } return out;
+  const days = {}; for (const [key, id] of Object.entries(k.reels ?? {})) days[id] = parseInt(key, 10);
+  const general = id => !(days[id] < 5000); general.day = id => days[id]; return general;
 }
 const GENERAL = [u => `@${u} תודה! שמח שזה עניין אותך 🙌`, u => `@${u} איזה כיף לקרוא את זה, יש עוד הרבה כאלה בדרך`, u => `@${u} בדיוק בשביל תגובות כאלה אני מכין את הסרטונים 😄`, u => `@${u} תודה! איזה נושא בא לך שאסביר בפעם הבאה?`];
 const POLITE = [u => `@${u} בואו נשמור על אווירה טובה פה 🙏`, u => `@${u} פה מדברים על מדע, ומשאירים את השאר בחוץ 😉`];
-async function generalReply(env, a, day) {
+async function generalReply(env, a, day, token) {
   const h = [...String(a.id)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
   if (BAD.test(a.text ?? '')) return POLITE[h % POLITE.length](a.u);
   const site = env.SITE_URL ?? 'https://sapir-kingdom.pages.dev';
-  const ep = await fetch(`${site}/episodes/day${day}.json`, { cf: { cacheTtl: 600 } }).then(r => r.json()).catch(() => ({}));
+  const ep = day ? await fetch(`${site}/episodes/day${day}.json`, { cf: { cacheTtl: 600 } }).then(r => r.json()).catch(() => ({})) : await fetch(`${G}/${a.media}?fields=caption&access_token=${token}`).then(r => r.json()).catch(() => ({}));
   const s = await smartReply(env, { about: [ep.title, ep.caption, ep.about].filter(Boolean).join('\n'), u: a.u, text: a.text });
   return s ? `@${a.u} ${s}`.slice(0, 300) : GENERAL[h % GENERAL.length](a.u);
 }
