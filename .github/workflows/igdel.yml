@@ -1,0 +1,20 @@
+# Deletes our own replies by id (space separated), only after checking that each one was written by @sapirkingdom.
+name: igdel
+on: { workflow_dispatch: { inputs: { ids: { required: true } } } }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/env.mjs
+        env: { KINGDOM_ENV: '${{ secrets.KINGDOM_ENV }}' }
+      - run: |
+          node --input-type=module -e "
+          const G='https://graph.instagram.com/v21.0/', t='access_token='+process.env.IG_TOKEN;
+          for (const id of process.env.IDS.trim().split(/\s+/)) {
+            const c = await fetch(G+id+'?fields=id,username,from,text&'+t).then(r=>r.json());
+            const u = c.username ?? c.from?.username; console.log('RES', id, u, c.text ?? JSON.stringify(c.error));
+            if (u !== 'sapirkingdom') { console.log('RES skipped'); continue; }
+            console.log('RES deleted', JSON.stringify(await fetch(G+id+'?'+t,{method:'DELETE'}).then(r=>r.json())));
+          }"
+        env: { IDS: '${{ inputs.ids }}' }
