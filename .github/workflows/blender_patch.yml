@@ -40,4 +40,5 @@ jobs:
           ffmpeg -y -loglevel error -framerate 24 -start_number 0 -i frames/f%05d.jpg -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
           rm -rf frames
           git config user.name kingdom-bot && git config user.email bot@users.noreply.github.com
+          F=explainers/blender/${{ inputs.id }}.silent.mp4; if [ $(stat -c %s $F) -gt 95000000 ]; then ffmpeg -y -loglevel error -i $F -c:v libx264 -b:v 9500k -maxrate 22000k -bufsize 22000k -preset slow -pix_fmt yuv420p small.mp4 && mv small.mp4 $F; fi   # GitHub takes files up to 100 MB
           git add -f explainers/blender/${{ inputs.id }}.silent.mp4 && git commit -qm "blender ${{ inputs.id }}: patched ${{ inputs.a }}..${{ inputs.b }}" && git pull -q --rebase && git push -q
