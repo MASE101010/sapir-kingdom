@@ -186,7 +186,7 @@ def crumbs(t, T, pos, n0=0, n=12, sp=1.0, up=1.0, dur=.75, size=1):
         for i in range(n): o = CRUMB[(n0 + i) % len(CRUMB)]; a = i * 2.4; v = sp * (.55 + .5 * ((i * 7) % 5) / 4); o.location = (pos[0] + math.cos(a) * v * u * 1.5, pos[1] + math.sin(a) * v * u - .25 * u, pos[2] + up * (1.1 + .5 * (i % 3)) * u - 2.6 * u * u); o.scale = ((.035 + .022 * (i % 3)) * size * (1 - .5 * u),) * 3
 def hay(t, c, k=1, w=3.2, sp=1.0):                                    # straw carried round and up by the wind
     for i, o in enumerate(HAY): q = (i * .618 + t * .33 * sp) % 1; a = i * 2.4 + t * 2.6 * sp; r = w * (.35 + .65 * ((i * 7) % 11) / 11) * (.5 + .7 * q); o.location = (c[0] + math.cos(a) * r, c[1] + math.sin(a) * r * .6, c[2] + q * 5.5); o.rotation_euler = (t * 5 + i, i, t * 3 + i * 2); o.scale = (k * min(1, 6 * q),) * 3
-def egg_at(p, rot=(0, 0, 0), s=1, cap=(0, 0, 0), caprot=(0, 0, 0)): EGG.location = p; EGG.rotation_euler = rot; EGG.scale = (s,) * 3; ETOP.location = cap; ETOP.rotation_euler = caprot; EWH.scale = (1, 1, 1) if cap[2] == 0 else (0, 0, 0)
+def egg_at(p, rot=(0, 0, 0), s=1, cap=(0, 0, 0), caprot=(0, 0, 0)): EGG.location = p; EGG.rotation_euler = rot; EGG.scale = (s,) * 3; ETOP.location = cap; ETOP.rotation_euler = caprot; EWH.scale = (1, 1, 1) if cap[2] == 0 else (0, 0, 0); ETOP.hide_render = EBOT.hide_render = cap[2] == 0   # one skin at a time, two in the same place flicker
 bump = lambda t, T, b=.35: pulse(t, T - .03, T + b, .05) if t > T - .04 else 0
 
 def s_roll(t):           # 0. an egg rolls down the mountain
