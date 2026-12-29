@@ -7,6 +7,7 @@ import rig, fast
 from rig import M, ball, cone, cyl, box, torus, empty, tube, add, mats
 from crab import hide
 from eagle import blade, lay, down
+import drape
 from monkey import make_monkey, pose_monkey, make_fish, pose_fish, make_turtle, pose_turtle, spline, rope
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 arg = lambda k, d: A[A.index('--' + k) + 1] if '--' + k in A else d
@@ -118,7 +119,14 @@ for i, (x, y, h, r) in enumerate(((-4.6, 5.0, 12, .6), (-1.2, 7.0, 13, .65), (2.
 for x in range(-54, 55, 9): crown(KX + x + random.uniform(-2, 2), 52 + random.uniform(-4, 4), random.uniform(2, 6), random.uniform(6, 8), x)
 [mist(y, KX, (176, 212, 204), k) for y, k in ((6.2, .10), (8.5, .16), (11.5, .22), (17.5, .30), (21, .36), (28, .5), (46, .85))]
 BED = (KX + .12, -.75); bz = gz(*BED); BEDL = [blade(LEAFB, None) for _ in range(5)]; [lay(o, (BED[0] - .62 + .06 * i, BED[1] + .16 * (i - 2), bz + .07 + .012 * i), (1, .10 * (i - 2), .02), (0, -.05, 1), .52, 1.35, .05) for i, o in enumerate(BEDL)]; PILLOW = ball((BED[0] - .42, BED[1], bz + .13), (.15, .24, .075), MOSS, seg=24)
-use('chars'); BLANK = blade(M('blank', (150, 206, 92), .55, sss=.3), None)
+NU_, NV_ = 56, 34; LP_, LF_, LUV_ = drape.leaf_grid(1.25, .64, NU_, NV_); use('chars'); BLANK = add(drape.cloth_mesh('blank', LP_, LF_, LUV_, drape.leaf_mat('blank')), None)       # the leaf blanket: cloth, simulated by cloth9010.py
+CF_ = os.path.join(HERE, '9010.cloth.npz'); CLOTH = dict(np.load(CF_)) if os.path.exists(CF_) else None
+def apart(t):             # how far the fish must stay from the monkey so that they touch and never enter each other (worked out by cloth9010.py)
+    if CLOTH is None or 'apart' not in CLOTH: return V((0, 0, 0))
+    A_ = CLOTH['apart']; q = clamp(t * FPS, 0, len(A_) - 1); i = int(q); return V([float(v) for v in A_[i] + (A_[min(i + 1, len(A_) - 1)] - A_[i]) * (q - i)])
+def blanket(t=None):
+    if CLOTH is None: return
+    X = CLOTH['X']; q = 0 if t is None else clamp(t * FPS - float(CLOTH['f0']), 0, len(X) - 1); i = int(q); P = CLOTH['heap'] if t is None else X[i] + (X[min(i + 1, len(X) - 1)] - X[i]) * (q - i); BLANK.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); BLANK.data.update(); BLANK.scale = (1, 1, 1)
 
 # ------------------------------------------------------------------ under the water (x around 200)
 use('under'); UX = 200.0; bpy.ops.mesh.primitive_grid_add(size=1, x_subdivisions=60, y_subdivisions=60, location=(UX, 14, -2.0)); g = bpy.context.object; g.scale = (60, 44, 1); g.data.materials.append(SAND); add(g)
@@ -222,48 +230,55 @@ def s_brave(t):          # 4. he risks his life
 HX = .55
 def s_hang(t):           # 4b. he hangs from the branch by his tail, and catches it
     light('storm', 'river'); sea(t, 1.0, 0, (56, 112, 114)); junk(t, 1); a = W(4, 'נתלה') - .20; g = W(4, 'ותפס') + .16; dn = ease(seg(t, a, a + .55)); lf = ease(seg(t, g + .12, g + .8)); sw = .20 * math.sin((t - a) * 4.4) * (1 - .6 * lf) * math.exp(-.5 * (t - a)); oz = brz(HX) - .02 - .25 * dn + .22 * lf; o_ = V((HX + .9 * sw * .5, BY - .28, oz))
-    u = seg(t, g - .55, g); fx = lerp(HX + 1.0, HX, u); fz = lerp(-.5, .80, math.sin(u * 1.57)) if t < g else lerp(.80, 1.22, lf); fp = V((fx + (o_.x - HX) * (t >= g), BY - .62, fz)); th = math.sin((t - g) * 26) * pulse(t, g, E[4] + .6, .1); hs = hold(fp, 0, .13) if t > g - .10 else None
+    u = seg(t, g - .55, g); fx = lerp(HX + 1.0, HX, u); fz = lerp(-.5, .80, math.sin(u * 1.57)) if t < g else lerp(.80, 1.22, lf); fp = V((fx + (o_.x - HX) * (t >= g), BY - .62, fz)) + apart(t); th = math.sin((t - g) * 26) * pulse(t, g, E[4] + .6, .1); hs = hold(fp, 0, .13) if t > g - .10 else None
     r_ = seg(t, a + .3, g - .1); reach = [(fp.x - .30, BY - .62, 1.05 - .18 * r_), (fp.x + .30, BY - .62, 1.05 - .18 * r_)]; HH = hs or reach
     pose_monkey(MK, t, tuple(o_), yaw=math.pi, pitch=math.pi + .10, roll=sw, look=(0, .75), lid=0, brow=.6, mouth=.55 + .3 * bump(t, g), head=(0, -.45, 0), hands=(HH[1], HH[0]), feet=(('l', -.20, -.22, .20), ('l', .20, -.22, .20)), palms=((0, -.2, -1), (0, -.2, -1)), tail=tail_round(HX, 0), blinks=False)
-    pose_fish(FS, t, tuple(fp), yaw=lerp(-1.4, -.5, seg(t, g - .1, g + .2)) + .25 * th, pitch=lerp(-1.1, -.25, seg(t, g - .2, g + .1)), roll=.25 * th, curl=.7 * th, look=(0, .2), brow=.95, mouth=.9, lid=0, amp=.08, speed=18, grow=.95, blinks=False); splash(t, g - .42, (HX + .75, BY - .62, .0), 0, 26, 1.0, 1.0, .8, 1.3); splash(t, g + .02, (HX, BY - .62, .45), 30, 40, 1.4, 1.1, .9, 1.5)
+    pose_fish(FS, t, tuple(fp), yaw=lerp(-1.4, -1.2, seg(t, g - .1, g + .2)) + .25 * th, pitch=lerp(-1.1, -.25, seg(t, g - .2, g + .1)), roll=.25 * th, curl=.7 * th, look=(0, .2), brow=.95, mouth=.9, lid=0, amp=.08, speed=18, grow=.95, blinks=False); splash(t, g - .42, (HX + .75, BY - .62, .0), 0, 26, 1.0, 1.0, .8, 1.3); splash(t, g + .02, (HX, BY - .62, .45), 30, 40, 1.4, 1.1, .9, 1.5)
     rain(t, (0, -.8, 2.0), 3.8, 7.5, .40); rig_cam(t, a, [(0, 0, (HX, BY - .3, 1.95, 4.0, -.16, .0)), (a + .2, 1.1, (HX, BY - .4, 1.40, 3.2, .05, .02))], shake=.02 * bump(t, g, .5), fstop=8)
 def s_flap(t):           # 5. the fish jumps and thrashes in his hands
-    light('soft', 'river'); sea(t, .55, 0, (50, 122, 126)); a = L[5] - .15; x = -.15; j = W(5, 'קפץ'); h = W(5, 'והשתולל'); hop = math.sin(math.pi * seg(t, j - .05, j + .55)); th = math.sin(t * 25); al = pulse(t, a, E[5] + .5, .15); fp = V((x + .05 + .20 * math.sin(t * 5.1), BY - .62, 3.02 + .55 * hop + .08 * math.sin(t * 9))); yw = -1.1 + 1.1 * math.sin(t * 6.3); slap = max(0, math.sin(t * 12.6)) * seg(t, h, h + .2)
-    pose_fish(FS, t, tuple(fp), yaw=yw, pitch=-.35 + .5 * math.sin(t * 8), roll=.5 * math.sin(t * 7), curl=.95 * th * al, brow=.95, mouth=.55 + .45 * abs(math.sin(t * 9)), lid=0, look=(0, .2), amp=.05, speed=20, grow=.95, blinks=False); hh = hold(fp + V((0, 0, -.14 - .25 * hop)), 0, .17 + .10 * hop)
+    light('soft', 'river'); sea(t, .55, 0, (50, 122, 126)); a = L[5] - .15; x = -.15; j = W(5, 'קפץ'); h = W(5, 'והשתולל'); hop = math.sin(math.pi * seg(t, j - .05, j + .55)); th = math.sin(t * 25); al = pulse(t, a, E[5] + .5, .15); fp = V((x + .05 + .20 * math.sin(t * 5.1), BY - .62, 3.02 + .55 * hop + .08 * math.sin(t * 9))) + apart(t); yw = -1.45 + .55 * math.sin(t * 6.3); slap = max(0, math.sin(t * 12.6)) * seg(t, h, h + .2)
+    pose_fish(FS, t, tuple(fp), yaw=yw, pitch=-.35 + .5 * math.sin(t * 8), roll=.5 * math.sin(t * 7), curl=.95 * th * al, brow=.95, mouth=.55 + .45 * abs(math.sin(t * 9)), lid=0, look=(0, .2), amp=.05, speed=20, grow=.95, blinks=False); hh = hold(fp + V((0, 0, -.17 - .22 * hop)), 0, .17 + .10 * hop)
     on_branch(t, x, yaw=.05 + .12 * math.sin(t * 5), roll=.12 * math.sin(t * 6.3), look=(.5 * math.sin(t * 5.1), .45 * hop - .2), lid=.10 + .75 * (slap > .55), brow=.9, mouth=.45 + .3 * abs(math.sin(t * 7)), head=(.20 * math.sin(t * 6), -.20 * slap - .15 * hop, .16 * math.sin(t * 7)), hands=hh, palms=((.3, -.6, .7), (-.3, -.6, .7)), blinks=False)
     for k in range(6): T = a + .1 + k * .36; splash(t, T, (x + .1 * math.sin(k * 5), BY - .65, 3.1), 14 * k % 80, 12, 1.1, .8, .55, .8)
     rig_cam(t, a, [(0, 0, (x, BY - .2, 3.25, 2.75, .10, -.03)), (a, 2.0, (x, BY - .2, 3.22, 2.35, -.06, -.02))], shake=.006, fstop=5)
 def s_happy(t):          # 6. look how happy it is
-    light('soft', 'river'); sea(t, .45, 0, (50, 122, 126)); a = L[6] - .15; x = -.15; fp = V((x + .50, BY - .36, 3.26 + .02 * math.sin(t * 6))); sq = .5 + .5 * math.sin(t * 7); tw = math.sin(t * 21) * (.45 + .55 * pulse(t, W(6, 'שמח'), W(6, 'שמח') + .6))
+    light('soft', 'river'); sea(t, .45, 0, (50, 122, 126)); a = L[6] - .15; x = -.15; fp = V((x + .50, BY - .36, 3.26 + .02 * math.sin(t * 6))) + apart(t); sq = .5 + .5 * math.sin(t * 7); tw = math.sin(t * 21) * (.45 + .55 * pulse(t, W(6, 'שמח'), W(6, 'שמח') + .6))
     pose_fish(FS, t, tuple(fp), yaw=-.42 + .08 * tw, pitch=.06, roll=.10 * math.sin(t * 9), curl=.30 * tw, brow=1, sad=.4, mouth=.25 + .75 * abs(math.sin(t * 5.2)), lid=0, look=(.1, .25 + .3 * math.sin(t * 3)), amp=.05, speed=16, grow=.95, blinks=False); hh = [tuple(fp + V((-.14, -.20, -.24))), tuple(fp + V((.16, .02, -.12)))]
     on_branch(t, x, yaw=.02, roll=.05 * math.sin(t * 3.4), look=(0, .05), lid=.12, low=.45, brow=.45, mouth=.30 + .55 * say(t, 6), head=(-.05, 0, .22 + .03 * math.sin(t * 5)), hands=hh, palms=((1, -.2, .3), (-.3, -1, .3)))
     rig_cam(t, a, [(0, 0, (x + .20, BY - .2, 3.20, 2.3, .06, -.02)), (a, 2.2, (x + .22, BY - .3, 3.22, 1.95, .16, -.01))], fstop=4.5)
 def s_still(t):          # 7. and then the fish stops moving
-    light('soft', 'river'); sea(t, .35, 0, (50, 122, 126)); a = L[7] - .15; st = W(7, 'הפסיק'); q = ease(seg(t, st - .1, st + .7)); x = -.15; fp = V((x + .02, BY - .66, 2.98 - .03 * q)); tw = math.sin(t * 17) * (1 - q) * .5
+    light('soft', 'river'); sea(t, .35, 0, (50, 122, 126)); a = L[7] - .15; st = W(7, 'הפסיק'); q = ease(seg(t, st - .1, st + .7)); x = -.15; fp = V((x + .02, BY - .66, 2.98 - .03 * q)) + apart(t); tw = math.sin(t * 17) * (1 - q) * .5
     pose_fish(FS, t, tuple(fp), yaw=-1.45, pitch=.05 + .10 * q, roll=.35 + .45 * q, curl=.4 * tw + .22 * q, swim=1 - q, brow=.5, sad=.9, mouth=.55 * (1 - q) + .20, lid=lerp(.12, .66, q), low=.2 * q, look=(0, -.1), limp=q, pec=1 - q, grow=.95, blinks=False); hh = [tuple(fp + V((-.20, -.03, -.17))), tuple(fp + V((.20, -.03, -.17)))]
     on_branch(t, x, yaw=.05, pitch=.10, look=(0, -.65), lid=.10, brow=.55, sad=.25 * q, mouth=.10 * q, head=(.05, .20, .30 * q), hands=hh, palms=((.4, -1, .1), (-.4, -1, .1)))
     rig_cam(t, a, [(0, 0, (x, BY - .4, 3.18, 2.1, .06, .04)), (a, 2.2, (x, BY - .45, 3.12, 1.75, -.04, .08))], fstop=5)
 BX_, BY_ = BED
-def fish_bed(t, cover=1, **k): d = dict(yaw=-1.40, pitch=-.03, roll=.22, curl=.10, swim=0, limp=.7, lid=.62, low=.15, sad=.8, mouth=.22, pec=0, grow=.95, blinks=False, look=(0, 0)); d.update(k); pose_fish(FS, t, (BX_ + .0, BY_, bz + .30), **d); blade_at(BLANK, (BX_ + .58, BY_ - .04, bz + .40 + .30 * (1 - cover)), (-1, .02, .12 - .4 * (1 - cover)), (0, -.60, 1), .56 * min(1, cover * 3), .56 * min(1, cover * 3))
+def fish_bed(t, cover=True, **k):
+    d = dict(yaw=-1.40, pitch=-.03, roll=.22, curl=.10, swim=0, limp=.7, lid=.62, low=.15, sad=.8, mouth=.22, pec=0, grow=.95, blinks=False, look=(0, 0), flat=ease(seg(t, CUTS[10] + .25, CUTS[10] + .60))); d.update(k); pose_fish(FS, t, (BX_ + .0, BY_, bz + .30), **d)
+    if cover: blanket(t)
+PAT_ = (BX_ + .20, BY_ + .13, bz + .50)        # where his hand rests on the covered fish
+GX = (BX_ - .02, BX_ + .34)
+def grips(t):            # where his hands hold the far edge of the leaf, while he lays it over the fish
+    a = CUTS[10]; k = ease(seg(t, a + .15, a + 1.0)); return [(x, BY_ + .44 + .03 * k, bz + lerp(.66, .20, k)) for x in GX]
 def s_sleep(t):          # 8. it must be tired, he thinks; at last it rests
-    light('soft', 'bank'); sea(t, .10, KX, (46, 128, 134)); a = L[8] - .15; cv = ease(seg(t, a + .5, a + 1.3)); s2 = W(8, 'סוף') - .1; sh = ease(seg(t, s2 + .05, s2 + .4)); fish_bed(t, max(.01, cv)); mx_, my_ = BX_ - .15, BY_ + .72; hz_ = gz(mx_, my_)
-    lh = (BX_ + .26 - .10 * cv, BY_ + .14, bz + .56 + .22 * (1 - cv)); pat = .05 * abs(math.sin(t * 5)) * cv * (1 - sh)
-    pose_monkey(MK, t, (mx_, my_, hz_), sit=1, yaw=-.05, pitch=.10 + .08 * (1 - sh), look=(.1, lerp(-.75, .05, sh)), lid=.20 + .15 * sh, low=.35, brow=.45, mouth=.05 + .25 * say(t, 8, (0, 3)) * (1 - sh), head=(-.05, lerp(.24, .02, sh), .12), hands=(('l', lerp(-.32, -.03, sh), -.52, lerp(.40, .60, sh)), (lh[0], lh[1], lh[2] + pat)), point=(1 if sh > .2 else 0, 0), palms=((0, 0, 1) if sh > .2 else (0, -1, -.2), (0, -1, -.25)))
+    light('soft', 'bank'); sea(t, .10, KX, (46, 128, 134)); a = CUTS[10]; s2 = W(8, 'סוף') - .1; sh = ease(seg(t, s2 + .05, s2 + .4)); fish_bed(t); mx_, my_ = BX_ + .10, BY_ + .86; hz_ = gz(mx_, my_)
+    g = grips(t); q = ease(seg(t, a + 1.02, a + 1.40)); pat = .055 * abs(math.sin((t - a - 1.4) * 5)) * (t > a + 1.4) * (1 - sh); mixp = lambda u, v, k: tuple(lerp(i, j, k) for i, j in zip(u, v))
+    hr = mixp((g[1][0], g[1][1] + .05, g[1][2] + .02), PAT_, q); hr = (hr[0], hr[1], hr[2] + pat + .16 * math.sin(math.pi * q)); rest = (mx_ - .30, my_ - .42, hz_ + .42); hl = mixp((g[0][0], g[0][1] + .05, g[0][2] + .02), rest, q); fing = V((mx_ - .03, my_ - .52, hz_ + .60)); hl = mixp(hl, fing, sh)
+    pose_monkey(MK, t, (mx_, my_, hz_), sit=1, yaw=-.05, pitch=.04 + .06 * q, look=(-.1 * (1 - sh), lerp(-.75, .05, sh)), lid=.20 + .15 * sh, low=.35, brow=.45, mouth=.05 + .25 * say(t, 8, (0, 3)) * (1 - sh), head=(-.05, lerp(.12 + .10 * q, .02, sh), .12 * q), hands=(hl, hr), point=(1 if sh > .2 else 0, 0), palms=((0, 0, 1) if sh > .2 else (0, -1, -.2), (0, -1, -.25)))
     rig_cam(t, a, [(0, 0, (BX_ + .02, BY_ + .2, bz + .70, 2.75, .12, .16)), (a, 3.4, (BX_, BY_ + .2, bz + .74, 2.25, -.06, .10))], fstop=4.5)
 def s_turtle(t):         # 9. an old turtle sees it all, and shouts
     light('soft', 'bank'); sea(t, .08, KX, (46, 128, 134)); a = L[9] - .15; see = W(9, 'ראה') - .1; q = W(9, 'וצעק') - .1; sh = W(9, 'מהר') - .1; w = ease(seg(t, a, see)); u = ease(seg(t, q, q + .4)); x = lerp(KX - 2.95, KX - 2.15, w) + .30 * u; y = -.25 - .25 * u; bk = say(t, 9, (5, None)); j = bump(t, see + .05, .3)
     pose_turtle(TU, t, (x, y, gz(x, y) + .16 * j), yaw=lerp(.95, .62, u), look=(-.25, -.05), lid=lerp(.34, 0, ease(seg(t, see, see + .2))), low=.1 * (1 - u), brow=.2 + .8 * ease(seg(t, see, see + .2)), mouth=max(.35 * pulse(t, see, q), .95 * bk), neck=(0, .10 + .16 * u, .05 + .16 * u + .04 * bk), head=(.05, -.10 * u, .05 * math.sin(t * 9) * bk), step=1 - w if t < see else .0, dist=x, paws=(0, .75 * u + .15 * math.sin(t * 11) * u))
-    fish_bed(t, 1); mx_, my_ = BX_ + .25, BY_ + .72; tn = ease(seg(t, sh - .1, sh + .25)); pose_monkey(MK, t, (mx_, my_, gz(mx_, my_)), sit=1, yaw=-.45 * tn, look=(.6 * tn, lerp(-.6, .05, tn)), lid=lerp(.25, .02, tn), brow=.3 + .5 * tn, mouth=.12 * tn, head=(.35 * tn, .15 * (1 - tn), .05), squash=-.4 * bump(t, sh, .3), hands=(None, (BX_ + .26, BY_ + .14, bz + .56)), palms=(None, (0, -1, -.25)))
+    fish_bed(t, 1); mx_, my_ = BX_ + .25, BY_ + .72; tn = ease(seg(t, sh - .1, sh + .25)); pose_monkey(MK, t, (mx_, my_, gz(mx_, my_)), sit=1, yaw=-.45 * tn, look=(.6 * tn, lerp(-.6, .05, tn)), lid=lerp(.25, .02, tn), brow=.3 + .5 * tn, mouth=.12 * tn, head=(.35 * tn, .15 * (1 - tn), .05), squash=-.4 * bump(t, sh, .3), hands=(None, PAT_), palms=(None, (0, -1, -.25)))
     rig_cam(t, a, [(0, 0, (KX - 2.0, .1, .98, 2.45, .06, .10)), (q - .1, .7, (KX - 1.02, -.1, .98, 3.45, -.04, .10))], fstop=9)
 def s_what(t):           # 10. to the water? but that is where I saved it from
     light('soft', 'bank'); sea(t, .08, KX, (46, 128, 134)); a = L[10] - .15; b = W(10, 'אבל') - .1; p = ease(seg(t, b, b + .3)); bk = say(t, 10); mx_, my_ = BX_ + .25, BY_ + .72; fish_bed(t, 1); wv = .10 * math.sin(t * 10) * p
     pose_monkey(MK, t, (mx_, my_, gz(mx_, my_)), sit=1, yaw=lerp(-.35, .02, p), look=(lerp(.5, -.15, p), .05), lid=.02, brow=lerp(.95, -.35, p), mouth=.9 * bk, head=(lerp(.25, -.08, p), -.05, .14 * math.sin(t * 3)), hands=(('l', -.42, -.36, .46 + .06 * math.sin(t * 9)), ('l', lerp(.40, .80, p), lerp(-.36, -.20, p), lerp(.46, .60, p) + wv)), point=(0, p), palms=((-.4, -.8, .4), (lerp(.4, 1, p), -.5 * (1 - p), .3 * (1 - p)))); pose_turtle(TU, t, (KX - 1.75, -.45, gz(KX - 1.75, -.45)), yaw=.75, look=(-.3, .1), brow=.7, neck=(0, .1, .1), lid=.05)
     rig_cam(t, a, [(0, 0, (mx_ + .02, my_ - .1, bz + 1.0, 2.5, -.10, .03)), (b, .8, (mx_ + .22, my_ - .1, bz + .92, 2.7, .06, .05))], fstop=6)
-EDGE = KX + 1.75
+EDGE = KX + 1.75; OFF_ = (1.44, 1.51, 1.53, 1.34, 1.27)      # how far behind the fish the turtle walks, so that his head touches it and never enters it
 def s_push(t):           # 11. the turtle pushes it back into the river
     light('soft', 'bank'); T = W(11, 'לנהר') + .12; RINGS[:] = [(T, EDGE + .25, -.75, 1.6)]; sea(t, .08, KX, (46, 128, 134)); a = L[11] - .15; p0 = W(11, 'דחף') - .08; k = seg(t, p0, T - .18) ** 1.3; fly = seg(t, T - .24, T); x = lerp(BX_ + .05, KX + 1.18, k); x = lerp(x, EDGE + .25, fly); z = max(gz(min(x, KX + 1.2), -.75), .30) + .27 + .30 * math.sin(math.pi * fly) * (fly > 0) - .75 * fly ** 2
     if t < T + .1: pose_fish(FS, t, (x, -.75, z), yaw=-1.52, pitch=-.04 + .6 * fly, roll=.22 * (1 - fly), curl=.14, swim=0, limp=.9, lid=.74, low=.15, sad=.8, mouth=.18, pec=0, grow=.95, blinks=False)
-    BLANK.scale = (0, 0, 0) if k > 0 else BLANK.scale; tx = lerp(KX - 1.75, KX - 1.40, seg(t, a, p0)); tx = max(tx, lerp(BX_ + .05, KX + 1.18, k) - 1.36) if t > p0 else tx; blade_at(BLANK, (KX - .6 + .4 * k, -1.35, bz + .06), (-1, -.3, .12), (0, -.2, 1), .5, .6)
+    off = float(np.interp(t - p0, (0, .2, .9, 1.12, 1.4), OFF_)); tx = lerp(BX_ + .05, KX + 1.18, k) - off if t > p0 else lerp(KX - 1.75, BX_ + .05 - OFF_[0], seg(t, a, p0)); blanket()
     pose_turtle(TU, t, (tx, -.72, gz(tx, -.72)), yaw=1.50, pitch=.03 * math.sin(t * 20) * (k > 0) * (k < 1), look=(-.1, .05), brow=-.7, lid=.12 + .25 * (0 < k < 1), sad=0, neck=(0, .06, -.16), step=1 if t < T - .1 else 0, dist=tx * 1.6, head=(0, .10, 0))
     mx_, my_ = BX_ + .1, BY_ + 1.05; sh = ease(seg(t, p0, p0 + .3)); pose_monkey(MK, t, (mx_, my_, gz(mx_, my_)), yaw=.35 * k + .1, look=(-.5 * k, -.4), lid=0, brow=1, mouth=.75 * sh, hands=(('l', -.24, -.34, 1.06), ('l', .24, -.34, 1.06)), palms=((.2, .1, 1), (-.2, .1, 1)), head=(-.35 * k, .10, 0), squash=-.5 * bump(t, p0, .3)); splash(t, T, (EDGE + .25, -.75, 0), 0, 60, 1.5, 1.15, 1.0, 1.7)
     rig_cam(t, a, [(0, 0, (KX - .30, -.5, .88, 3.2, -.10, .13)), (p0, 1.1, (KX + .95, -.5, .75, 3.4, .10, .15))], shake=.012 * bump(t, T, .4), fstop=9)

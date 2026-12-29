@@ -65,3 +65,8 @@ Michael wants explainers in the spirit of @_meetkeanu (2.9M views on "why can yo
 the camera goes INSIDE the material, one surprise, no character before the end. Own scripts, designs and twists, never his. `story9101.py`: paper as 15,500 fibres
 (hair_curves, colours per point: ink soaks, heat glows, a crater is cut by radius 0), tools by `lathe`/`rbox`, masks for writing. `dub_lines.py` cuts one take into lines with
 breaths and writes voice.json. Next: 9102 square root as chocolate (script ready), then paper cuts, fries, mosquito, dividing by zero. One at a time, after his approval.
+
+## Natural contact in the 3D films (Michael, 29.12)
+
+- Nothing passes through anything. Soft things are cloth: `explainers/blender/drape.py` (simulated once by a small script per story, e.g. `cloth9010.py`, saved per frame in an npz that every render machine reads).
+- Bodies that touch: `cloth9010.py` also works out, per frame, how far one body must stay from the other (`apart(t)`), and `OFF_` how far behind the fish the turtle walks. Measure the gap in every scene of a new story before rendering.

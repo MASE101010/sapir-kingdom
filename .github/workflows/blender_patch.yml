@@ -1,5 +1,5 @@
 name: blender_patch
-# Renders frames a..b of a story again on 12 machines, lays them over the frames of an earlier blender run, and commits the silent mp4.
+# Renders frames a..b of a story again on 20 machines, lays them over the frames of an earlier blender run, and commits the silent mp4.
 on:
   workflow_dispatch:
     inputs:
@@ -14,14 +14,14 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 200
-    strategy: { fail-fast: false, matrix: { m: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    strategy: { fail-fast: false, matrix: { m: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1
       - run: pip install -q bpy
-      - run: timeout 180m python explainers/blender/story${{ inputs.id }}.py -- --list $(seq -s, $((${{ inputs.a }} + ${{ matrix.m }})) 12 ${{ inputs.b }}) --out frames --samples ${{ inputs.samples }} --pct 100 | grep -v "^Fra\|Saved\|Time:" || true
+      - run: timeout 180m python explainers/blender/story${{ inputs.id }}.py -- --list $(seq -s, $((${{ inputs.a }} + ${{ matrix.m }})) 20 ${{ inputs.b }}) --out frames --samples ${{ inputs.samples }} --pct 100 | grep -v "^Fra\|Saved\|Time:" || true
       - run: ls frames
       - uses: actions/upload-artifact@v4
         with: { name: 'patch-${{ matrix.m }}', path: frames, retention-days: 2 }

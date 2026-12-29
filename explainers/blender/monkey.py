@@ -45,6 +45,7 @@ def make_monkey(name='mk', main=(150, 90, 50), dark=(104, 60, 36), skin=(244, 18
     for i, l in enumerate(c['limb']):
         q_ = .070 if i < 2 else .090; e = empty((0, 0, 0), r); l[2].parent = e; dn = down(name + 'j%d' % i, e, (0, 0, 0), (q_,) * 3, hair, 2600, .036, lambda d: d[:, 2] > -2, seed=7 + i); c['limb'][i] = (l[0], l[1], e, *l[3:])
     c['puff'] = [ball((s * .175, -.30, .13), .1, K, h, seg=28) for s in (-1, 1)]
+    c['cuff'] = [ball((0, 0, 0), (.0575 if i < 2 else .0675), F, r, seg=18) for i in range(4)]          # closes the end of the sleeve of fur at the wrist
     for i, l in enumerate(c['limb']): l[3].scale = ((-1 if i % 2 else 1), 1, 1)
     c['tail'] = spline([(0, .2 + .1 * i, .4) for i in range(12)], [.052 - .0018 * i for i in range(11)] + [.012], F, r); return c
 def pose_monkey(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.06, low=0, brow=0, mouth=0, sad=0, head=(0, 0, 0), hands=(None, None), feet=(None, None), fist=(0, 0), point=(0, 0), sit=0, squash=0, step=0, dist=0, tear=0, ph=0, blinks=True, hang=0, tail=None, grow=1, palms=(None, None), puff=0):
@@ -65,7 +66,7 @@ def pose_monkey(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, look=(0, 0), lid=.0
         d = g - so; L = d.length; mx = .64 if arm else .44; big = .98 if arm else .66
         if L > big: g = so + d * (big / L); d = g - so; L = big
         mx = max(mx, L)
-        bend = math.sqrt(max(0, (mx / 2) ** 2 - (L / 2) ** 2)); w = V((sd * .75, .25, -.75)) if arm else V((sd * .35, -1, .55)); w = (w - d * (w.dot(d) / max(d.length_squared, 1e-6))).normalized(); mid = so + (g - so) / 2 + w * bend; stick(a1, so, mid); stick(a2, mid, g); el.location = mid; pw.location = g; pw.rotation_mode = 'QUATERNION'
+        bend = math.sqrt(max(0, (mx / 2) ** 2 - (L / 2) ** 2)); w = V((sd * .75, .25, -.75)) if arm else V((sd * .35, -1, .55)); w = (w - d * (w.dot(d) / max(d.length_squared, 1e-6))).normalized(); mid = so + (g - so) / 2 + w * bend; stick(a1, so, mid); stick(a2, mid, g); el.location = mid; pw.location = g; c['cuff'][i].location = g + (mid - g).normalized() * .046; pw.rotation_mode = 'QUATERNION'
         if arm:
             f = (inv.to_3x3() @ V(palms[i])).normalized() if palms[i] else (g - mid).normalized(); pw.rotation_quaternion = (-f).to_track_quat('Y', 'Z'); k = fist[i]; po = point[i]
             for n_, (e, e2) in enumerate(fg): kk = 0 if po and n_ == (1 if i == 0 else 2) else max(k, po); e.rotation_euler = (1.25 * kk + .12, 0, 0); e2.rotation_euler = (1.45 * kk + .15, 0, 0)
@@ -98,7 +99,7 @@ def make_fish(name='fs', main=(255, 134, 34), light=(255, 226, 150), fincol=(255
     h = c['head'] = empty((0, -.27, .035), r); c['eyes'] = [eye(empty((0, 0, 0), h), (s * .098, -.02, .055), .078, LD, s * .85, M(name + 'br', (150, 62, 20), .7)) for s in (-1, 1)]
     for s in (-1, 1): ball((s * .115, .015, -.045), (.012, .035, .024), m['BLUSH'], h, seg=14)
     LP = M(name + 'lip', (255, 120, 90), .4, sss=.4); c['lip'] = torus((0, -.178, -.028), .040, .017, LP, h, rot=(math.pi / 2, 0, 0)); c['mo'] = ball((0, -.176, -.028), (.036, .016, .036), m['MOUTH'], h, seg=20); return c
-def pose_fish(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, swim=1, amp=.11, speed=9, curl=0, look=(0, 0), lid=.04, low=0, brow=0, sad=0, mouth=.35, pec=.5, limp=0, squash=0, grow=1, blinks=True, ph=0, pale=0):
+def pose_fish(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, swim=1, amp=.11, speed=9, curl=0, look=(0, 0), lid=.04, low=0, brow=0, sad=0, mouth=.35, pec=.5, limp=0, squash=0, grow=1, blinks=True, ph=0, pale=0, flat=0):
     """swim: 0..1 how much the wave runs through it; curl: the whole body bent to one side (thrashing). limp: fins hang down."""
     r = c['root']; s = c['scale'] * grow; r.location = pos; r.rotation_mode = 'XYZ'; r.rotation_euler = (pitch, roll, yaw); r.scale = (s * (1 + .1 * squash), s * (1 - .06 * squash), s * (1 + .1 * squash)); f = lambda y: (amp * swim * math.sin(t * speed + ph - (y + .45) * 4.2) * (.10 + max(0, y + .45) ** 1.5 * 1.15), 0)[0] + curl * ((y + .1) ** 2 * .95 - .02) * (1 if y > -.1 else .55)
     P = c['V'].copy(); n = c['n']; ys = [p[0] - .45 for p in c['prof']]; X = np.array([f(y) for y in ys], np.float32); D = np.array([(f(y + .01) - f(y - .01)) / .02 for y in ys], np.float32); X, D = np.repeat(X, n), np.repeat(D, n); co = np.cos(np.arctan(D)); si = np.sin(np.arctan(D)); x0 = P[:, 0].copy(); P[:, 0] = X + x0 * co; P[:, 1] -= x0 * si; c['skin'].data.vertices.foreach_set('co', P.ravel()); c['skin'].data.update()
@@ -106,7 +107,7 @@ def pose_fish(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, swim=1, amp=.11, spee
     for i, e in enumerate(c['eyes']): sd = -1 if i == 0 else 1; set_eye(e, sd, look, close, low, brow); e['b'].rotation_euler = (0, sd * (brow * .4 + .55 * sad), 0); brows(e, .55, .92)
     k = .55 + .75 * mouth; c['lip'].scale = (k, k * (.75 + .45 * mouth), 1); c['mo'].scale = (.036 * k, .016, .036 * k * (.75 + .45 * mouth)); sg = lambda i: -1 if i == 0 else 1
     def tail(u, v): y = .50 + u * (.30 - .10 * (1 - abs(2 * v - 1)) * u * 1.4); w = (v - .5) * 2; return (f(.50 + u * .24) + .05 * u * math.sin(t * speed + ph - 3.6 - u * 1.4 + w) * swim, y, w * (.050 + .24 * u ** .8) - .10 * limp * u)
-    def dors(u, v): y = -.16 + u * .50; return (f(y) + .02 * v * math.sin(t * 5 + u * 6) + .10 * limp * v, y + .10 * v, lerp(.18, .10, u) * (1 - .15 * u) + v * .15 * math.sin(math.pi * min(1, .12 + u * .80)) ** .7 * (1 - .55 * limp))
+    def dors(u, v): y = -.16 + u * .50; return (f(y) + .02 * v * math.sin(t * 5 + u * 6) * (1 - flat) + .10 * limp * v * (1 - flat), y + .10 * v, lerp(.18, .10, u) * (1 - .15 * u) - .03 * flat + v * .15 * math.sin(math.pi * min(1, .12 + u * .80)) ** .7 * (1 - .55 * limp) * (1 - flat))
     def anal(u, v): y = .10 + u * .24; return (f(y) + .02 * v * math.sin(t * 5 + u * 5), y + .09 * v, -lerp(.19, .09, u) - v * .10 * math.sin(math.pi * (.15 + u * .75)))
     set_fin(c['tail'], tail); set_fin(c['dors'], dors); set_fin(c['anal'], anal)
     for i, o in enumerate(c['pec']):
