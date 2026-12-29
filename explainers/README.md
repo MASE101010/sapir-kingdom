@@ -35,7 +35,6 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
   phonemes against the correct reading of every word, and measure the stress (loudness and pitch of each syllable)
   for words that have two readings.
 - אבקה is אַבְקָה (avka); it came out "avaka" from a wrong nikud of ours. Michael had the word removed.
-- מטה (down): the model stresses the last syllable (maTA) with מַטָּה, מַטָה, מטה and לְמַטָּה alike. מַאטָה gives MAta.
 - Replace only the lines that came out wrong: generate them again, cut at the real pauses (energy, not the
   speech-to-text times, which start early), keep the take's own breaths.
 - 23.12, the fable: MICHA dropped the dagesh in some words: קוֹבְּרָה came out kovra (write COBRA), מִכְּאֵב came out mikhev
@@ -55,7 +54,7 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
 - 24.12: before every ElevenLabs generation check that Language says Hebrew: another chat had left it on English, and "דלי" came out "beli",
   "יצא" came out "yatse". Put it back as found afterwards. The history holds other chats' items too (dub.yml looks 200 back).
 - 24.12: דְּלִי with a dagesh came out "deli". Write דלי plain or דְלִי, and בַּדְלִי (no dagesh in the ד): "dli", "badli". Latin letters (DLI) are spelled out as "di-el".
-- 25.12: למטה and למעלה are written PLAIN, with no nikud and no added א. Tested 8 and 6 spellings in two takes: only plain למטה gave leMAta; every nikud and לְמַאטָה moved the stress to the end (lemaTA, Michael heard it as wrong). Plain למעלה gave leMAla in both takes. Check the stress each time: MA must be higher and louder than the last vowel.
+- למטה and למעלה are written in plain regular spelling, with no nikud (Michael, 29.12).
 - 25.12: no fades or dissolves between scenes, straight cuts (FADE = 0 in every new story file).
 
 - 25.12 (9008): import `fast` right after `rig` in a new story: shapes without bpy.ops (2,200 objects in 3 s instead of 5 minutes). Coplanar faces render black: always offset by a few mm. Dub: ענתה came out onta (write עַנְתָה), תִּבְחֲרוּ came out tivxeru (write תִּבְחָארוּ), מעודדות lost its m (write מְעוֹדֵדוֹת). Never edit tracked files while out/get.sh runs: its pull fails.

@@ -94,7 +94,7 @@ with `[excited]` and no other tags). In the text sent to ElevenLabs every name i
 Ido, Elad, Nevo, MPT...), never in Hebrew: the model reads Hebrew names wrong ("ואיתי" came out "veiti"). Captions show
 them in Hebrew through the episode's `say` map ({ "Itay": "איתי" }). A Hebrew word the model can read two ways gets nikud
 (מסלול הַמְרָאָה, not המראה, which came out "hamare"; also כֶּלֶא, מַפְתֵּחַ); captions drop the nikud. Loanwords and slang need it
-most: on day 24 "קַלָּאס" (hopscotch) came out "calas" instead of "klas" (write קְלָאס); the word סופר (supermarket) is always written SUPER in English letters ("ל-SUPER", "ה-SUPER", say map { "SUPER": "סופר" }), since in Hebrew it came out "sofer" (Michael, 26.11); שלילה (that at night) came out "shelila": write שֶׁלַּיְלָה, and לַיְלָה always with nikud (29.12); הרימה (she lifted) came out with the stress on the end ("herimaa"): it is he-RI-ma, write הֵרִי-מָה and check on a spectrogram that the pitch peaks on "ri" (29.12); before generating, read every line
+most: on day 24 "קַלָּאס" (hopscotch) came out "calas" instead of "klas" (write קְלָאס); the word סופר (supermarket) is always written SUPER in English letters ("ל-SUPER", "ה-SUPER", say map { "SUPER": "סופר" }), since in Hebrew it came out "sofer" (Michael, 26.11); שלילה (that at night) came out "shelila": write שֶׁלַּיְלָה, and לַיְלָה always with nikud (29.12); למטה and למעלה are written in plain regular spelling, no nikud (29.12); הרימה (she lifted) came out with the stress on the end ("herimaa"): it is he-RI-ma, write הֵרִי-מָה and check on a spectrogram that the pitch peaks on "ri" (29.12); before generating, read every line
 as the model would and add nikud to anything it could read another way. So: write `site/episodes/dayN.json`, send him the lines to approve, and stop. When
 his mp3 comes back, `node reel/own-voice.mjs --day N --mp3 <file>` lines it up (pauses → phrases → words) and writes
 `dayN.mp3` and `dayN.voice.json` with `own: true`; commit the mp3 with `git add -f`. `reel/voice.mjs` then keeps it.
@@ -191,6 +191,8 @@ the camera eases into it over `ease` seconds (1.6) and turns `orbit` degrees a s
 - `.github/workflows/` deploy, ingest, publish, token (refreshes the Instagram token weekly).
 
 ## Which engine for which video (Michael, 27.12)
+
+In the 3D films things touch with natural physics: anything soft (a blanket, a leaf, a cloth) is a simulated mesh that drapes over what is under it (`explainers/blender/drape.py`), nothing cuts through a body, nothing soft is stiff (Michael, 29.12).
 
 Only the fables are 3D (Blender). Tricks, tips and explainers are made in the regular engine (`explainers/scenes`, no Blender). 9101 and 9102 were the exceptions.
 
