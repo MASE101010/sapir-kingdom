@@ -36,7 +36,7 @@ jobs:
         with: { path: patch, pattern: 'patch-*', merge-multiple: true }
       - run: |
           cp -f patch/* frames/; rm -rf patch; n=$(ls frames | wc -l); echo "$n frames"; test $n = ${{ inputs.total }}
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          command -v ffmpeg || { pip install -q --break-system-packages imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg; }   # from PyPI: the apt mirror hung here twice
           ffmpeg -y -loglevel error -framerate 24 -start_number 0 -i frames/f%05d.jpg -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p explainers/blender/${{ inputs.id }}.silent.mp4
           rm -rf frames
           git config user.name kingdom-bot && git config user.email bot@users.noreply.github.com

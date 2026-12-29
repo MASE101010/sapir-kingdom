@@ -12,7 +12,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: patch, pattern: 'patch-*', merge-multiple: true, run-id: "${{ inputs.patch_run }}", github-token: "${{ github.token }}" }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          command -v ffmpeg || { pip install -q --break-system-packages imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg; }   # from PyPI: the apt mirror hung here twice
           f=explainers/blender/${{ inputs.id }}.silent.mp4; mkdir all; ffmpeg -loglevel error -i $f -start_number 0 -qscale:v 1 -qmin 1 all/f%05d.jpg; n=$(ls all | wc -l); cp -f patch/*.jpg all/; test $n = $(ls all | wc -l)
           ffmpeg -y -loglevel error -framerate 24 -start_number 0 -i all/f%05d.jpg -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p new.mp4 && mv new.mp4 $f; rm -rf all patch
           git config user.name kingdom-bot && git config user.email bot@users.noreply.github.com
