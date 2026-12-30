@@ -66,6 +66,8 @@ the camera goes INSIDE the material, one surprise, no character before the end. 
 (hair_curves, colours per point: ink soaks, heat glows, a crater is cut by radius 0), tools by `lathe`/`rbox`, masks for writing. `dub_lines.py` cuts one take into lines with
 breaths and writes voice.json. Next: 9102 square root as chocolate (script ready), then paper cuts, fries, mosquito, dividing by zero. One at a time, after his approval.
 
+The laws of mesh, contact, motion and world for every 3D film: `explainers/blender/RULES.md` (30.12). Read them before a new fable, and run `inspect3d.py` before every render.
+
 ## Natural contact in the 3D films (Michael, 29.12)
 
 - Nothing passes through anything. Soft things are cloth: `explainers/blender/drape.py` (simulated once by a small script per story, e.g. `cloth9010.py`, saved per frame in an npz that every render machine reads).

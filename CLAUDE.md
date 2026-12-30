@@ -192,7 +192,7 @@ the camera eases into it over `ease` seconds (1.6) and turns `orbit` degrees a s
 
 ## Which engine for which video (Michael, 27.12)
 
-In the 3D films things touch with natural physics: anything soft (a blanket, a leaf, a cloth) is a simulated mesh that drapes over what is under it (`explainers/blender/drape.py`), nothing cuts through a body, nothing soft is stiff (Michael, 29.12).
+Before any fable read `explainers/blender/RULES.md`, and run `explainers/blender/inspect3d.py` before the render (30.12). In the 3D films things touch with natural physics: anything soft (a blanket, a leaf, a cloth) is a simulated mesh that drapes over what is under it (`explainers/blender/drape.py`), nothing cuts through a body, nothing soft is stiff (Michael, 29.12).
 
 Only the fables are 3D (Blender). Tricks, tips and explainers are made in the regular engine (`explainers/scenes`, no Blender). 9101 and 9102 were the exceptions.
 
