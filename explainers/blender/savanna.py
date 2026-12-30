@@ -49,6 +49,9 @@ def build():
         if R_.random() < k * 1.15 or R_.random() > .35 + .75 * clump: continue
         pts.append((x, y, ground(x, y) - .015)); L.append((.10 + .20 * clump) * (1 - .6 * k) * (1 if y > -2 else .75))
     grass('grass', pts, L, ((176, 168, 70), (140, 152, 62), (206, 184, 96), (112, 138, 58)))
+    q2 = random.Random(8); p2 = []                                          # the near left corner, seen when the camera stands there
+    while len(p2) < 26000: x, y = q2.uniform(-11, -3.2), q2.uniform(-12, -3.4); p2.append((x, y, ground(x, y) - .015)) if abs(x) > max(2.6, 4.5 + y * .55) + 1.2 else None
+    grass('grass2', p2, [.10 + .20 * (.5 + .5 * math.sin(p[0] * 2.1 + math.sin(p[1] * 1.7) * 2) * math.cos(p[1] * 1.9 + p[0])) for p in p2], ((176, 168, 70), (140, 152, 62), (206, 184, 96), (112, 138, 58)), seed=9)
     ST = M('stone', (150, 134, 118), .9); [rock(x, y, s, ST, i) for i, (x, y, s) in enumerate(((-2.9, 1.9, .42), (-3.3, 2.4, .25), (4.6, 2.6, .55), (5.2, 3.3, .32), (-1.9, -2.6, .12), (3.3, -2.2, .16), (3.6, -2.3, .09), (-6.5, 7, .9), (-.4, 1.9, .10), (2.8, 1.0, .08), (.2, -2.2, .06)))]
     bark = M('bark', (112, 84, 64), .95); leafp = []
     for i, (x, y, h) in enumerate(((-4.2, 9, 6.4), (6.2, 15, 7.0), (-9, 22, 7.5), (1.2, 32, 8), (13, 30, 8), (-17, 38, 9), (22, 46, 9), (-5, 52, 9))): leafp += acacia(x, y, h, i + 2, bark, None)
