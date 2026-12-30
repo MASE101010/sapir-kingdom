@@ -84,6 +84,11 @@
    "day": 9010,
    "at": "2027-01-05T15:00:00Z",
    "about": "משל: הקוף והדג"
+  },
+  {
+   "day": 9011,
+   "at": "2027-01-06T15:00:00Z",
+   "about": "משל: הפיל והחבל"
   }
  ],
  "web": "22.12: the built-in browser is not signed in to Instagram (the profile opens with the sign up dialog), so sharing a trial to everyone could not be tried on the site. Until Michael signs in there, only remind him to tap 'שיתוף עם כולם' in the app."
