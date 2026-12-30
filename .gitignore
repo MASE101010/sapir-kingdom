@@ -6,3 +6,4 @@ site/episodes/*.mp3
 .wrangler/
 node_modules
 explainers/pixel/__pycache__/
+explainers/blender/__pycache__/
