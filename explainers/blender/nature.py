@@ -39,14 +39,16 @@ def breath(t, hz=.28, ph=0): u = (t * hz + ph) % 1; return (math.sin(math.pi * u
 def wind(x, t, k=1.0): return k * (.55 + .45 * math.sin(t * .7 - x * .35)) * (1 + .35 * math.sin(t * 2.3 - x * 1.1) + .15 * math.sin(t * 5.1 - x * 2.7))   # one wind for all the plants: it passes from one to the next
 class Line:
     """a rope or a string: points held at a length, heavy, lying on the ground. Simulate once, save."""
-    def __init__(s, P, r=.02, g=-9.8, damp=1.0, bend=.15): s.x = np.array(P, float); s.v = s.x * 0; s.L = np.linalg.norm(np.diff(s.x, axis=0), axis=1); s.r = r; s.g = g; s.d = damp; s.b = bend
-    def step(s, dt, a=None, b=None, ground=None, mu=.7, it=30):
-        x0 = s.x.copy(); s.v[:, 2] += s.g * dt; s.v *= math.exp(-s.d * dt); x = s.x + s.v * dt; w = np.ones(len(x))
+    def __init__(s, P, r=.02, g=-9.8, damp=1.0, bend=.15, endw=1.0): s.ew = endw; s.x = np.array(P, float); s.v = s.x * 0; s.L = np.linalg.norm(np.diff(s.x, axis=0), axis=1); s.r = r; s.g = g; s.d = damp; s.b = bend
+    def step(s, dt, a=None, b=None, ground=None, mu=.7, it=30, posts=()):
+        x0 = s.x.copy(); s.v[:, 2] += s.g * dt; s.v *= math.exp(-s.d * dt); x = s.x + s.v * dt; w = np.ones(len(x)); w[-1] = s.ew
         for k, p in ((0, a), (-1, b)):
             if p is not None: x[k] = p; w[k] = 0
         for _ in range(it):
             for q in (0, 1): i = np.arange(q, len(x) - 1, 2); d = x[i + 1] - x[i]; l = np.linalg.norm(d, axis=1); W = np.maximum(w[i] + w[i + 1], 1e-9); c = ((l - s.L[i]) / l / W)[:, None] * d; x[i] += w[i][:, None] * c; x[i + 1] -= w[i + 1][:, None] * c
         m = (x[:-2] + x[2:]) / 2 - x[1:-1]; x[1:-1] += (w[1:-1] * s.b * .1)[:, None] * m
+        for px, py, pr, ph in posts:                                    # legs, trunks of trees: the rope goes round them
+            d = x[:, :2] - (px, py); l = np.linalg.norm(d, axis=1); q = (l < pr + s.r) & (x[:, 2] < ph) & (w > 0); x[q, :2] += d[q] / np.maximum(l[q], 1e-6)[:, None] * (pr + s.r - l[q])[:, None]
         if ground is not None:
             z = np.array([ground(p[0], p[1]) for p in x]) + s.r; h = np.maximum(0, z - x[:, 2]) * (w > 0); on = h > 0; x[on, 2] = z[on]; mv = x - x0; l = np.linalg.norm(mv[:, :2], axis=1); k = np.minimum(1, mu * (h + 2e-4) / np.maximum(l, 1e-9)) * on; x[:, :2] -= mv[:, :2] * k[:, None]
         s.v = (x - x0) / dt; s.x = x

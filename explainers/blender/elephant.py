@@ -80,7 +80,7 @@ def pose_elephant(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, bob=0, look=(0, 0
         if feet and feet.get(n) is not None: g = inv @ V(feet[n])
         elif ground is not None: w = mw @ g; w.z = ground(w.x, w.y) + f.z + up * .17 * q['leg'] * walk; g = inv @ w
         fl[n] = g; lifted[n] = up * walk; down_ = lifted[n] < .02 or (feet and feet.get(n) is not None); stand[n] = down_
-    sway = math.sin((dist + ph) / st * math.tau) * walk; bz = bob + .018 * b * math.sin((dist + ph) / st * math.tau * 2) * walk - .012 * b * (1 - walk) * math.sin(t * .9 + ph); R = {'hips': (0, .025 * sway, .03 * sway), 'chest': (chest[1] + .012 * br, chest[2] - .02 * sway, chest[0] - .03 * sway), 'neck': (neck[1] * 1 - chest[1] * .5, neck[2], neck[0]), 'head': (head[1] + .03 * math.sin((dist + ph) / st * math.tau * 2 - .8) * walk, head[2], head[0]), 'jaw': (-.0 + .62 * max(0, mouth), 0, 0)}
+    sway = math.sin((dist + ph) / st * math.tau) * walk; bz = bob + .018 * b * math.sin((dist + ph) / st * math.tau * 2) * walk - .012 * b * (1 - walk) * math.sin(t * .9 + ph) - .10 * q['leg'] * walk; R = {'hips': (0, .025 * sway, .03 * sway), 'chest': (chest[1] + .012 * br, chest[2] - .02 * sway, chest[0] - .03 * sway), 'neck': (neck[1] * 1 - chest[1] * .5, neck[2], neck[0]), 'head': (head[1] + .03 * math.sin((dist + ph) / st * math.tau * 2 - .8) * walk, head[2], head[0]), 'jaw': (-.0 + .62 * max(0, mouth), 0, 0)}
     if sit: R['hips'] = (-.55 * sit, 0, 0); R['chest'] = (R['chest'][0] + .10 * sit, 0, R['chest'][2])
     R.update(trunk if trunk is not None else trunk_curl(.12, 0, 0, 1, t + ph)); sh = {'hips': (0, 0, bz - .42 * q['leg'] * sit)}; M0 = sk.fk(R, sh)
     need = 0.                                                           # the body sinks as much as the legs on the ground need to reach it
@@ -95,14 +95,14 @@ def pose_elephant(c, t, pos=(0, 0, 0), yaw=0, pitch=0, roll=0, bob=0, look=(0, 0
             X[0] = X0.copy()
             for i in range(NT): X[i + 1] = X[i] + (X[i + 1] - X[i]).normalized() * l[i]
             for i in range(1, NT): X[i] = X[i].lerp((X[i - 1] + X[i + 1]) / 2, .18)
-        pr = M0['head']
+        pr = M0['head']; kb = min(1, reach[1] * 3); R0 = {n_: (r_.to_quaternion() if isinstance(r_, Matrix) else Euler(r_).to_quaternion()) for n_, r_ in R.items() if n_[0] == 't' and n_[1:].isdigit()}
         for i in range(NT):
-            rest = (V(B['t%d' % (i + 1)][1]) if i < NT - 1 else V(B['t%d' % i][1]) + e) - V(B['t%d' % i][1]); w = pr.to_3x3().inverted() @ (X[i + 1] - X[i]); Rl = skin.turn(rest, w); R['t%d' % i] = Rl; pr = pr @ Rl
+            rest = (V(B['t%d' % (i + 1)][1]) if i < NT - 1 else V(B['t%d' % i][1]) + e) - V(B['t%d' % i][1]); w = pr.to_3x3().inverted() @ (X[i + 1] - X[i]); Rl = skin.turn(rest, w); pr = pr @ Rl; R['t%d' % i] = Rl if kb >= 1 else R0['t%d' % i].slerp(Rl.to_quaternion(), kb).to_matrix().to_4x4()
     for n, (l1, l2) in c['legs'].items():
         pm = M0['chest' if n[0] == 'f' else 'hips'].to_3x3(); hp = M0[n + 'u'].translation; kn, ft = skin.two_bone(hp, fl[n], l1, l2, (0, -1 if n[0] == 'f' else -1, 0)); a = skin.turn((0, 0, -1), pm.inverted() @ (kn - hp)); R[n + 'u'] = a; m1 = pm @ a.to_3x3(); d = skin.turn((0, 0, -1), m1.inverted() @ (ft - kn)); R[n + 'd'] = d; m2 = m1 @ d.to_3x3(); up = lifted[n]; R[n + 'f'] = (m2.inverted() @ (Euler((.45 * up, 0, 0)).to_matrix() if feet is None or feet.get(n) is None else Euler((.0, 0, 0)).to_matrix())).to_4x4()
     Mw = sk.pose(R, sh); c['M'] = Mw; hb = Mw['head']; c['head'].matrix_basis = hb; c['jaw'].matrix_basis = Mw['jaw']; [setattr(c['feet'][n], 'matrix_basis', Mw[n + 'f']) for n in c['feet']]
     close = max(lid, blink(t, ph) if blinks else 0)
-    for i, e in enumerate(c['eyes']): sd = -1 if i == 0 else 1; set_eye(e, sd, look, close, low, brow); e['b'].rotation_euler = (0, sd * (brow * .35 + .5 * sad), 0); e['b'].scale = (q['eye'] * .62, q['eye'] * .24, q['eye'] * .17)
+    for i, e in enumerate(c['eyes']): sd = -1 if i == 0 else 1; set_eye(e, sd, look, close, low, brow); e['b'].rotation_euler = (0, sd * (brow * .35 + .5 * sad), 0); e['b'].location.y = -q['eye'] * .52; e['b'].scale = (q['eye'] * .62, q['eye'] * .24, q['eye'] * .17)
     for e, sk_, s in c['ears']: a, fo = ears; sk_.pose({'e0': (0, 0, s * (-.45 - .75 * (1 - a) * -1 if False else .95 - 1.05 * a)), 'e1': (0, 0, s * (.10 + fo)), 'e2': (.06 * math.sin(t * 1.7 + s + ph), 0, s * (.08 + fo * 1.2))})
     hp = Mw['hips']; tb = V(B['tail'][1]) - V(B['hips'][1]); base = hp @ tb; pts = [base + V((math.sin(tail[0] + .25 * math.sin(t * 1.6 + ph - i * .35)) * .10 * i, .04 + .035 * i + tail[1] * .05 * i, -.085 * i)) * b for i in range(8)]
     for p, x in zip(c['tail'].data.splines[0].points, pts): p.co = (*x, 1)

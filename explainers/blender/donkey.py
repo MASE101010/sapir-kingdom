@@ -6,9 +6,10 @@ from rig import M, ball, cone, cyl, box, empty, dome, tube, torus, mats
 from crab import stick, REC, SMOOTH, hide
 def eye(parent, loc, r, skin, turn=0, brow=None):
     m = mats(); ec = empty(loc, parent); ec.rotation_euler = (0, 0, turn); e = empty((0, 0, 0), ec); k = r / .16; ball((0, 0, 0), r, m['WHITE'], e, seg=48)
-    ball((0, -.126 * k, 0), (.096 * k, .032 * k, .096 * k), m['IRIS'], e, seg=32); ball((0, -.143 * k, 0), (.062 * k, .018 * k, .062 * k), m['PUPIL'], e, seg=32); ball((-.02 * k, -.156 * k, .042 * k), (.024 * k, .01 * k, .024 * k), m['GLINT'], e, seg=12); ball((.03 * k, -.156 * k, -.036 * k), (.012 * k, .007 * k, .012 * k), m['GLINT'], e, seg=10)
-    return dict(ec=ec, e=e, U=dome(r * 1.085, skin, ec), L=dome(r * 1.07, skin, ec, bottom=True), b=ball((0, -r * .75, r * 1.5), (r * .72, r * .3, r * .24), brow, ec, seg=20), r=r, turn=turn)
+    ball((0, -.126 * k, 0), (.096 * k, .032 * k, .096 * k), m['IRIS'], e, seg=32); ball((0, -.143 * k, 0), (.062 * k, .018 * k, .062 * k), m['PUPIL'], e, seg=32); gl = [ball((-.02 * k, -.156 * k, .042 * k), (.024 * k, .01 * k, .024 * k), m['GLINT'], e, seg=12), ball((.03 * k, -.156 * k, -.036 * k), (.012 * k, .007 * k, .012 * k), m['GLINT'], e, seg=10)]; [o.__setitem__('s0', tuple(o.scale)) for o in gl]
+    return dict(ec=ec, e=e, U=dome(r * 1.085, skin, ec), L=dome(r * 1.07, skin, ec, bottom=True), b=ball((0, -r * .75, r * 1.5), (r * .72, r * .3, r * .24), brow, ec, seg=20), r=r, turn=turn, gl=gl)
 def set_eye(q, sd, look, close, low, brow):
+    for o in q['gl']: o.scale = [v * (close < .80) for v in o['s0']]            # a closed lid has no spark
     q['e'].rotation_euler = (-look[1] * .5, 0, -look[0] * .5 - q['turn'] * .6); q['U'].rotation_euler = (math.radians(-62 + 156 * close), 0, 0); q['L'].rotation_euler = (math.radians(64 - 64 * max(low, close * .5)), 0, 0); q['b'].rotation_euler = (0, sd * brow * .6, 0); q['b'].location = (0, -q['r'] * .8, q['r'] * (1.42 + .18 * max(0, brow)) - close * q['r'] * .3)
 def blink(t, ph): bt = ((t * .27 + .31 * ph + .2) % 1) / .27 - 3.3; b = max(0, 1 - abs(bt) / .11); return b * b * (3 - 2 * b)
 def make_donkey(scale=.86):
