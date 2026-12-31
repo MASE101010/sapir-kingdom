@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from human import *
 import teen
-EX = {'calm': {}, 'smile': {'x/mouth-corner-puller': .60, 'x/eye-*-opened-up': .40, 'x/eyebrows-*-up': .25}, 'proud': {'x/mouth-corner-puller': .75, 'x/eye-*-slit': .3, 'x/eyebrows-*-up': .2}, 'worry': {'x/eyebrows-*-inner-up': .9, 'x/mouth-depression': .35, 'x/eye-*-opened-up': .5}, 'shock': {'x/eye-*-opened-up': 1.0, 'x/eyebrows-*-up': .9, 'x/mouth-open': .45, 'x/eyebrows-*-inner-up': .5}, 'grave': {'x/eyebrows-*-down': .45, 'x/eyebrows-*-inner-up': .25, 'x/mouth-depression': .30, 'x/eye-*-opened-up': .25}, 'sleep': {'x/eye-*-closure': 1.16, 'x/mouth-corner-puller': .25}}
+EX = {'calm': {'x/mouth-corner-puller': .16}, 'smile': {'x/mouth-corner-puller': .60, 'x/eye-*-opened-up': .40, 'x/eyebrows-*-up': .25}, 'proud': {'x/mouth-corner-puller': .75, 'x/eye-*-slit': .3, 'x/eyebrows-*-up': .2}, 'worry': {'x/eyebrows-*-inner-up': .9, 'x/mouth-depression': .35, 'x/eye-*-opened-up': .5}, 'shock': {'x/eye-*-opened-up': 1.0, 'x/eyebrows-*-up': .9, 'x/mouth-open': .45, 'x/eyebrows-*-inner-up': .5}, 'grave': {'x/eyebrows-*-down': .45, 'x/eyebrows-*-inner-up': .25, 'x/mouth-depression': .30, 'x/eye-*-opened-up': .25}, 'sleep': {'x/eye-*-closure': 1.16, 'x/mouth-corner-puller': .25}}
 A0 = both({'m/caucasian-male-young': 1, 'm/universal-male-young-averagemuscle-averageweight': .6, 'm/universal-male-young-maxmuscle-averageweight': .4, 'head/head-square': .30, 'head/head-rectangular': .12, 'chin/chin-width-incr': .5, 'chin/chin-prominent-incr': .4, 'chin/chin-bones-incr': .4, 'chin/chin-height-incr': .25, 'cheek/*-cheek-bones-incr': .25, 'nose/nose-scale-depth-incr': .15, 'nose/nose-point-width-incr': .2, 'eyebrows/eyebrows-trans-forward': .3, 'neck/neck-scale-horiz-incr': .45, 'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-volume-incr': .2, 'eyes/*-eye-height2-incr': .6})
 B0 = both({'m/caucasian-male-old': .72, 'm/caucasian-male-young': .28, 'm/universal-male-old-averagemuscle-averageweight': .5, 'm/universal-male-old-averagemuscle-maxweight': .5, 'head/head-round': .4, 'nose/nose-volume-incr': .5, 'nose/nose-scale-horiz-incr': .5, 'nose/nose-scale-depth-incr': .3, 'ears/*-ear-scale-incr': .4, 'cheek/*-cheek-volume-incr': .5, 'chin/chin-width-incr': .25, 'eyes/*-eye-bag-incr': .15, 'mouth/mouth-scale-horiz-incr': .3, 'eyes/*-eye-height2-incr': .5})
 def quiff(H):
@@ -13,6 +13,10 @@ def quiff(H):
             fz = S01((1.6 - y0) / 1.8); edge = S01((abs(x) - 1.2) / .7); root = (x + r.normal(0, .07), y0 + .20 * x * x * (y0 < 1.3) + r.normal(0, .12), 3.3 if y0 > .2 else 2.7); d = (-.55 + .25 * (x < -.6) - .10 * x + r.normal(0, .16), 1, .5 * fz); ln = (1.5 + 1.15 * fz) * r.uniform(.75, 1.15); up = (.22 + .62 * fz) * (1 - .45 * edge) * r.uniform(.8, 1.2)
             L.append(grow(H, root, d, ln, lambda s, up=up, fz=fz: .02 + up * math.sin(math.pi * min(1, s * .86 + .02 * fz)) ** .85 * (1 - .25 * s), r.uniform(.20, .36), .13 + .07 * fz * r.random(), r.uniform(0, 99), curl=r.normal(-.05, .10)))
     return joinl(L)
+def crop(p):
+    """a modern short cut: tapered sides, a longer top brushed back and to the side"""
+    x, y, z = p.T; k = S01((z - 1.55 - .25 * S01((y - 3) / 2)) / .95); fz = S01((1.9 - y) / 2.0) * k; bk = S01((y - 3.6) / 1.2); side = np.stack([.05 * np.sign(x), .55 * (1 - bk) - .10 * bk, -.80 * np.ones(len(x))], 1); top = np.stack([-.55 - .10 * x, np.ones(len(x)), .35 * fz], 1); d = side * (1 - k)[:, None] + top * k[:, None]; low = S01((z + 2.3) / 3.2)
+    return d, (.22 + .42 * low) * (1 - k) + (1.10 + .95 * fz) * k, (.05 + .07 * low) * (1 - k) + (.20 + .50 * fz) * k * (1 - .45 * S01((np.abs(x) - 1.0) / .9)), k
 def moustache(H):
     """two full halves that hang over the upper lip"""
     L = []; f = (H.P[:, 1] < .6) & (H.P[:, 2] < -1.5) & (H.P[:, 2] > -2.6); T = cKDTree(H.P[f][:, [0, 2]])
@@ -20,13 +24,14 @@ def moustache(H):
         for j, (z0, z1, x1, w, o) in enumerate(((-1.98, -2.62, 1.22, .22, .16), (-1.86, -2.36, 1.08, .20, .24), (-1.94, -2.50, .95, .16, .33))):
             t = np.linspace(0, 1, 16); x = -.10 + (x1 + .10) * t; z = z0 + (z1 - z0) * t ** 1.9; d, i = T.query(np.stack([s * x, z], 1), k=30); y = H.P[f][i][..., 1].min(1); y = np.polyval(np.polyfit(t, y, 3), t); p = np.stack([s * x, y - o, z], 1); n = nrm(np.stack([s * .75 * t, -np.ones(16), .25 * np.ones(16)], 1)); L.append(lock(H, p.astype(F), n.astype(F), w * np.interp(t, (0, .15, .6, 1), (.8, 1, .8, .08)), .20 * np.interp(t, (0, .2, .7, 1), (.8, 1, .75, .15)), 5 * j + s))
     return joinl(L)
-MAN = dict(name='man', shape=A0, kw=dict(eyes=1.38, head=1.16, tall=1.80), skin=(226, 160, 126), stubble=.18, hair=(38, 25, 20), hair_hi=(92, 62, 46), iris=(118, 74, 40), top=quiff, tee=((38, 116, 120), dict(neck=.034, hem=-.055, gap=.012, belly=.02)), pants=(48, 66, 102))
-VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.009, belly=.012, sleeve=.8)), coat=(238, 238, 232), pants=(96, 78, 64), glasses=True)
+C0 = both({'m/caucasian-male-young': 1, 'm/universal-male-young-averagemuscle-averageweight': 1, 'cheek/*-cheek-bones-decr': .40, 'cheek/*-cheek-volume-incr': .16, 'head/head-oval': .30, 'head/head-age-decr': .20, 'chin/chin-width-incr': .34, 'chin/chin-prominent-incr': .32, 'chin/chin-bones-incr': .10, 'chin/chin-height-incr': .12, 'forehead/forehead-temple-incr': .3, 'eyes/*-eye-scale-incr': .60, 'eyes/*-eye-height2-incr': .40, 'eyes/*-eye-bag-decr': .5, 'neck/neck-scale-horiz-incr': .35, 'mouth/mouth-lowerlip-volume-incr': .25, 'mouth/mouth-upperlip-volume-incr': .10, 'mouth/mouth-scale-horiz-incr': .15, 'nose/nose-scale-depth-decr': .10, 'torso/torso-muscle-pectoral-decr': .5, 'torso/torso-vshape-incr': .15})
+MAN = dict(name='man', shape=C0, kw=dict(eyes=1.05, head=1.08, tall=1.80), skin=(214, 150, 116), warm=(196, 88, 64), blush=.16, lid=.12, stubble=.26, stub=(84, 66, 62), lip=(178, 100, 86), strand=(78, 51, 36), brow=dict(w=.155, n=620, z0=.58, z1=.76, z2=.60), hair=(44, 30, 23), hair_hi=(98, 68, 50), iris=(104, 72, 46), cut='fade', top=None, hairs=True, tee=((44, 92, 98), dict(neck=.026, hem=-.004, gap=.010, belly=.014, sleeve=.56)), pants=(58, 78, 112), shoes=dict(upper=(236, 234, 228), accent=(52, 92, 88), line=(120, 118, 114), sole=(244, 243, 238), lace=(250, 250, 247)))
+VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.009, belly=.012, sleeve=.8)), coat=(238, 238, 232), pants=(96, 78, 64), glasses=True, shoes=dict(upper=(92, 60, 42), accent=(74, 46, 32), line=(46, 28, 20), sole=(58, 44, 36), lace=(64, 44, 34)))
 class Person:
     def __init__(s, c, face='calm'):
-        s.c = c; s.v, s.ey = person(c['shape'], **c['kw']); s.b1 = S1 @ s.v; v = s.v; s.set_face(face); s.G = []; pz = joint(v, 'pelvis.L')[2]; nz = joint(v, 'neck01')[2]
-        t, g = trousers(v, leg=.030); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.tt = t; s.G.append(['pants', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.14, pin=S01((p[:, 2] - pz - .02) / .02), slack=.03), (.016, .009, .009)])
-        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.028, bend=.10, gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
+        s.c = c; s.v, s.ey = person(c['shape'], **c['kw']); s.b1 = S1 @ s.v; v = s.v; z_ = s.b1[:, 2]; s_ = joint(v, 'upperarm01.L'); s.chest = (.6 * S01((s_[0] * .98 - np.abs(s.b1[:, 0])) / .03) * S01((s_[2] - .02 - z_) / .06) * S01((z_ - joint(v, 'pelvis.L')[2] - .17) / .08))[:, None].astype(F); s.set_face(face); s.G = []; pz = joint(v, 'pelvis.L')[2]; nz = joint(v, 'neck01')[2]
+        t, g = trousers(v, leg=.030, wide=.010); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.tt = t; s.G.append(['pants', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.016, bend=.30, across=.5, pin=S01((p[:, 2] - pz - .02) / .02), slack=.03), (.016, .009, .009)])
+        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g, loose=90); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.10, across=1., gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
         s.tc = None
         if c.get('coat'):
             t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.026, belly=.020); nk = joint(v, 'neck01')
@@ -38,13 +43,15 @@ class Person:
         c = s.c; n = c['name']; s.m = dict(skin=mat(n + 'skin', None, .46, sss=.28, scale=.010, spec=.42, bump=(('n', 260, .10, .0008), ('v', 900, .10, .0004))), eye=mat(n + 'eye', None, .08, coat=1, spec=.6), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=mat(n + 'pants', c['pants'], .85, sheen=.25, bump=(('n', 45, .25, .003), ('n', 1100, .5, .0006))), teeth=mat(n + 'teeth', (244, 238, 228), .25, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
         if c.get('coat'): s.m['coat'] = mat(n + 'coat', c['coat'], .8, sheen=.2, bump=(('n', 700, .2, .0005),))
         if c.get('glasses'): s.m['frame'] = mat('frame', (44, 34, 32), .25, coat=.6)
-        s.shoe = teen.materials()
+        s.m['fine'] = strand_mat(n + 'fine', (46, 30, 22), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
     def settle(s, turns, root=Matrix(), n=60, move=.6):
         """goes from the standing pose into turns and lets the clothes come to rest"""
         rq = Matrix(root).to_quaternion(); rt = Matrix(root).to_translation()
         for i in range(n):
             k = float(S01(i / (n * move))); T = {b: (tuple(x * k for x in q) if np.ndim(q) == 1 else np.array(Matrix(np.array(q).tolist()).to_quaternion().slerp((1, 0, 0, 0), 1 - k).to_matrix())) for b, q in turns.items()}; M = pose(s.v, T); R = np.array(Matrix.Translation(rt * k) @ Matrix((1, 0, 0, 0) and rq.slerp((1, 0, 0, 0), 1 - k).to_matrix()).to_4x4()); s.M = R @ M; B = skin_dq(s.b1, s.M, W1)
-            for g in s.G: g.append(None) if len(g) == 7 else 0; g[7] = g[5].step(B, skin_dq(g[1], s.M, g[3]))
+            B2 = B.copy()
+            for _ in range(30): B2 += (L1 @ B2 - B2) * s.chest
+            for g in s.G: g.append(None) if len(g) == 7 else 0; g[7] = g[5].step(B if g[0] == 'pants' else B2, skin_dq(g[1], s.M, g[3]))
         return s
     def draw(s, look=(0, 0), barefoot=False):
         c, m, H = s.c, s.m, s.H; h = s.M[BN['head']]; hd = lambda p: (p @ h[:3, :3].T + h[:3, 3]).astype(F); w0 = s.H0.w; hide = (s.ts(w0) > .010) | (s.tt(w0) > .010) | (w0[:, 2] < (.09 if not barefoot else -1))
@@ -52,17 +59,21 @@ class Person:
         mk('body', skin_dq(H.w, s.M, WF), QF[~hide[QF].all(1)], m['skin'], paint(s.H0, c, s.shut), [('rest', w0)])
         for p, q, k in eyeballs(s.H0, c, look): mk('eye', hd(p), q, m['eye'], k)
         for n in ('helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue'): f = Z['F_' + n].astype(np.int64); o = mk('teeth', hd(s.vf), f, m['tongue' if 'ton' in n else 'teeth']); o.modifiers.new('s', 'SUBSURF').render_levels = 2
-        L = dict(cap=cap(s.H0, c), top=c['top'](H if c['top'] is moustache else s.H0), brow=brow(s.H0, c, H))
+        if c.get('cut'):
+            if not hasattr(s, 'hs'): s.hs = textured(s.H0)
+            for S_, w_ in zip(s.hs, (.00017, .00013)): mk_hair('strands', hd(S_.reshape(-1, 3) * s.H0.E + s.H0.c).reshape(S_.shape), m['strand'], w_)
+        L = dict(**({} if c.get('cut') else dict(cap=cap(s.H0, c), top=c['top'](H if c['top'] is moustache else s.H0))), **({} if c.get('hairs') else dict(brow=brow(s.H0, c, H))))
+        if c.get('hairs'):
+            for q_, w_ in ((brow_hairs(s.H0, c, H), .00017), (lashes(s.H0, H, c), .00016)): mk_hair('fine', hd(q_.reshape(-1, 3) * H.E + H.c).reshape(q_.shape), m['fine'], w_)
         for n, (p, q, t) in L.items(): mk(n, hd(p * H.E + H.c), q, m['hair'], None, [('comb', t)])
         if c.get('glasses'): s.glasses(hd)
         for n, v0, q, W, l, cl, rims, x in s.G:
             if n == 'pants': pass
             o = mk(n, x, q, m[n], None, [('rest', v0)]); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .0022 if n != 'coat' else .0034; d.offset = -1 if n != 'coat' else 0; d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
             for lp, wd in zip(l, rims): a, b, i = rim(x, q, lp, w=wd); mk(n + 'r', a, b, m[n], None, [('rest', v0[i])])
-        for sd, x in (('L', 1), ('R', -1)) if not barefoot else ():
-            b = BN[f'foot.{sd}']; j = joint(s.v, b); G = Matrix(s.M[b].tolist()) @ Matrix.Translation((j[0], j[1] - .012, 0)) @ Matrix.Rotation(x * .12, 4, 'Z') @ Matrix.Scale(.52 * c['kw']['tall'] / 1.8, 4); old = set(bpy.data.objects); teen.shoe(G, s.shoe, x)
-            for o in set(bpy.data.objects) - old:
-                if o.name.startswith('laces'): bpy.data.objects.remove(o)
+        for sd in 'LR' if not barefoot else ():
+            b = BN[f'foot.{sd}']; R, t = s.M[b][:3, :3], s.M[b][:3, 3]
+            for n, p, q, k in shoe(s.v, sd, c['shoes']): o = mk(n, (p @ R.T + t).astype(F), q, m['shoe'], k)
     def glasses(s, hd):
         H = s.H0; E, C = H.E, H.c
         for sg in (1, -1):

@@ -32,3 +32,13 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 4. Trees branch by r^2 = a^2 + b^2; scale is fixed by one thing of a known size.
 5. One warm key light, cool sky for the shadows, a shadow touching every foot. The hero has the colour the background does not have.
 6. Faces and the thing the voice speaks of stay between 6% and 60% of the height; captions live under them.
+
+## People (31.12, after Michael turned down the first man)
+
+- Never scale the eyes by pushing the skin round them (`person(eyes=)` stays 1.00 to 1.12 for the young): it swells the brow and hollows the cheeks. Bigger eyes come from the `eye-scale` targets.
+- Look at every new face in clay first (front, three quarter, profile): no ridge over the brow, no shelf at the cheekbone, one soft line from cheek to jaw.
+- The hairline is measured from the person's own ear (`haircut`, `pinna`): hair closes right above and behind it. Always render the back and the side.
+- Hair, brows and lashes are strands (`strands`, `mk_hair`), with clumps; sculpted locks only for the old vet.
+- Shoes are built round the person's own foot (`shoe`): about 2 cm longer than it, no more.
+- Clothes: slack goes across the body, not down it (`across`), and the shirt rests on a smoothed chest.
+- Men's hair is modern (Michael, 31.12): a fade with a sharp line and a long textured top (`textured`), never a smooth slicked helmet. Hair material stays mostly Principled: the pure hair shader lets back light through and a dark side looks bald.
