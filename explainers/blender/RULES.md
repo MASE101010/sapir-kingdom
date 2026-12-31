@@ -42,3 +42,13 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - Shoes are built round the person's own foot (`shoe`): about 2 cm longer than it, no more.
 - Clothes: slack goes across the body, not down it (`across`), and the shirt rests on a smoothed chest.
 - Men's hair is modern (Michael, 31.12): a fade with a sharp line and a long textured top (`textured`), never a smooth slicked helmet. Hair material stays mostly Principled: the pure hair shader lets back light through and a dark side looks bald.
+
+## People, second round (31.12, afternoon)
+- Measure before looking. `measure.py` puts a tape round the body, the trousers and the face; the bodies in `bodies.json` were fitted to the measures of real men (calf about 38 cm, thigh about 60 to 62, 7 to 7.5 heads tall). Never judge proportions by eye alone.
+- The head has its own shape (`figure()`), so changing the body never changes the face.
+- Trousers are cut by a tailor's numbers (`girths`: thigh, knee, hem in cm). Straight jeans: 60, 42, 37.
+- The shoe is a body the trousers collide with (`Cloth.also`). `poke(person)` must print 0 before a render.
+- What is under a coat stays under it (pushed inside after the simulation). Small dents in soft garments are ironed out.
+- Arms hang almost straight, fingers close together and curl a little more towards the little finger, the thumb lies near the palm. No claws.
+- Eyes: a clear cornea in front of the iris, a wet line on the lower lid. Skin: pores, uneven shine, colour that varies, all in rest coordinates. Beard and brows are real hairs.
+- The man's hair is black. A hairline is never a ruler line, and the long top has no shelf over the clipped side.

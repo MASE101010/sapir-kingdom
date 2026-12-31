@@ -64,9 +64,11 @@ def mat(name, color=None, rough=.5, sss=0, radius=(1, .32, .18), scale=.012, she
     if prev: nt.links.new(prev.outputs[0], b.inputs['Normal'])
     return m
 # ------------------------------------------------------------------ the shape of a person
-def person(shape, eyes=1.16, head=1.08, tall=1.80):
+def person(shape, eyes=1.16, head=1.08, tall=1.80, face=None):
     """the base points in metres, z up, and the eyeballs (centre, radius)"""
     v = Z['V'].copy(); add(v, shape); ey = []
+    if face is not None:                                                                       # the head has its own shape, whatever the body weighs
+        f = Z['V'].copy(); add(f, face); N = Z['Nhead']; b_ = BN['neck03'] if 'neck03' in BN else BN['neck02']; j_ = Z['Jhead'][N[b_]:N[b_ + 1]]; f = f + v[j_].mean(0) - f[j_].mean(0); c_ = v[j_].mean(0)[1]; v = v + (f - v) * S01((v[:, 1] - (c_ - .35)) / .75)[:, None] * S01((1.7 - np.abs(v[:, 0])) / .4)[:, None]
     for s in 'lr': i = np.unique(Z[f'F_helper-{s}-eye']); ey.append(((v[i].min(0) + v[i].max(0)) / 2, float(np.ptp(v[i], 0).mean() / 2)))
     d = np.zeros_like(v)
     for c, R in ey: r = np.linalg.norm((v - c) * A(1, 1, .8), axis=1); d += (v - c) * A(1, 1.05, .8) * ((eyes - 1) * S01((.62 - r) / .42))[:, None]
@@ -149,6 +151,8 @@ def paint(H, c, shut=0.):
         q = H.w - C; d = np.linalg.norm(q, axis=1) / R; n_ = q / (d * R)[:, None]; fr = n_[:, 1] < -.2; near = (d < 1.30) & fr; over(c.get('lid', .28) * (d < 1.6) * fr * S01((1.6 - d) / .4), warm * .8); edge = np.zeros(len(u)); up = near & (n_[:, 2] > -.02)
         fi = np.arctan2(n_[:, 0] * s, -n_[:, 1]); X = np.linspace(-1.15, 1.25, 40); lo = np.array([n_[up & (np.abs(fi - a) < .07), 2].min() if (up & (np.abs(fi - a) < .07)).any() else np.nan for a in X]); ok = ~np.isnan(lo)
         if ok.sum() > 5: el = np.interp(fi, X[ok], lo[ok]); edge = up * S01((.15 - .115 * shut - (n_[:, 2] - el)) / (.06 - .04 * shut)) * S01((1.15 - np.abs(fi)) / .2); over(.92 * edge, lin(c.get('liner', (40, 24, 20))))
+    if c.get('mottle'):                                                                       # living skin is never one colour: blood, freckles, the bluish jaw and temples
+        from mathutils import noise as N_; r3 = np.random.default_rng(2); q3 = r3.uniform(-9, 9, (6, 3)); s3 = lambda f, k: np.mean([np.sin((u @ nrm(r3.normal(size=3))) * f * r3.uniform(.7, 1.4) + r3.uniform(0, 6)) for _ in range(k)], 0) * k ** .5; a3 = s3(2.6, 7); b3 = s3(7.5, 9); col = col * (1 + c['mottle'] * (.030 * a3 + .022 * b3))[:, None]; over(np.clip(.05 * c['mottle'] * b3, 0, .12), warm); over(.07 * g((2.1, .6, 1.2), (.5, .8, .7)), lin((150, 140, 150)))
     inside = (ax < .95) & (z < -1.7) & (z > -2.9) & face & (y > -.25); over(inside * 1., lin((84, 24, 26))); 
     if c.get('cut') == 'fade': h = fade_line(H); over(S01((h + .03) / .10) * (.40 + .48 * fade_amount(u)) * ~H.pin, lin(c['hair'])); return col
     if c.get('cut'): h = haircut(H, *c['cut']); over(.88 * S01((h + .10) / .26) * ~H.pin, lin(c['hair'])); return col
@@ -168,6 +172,25 @@ def brow(H, c, H1=None):
             if H1 is not None: _, i1 = cKDTree(H.u).query(p, k=12); dl = (H1.u[i1] - H.u[i1]).mean(1); p = p + dl * A(1, 1, 1.5)
             w = b['w'] * sc * np.interp(t, (0, .08, .3, .65, 1), (.45, .85, 1, .72, .10)); L.append(lock(H, p + n * .015 * j, n, w, b['th'] * np.interp(t, (0, .1, .6, 1), (.5, 1, .8, .2)), 3 * j + s, 7, .12))
     return joinl(L)
+def cornea(H, look=(0, 0)):
+    """the clear dome in front of the iris: a thin bulging shell round the eyeball"""
+    th, ph = np.meshgrid(np.linspace(0, 1.25, 40), np.linspace(0, math.tau, 72, endpoint=False), indexing='ij'); n = np.stack([np.sin(th) * np.cos(ph), -np.cos(th), np.sin(th) * np.sin(ph)], -1).reshape(-1, 3); a = np.arccos(np.clip(-n[:, 1], -1, 1)); i, j = np.meshgrid(np.arange(39), np.arange(72), indexing='ij'); q = np.stack([i * 72 + j, (i + 1) * 72 + j, (i + 1) * 72 + (j + 1) % 72, i * 72 + (j + 1) % 72], -1).reshape(-1, 4); f = 1.004 + .085 * S01((.62 - a) / .5); out = []
+    for (C, R), s in zip(H.ey, (1, -1)): Rm = np.array(Matrix.Rotation(look[0] + s * .02, 3, 'Z') @ Matrix.Rotation(-look[1], 3, 'X'), F); out.append(((n * f[:, None]) @ Rm.T * R * .965 + C, q))
+    return out
+def tears(H):
+    """the wet line where the lower lid meets the eye"""
+    out = []
+    for (C, R), s in zip(H.ey, (1, -1)):
+        d = H.w - C; r = np.linalg.norm(d, axis=1) / R; n = d / (r * R)[:, None]; lo = (r < 1.12) & (n[:, 1] < -.15) & (n[:, 2] < .02); fi = np.arctan2(n[:, 0] * s, -n[:, 1]); P = []
+        for a in np.linspace(-.82, .95, 26):
+            k = np.where(lo & (np.abs(fi - a) < .06))[0]
+            if len(k): j = k[np.argmax(n[k, 2])]; P.append(C + n[j] * R * 1.0)
+        if len(P) > 6: P = np.array(P); [P.__setitem__(slice(1, -1), .5 * P[1:-1] + .25 * (P[:-2] + P[2:])) for _ in range(3)]; w = np.interp(np.linspace(0, 1, len(P)), (0, .15, .85, 1), (.2, 1, 1, .2)); out.append(tube(P, .00042 * w, .00042 * w, m=8))
+    return out
+def stubble(H, H1, n=21000, seed=9):
+    """a short beard: jaw, chin, lip and cheeks up to a clean line, thinner at its edge"""
+    r = np.random.default_rng(seed); u = H.u; x, y, z = np.abs(u[:, 0]), u[:, 1], u[:, 2]; line = np.interp(x, (0, .55, .95, 1.4, 1.9, 2.3), (-1.45, -1.55, -1.95, -1.98, -1.55, -.9)); f = np.minimum(line - z, z + 3.95 + .5 * S01((y - .6) / 1.2)); f = np.minimum(f, (2.05 - y) * .8); lip = SF @ np.maximum(mask('mouth/mouth-upperlip-volume-incr'), mask('mouth/mouth-lowerlip-volume-incr')); f = np.where((lip > .14) & (x < 1.0), -1, f); f = np.where((x < .95) & (z < -1.7) & (z > -2.9) & (y > -.35), -1, f); f = np.where(H.n[:, 1] > .75, -1, f)
+    p, e = scatter(H, f, n, r); k = r.random(len(p)) < (.12 + .88 * S01(e / .55)) * (1 - .45 * ((p[:, 2] > -2.0) & (np.abs(p[:, 0]) > .9))); p = p[k]; d, i = cKDTree(H.u).query(p, k=4); w = 1 / (d + .005); w /= w.sum(1)[:, None]; p1 = (H1.u[i] * w[..., None]).sum(1); nn = nrm((H1.n[i] * w[..., None]).sum(1)); t = nrm(np.stack([p[:, 0] * .15, .15 + 0 * p[:, 1], -np.ones(len(p))], 1) + r.normal(0, .28, (len(p), 3))); t = nrm(t - nn * (t * nn).sum(1)[:, None]); L = r.uniform(.028, .062, len(p))[:, None, None]; q = np.linspace(0, 1, 3)[None, :, None]; return (p1[:, None] + (nn[:, None] * (.62 * q) + t[:, None] * q * .75) * L).astype(F)
 def brow_hairs(H, c, H1=None):
     """an eyebrow of real hairs: low and soft at the nose, denser in the middle, a thin tail"""
     r = np.random.default_rng(5); L = []; f = H.P[:, 1] < 1; T = cKDTree(H.P[f][:, [0, 2]]); b = dict(dict(z0=.62, z1=.80, z2=.62, w=.115, x0=.48, x1=1.74, n=420), **c.get('brow', {})); T1 = cKDTree(H.u)
@@ -234,6 +257,39 @@ def trousers(v, rise=.055, leg=.035, wide=.012):
     def field(p): x, y, z = p.T; return np.minimum(np.minimum(pz + rise - z, z - (az - .045 + leg)), .30 - np.abs(x))
     def gp(p): z = p[:, 2]; return .007 + wide * S01((pz - z) / .25) + .010 * S01((kz + .05 - z) / .30)
     return field, gp
+def tailor(v, p, q, lp, cms, crotch, knee):
+    """gives each leg of the trousers p its own girth (cm at the thigh, the knee and the hem), a straight line between them, never tighter than the leg itself"""
+    p = p.copy(); b = S1 @ v; top = crotch + .06; hem = p[:, 2].min(); L = lap(q, len(p))
+    for sg in (1, -1):
+        k = np.where((p[:, 0] * sg > .002) & (p[:, 2] < top))[0]; lb = b[(b[:, 0] * sg > .002) & (b[:, 2] < crotch) & (np.abs(b[:, 0]) < .3)]; zz = np.linspace(.10, crotch, 24); ax = []; 
+        for z in zz: m = lb[np.abs(lb[:, 2] - z) < .02]; ax.append((m[:, :2].min(0) + m[:, :2].max(0)) / 2)
+        ax = np.array(ax); ax[:4] = ax[4] + (ax[4] - ax[9]) / 5 * np.arange(4, 0, -1)[:, None] * .6; c = np.stack([np.interp(p[k, 2], zz, ax[:, i]) for i in (0, 1)], 1); d = p[k, :2] - c; r = np.linalg.norm(d, axis=1); u = d / r[:, None]; g = np.interp(p[k, 2], (hem, knee, crotch), (cms[2], cms[1], cms[0])) / 100 / math.tau
+        an = np.arctan2(u[:, 1], u[:, 0]); ell = g * (1 + .07 * np.cos(2 * (an - math.pi / 2))); tr = cKDTree(np.c_[lb[:, :2] * 1.0, lb[:, 2]]); _, i = tr.query(p[k]); rb = np.linalg.norm(lb[i][:, :2] - c, axis=1) + .004; rb = np.where(p[k, 2] < .13, 0, rb); w = S01((top - p[k, 2]) / .10); rn = np.maximum(ell, rb); p[k, :2] = c + u * (r * (1 - w) + rn * w)[:, None]
+    for _ in range(6): x = p + (L @ p - p) * .5; bd = np.zeros(len(p), bool); [bd.__setitem__(l, True) for l in lp]; p[~bd] = x[~bd]
+    return p.astype(F)
+def leg_map(v, p, crotch):
+    """for the seams: (forward of the leg's middle, outwards from it, height above the hem) for every point of the trousers, metres"""
+    b = S1 @ v; out = np.zeros((len(p), 3), F); hem = p[:, 2].min()
+    for sg in (1, -1):
+        k = p[:, 0] * sg > 0; lb = b[(b[:, 0] * sg > .002) & (b[:, 2] < crotch) & (np.abs(b[:, 0]) < .3)]; zz = np.linspace(.12, crotch, 20); ax = np.array([(lambda m: (m[:, :2].min(0) + m[:, :2].max(0)) / 2)(lb[np.abs(lb[:, 2] - z) < .02]) for z in zz]); c = np.stack([np.interp(p[k, 2], zz, ax[:, i]) for i in (0, 1)], 1); out[k] = np.stack([p[k, 1] - c[:, 1], (p[k, 0] - c[:, 0]) * sg, p[k, 2] - hem], 1)
+    return out
+def denim(name, color, worn=.5, thread=(196, 134, 70), stitched=True):
+    """twill with flat seams, a turned hem, dashed stitches and wear on the thighs. reads the attribute 'leg' of leg_map"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .88; b.inputs['Specular IOR Level'].default_value = .2; b.inputs['Sheen Weight'].default_value = .18; at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'leg'; se = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(at.outputs['Vector'], se.inputs[0]); X, Y, H = se.outputs
+    def M(op, a, b_=0., c=0.):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for i, q in enumerate((a, b_, c)): nt.links.new(q, n.inputs[i]) if hasattr(q, 'links') else n.inputs[i].__setattr__('default_value', q)
+        return n.outputs[0]
+    band = lambda d, w: M('SUBTRACT', 1., M('MINIMUM', M('DIVIDE', M('ABSOLUTE', d), w), 1.)); mul = lambda a, c: M('MULTIPLY', a, c); mx = lambda a, c: M('MAXIMUM', a, c)
+    seam = band(X, .0022); dash = M('GREATER_THAN', M('FRACT', mul(H, 260.)), .32); st = mul(mx(M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', X, .0050)), .0006), M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', X, .0085)), .0006)), mul(dash, M('GREATER_THAN', Y, 0.))); hemd = M('GREATER_THAN', M('FRACT', mul(M('ADD', X, Y), 230.)), .32); hs = mul(M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', H, .0145)), .0007), hemd); hl = band(M('SUBTRACT', H, .0165), .002); stitch = mx(st, hs) if stitched else M('MULTIPLY', H, 0.)
+    r = nt.nodes.new('ShaderNodeAttribute'); r.attribute_name = 'rest'; n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 9; n1.inputs['Detail'].default_value = 6; nt.links.new(r.outputs['Vector'], n1.inputs['Vector']); w = nt.nodes.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.bands_direction = 'DIAGONAL'; w.inputs['Scale'].default_value = 420; w.inputs['Distortion'].default_value = 1.2; nt.links.new(r.outputs['Vector'], w.inputs['Vector'])
+    front = M('SMOOTHSTEP' if 0 else 'MAXIMUM', mul(X, -14.), 0.); hi = M('SUBTRACT', 1., M('MINIMUM', M('DIVIDE', M('ABSOLUTE', M('SUBTRACT', H, .58)), .26), 1.)); wear = M('MINIMUM', M('ADD', mul(mul(front, hi), worn * 1.3), mul(M('SUBTRACT', n1.outputs[0], .42), worn * .5)), .8); wear = M('MAXIMUM', wear, 0.)
+    def mix(f, a, c):
+        n = nt.nodes.new('ShaderNodeMix'); n.data_type = 'RGBA'; nt.links.new(f, n.inputs[0])
+        for i, q in ((6, a), (7, c)): nt.links.new(q, n.inputs[i]) if hasattr(q, 'links') else n.inputs[i].__setattr__('default_value', (*lin(q).tolist(), 1))
+        return n.outputs[2]
+    light = tuple(int(c + (205 - c) * .42) for c in color); dark = tuple(int(c * .52) for c in color); c1 = mix(wear, color, light); c1 = mix(mul(w.outputs[0], .07), c1, light); c1 = mix(mul(mx(seam, hl), .8), c1, dark); c1 = mix(stitch, c1, thread); nt.links.new(c1, b.inputs['Base Color'])
+    h = M('ADD', M('ADD', mul(w.outputs[0], .04), mul(mx(seam, hl), -1.)), mul(stitch, .5)); p = nt.nodes.new('ShaderNodeBump'); p.inputs['Strength'].default_value = .7; p.inputs['Distance'].default_value = .0012; nt.links.new(h, p.inputs['Height']); nt.links.new(p.outputs[0], b.inputs['Normal']); return m
 def rim(v, q, loop, out=.0035, w=.0085, th=.0032, W=None):
     """a sewn band along an open edge"""
     P = v[loop].astype(float); k = len(P); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[P, P[:1]], axis=0), axis=1))]; ev = np.linspace(0, d[-1], 256, endpoint=False); P = np.stack([np.interp(ev, d, np.r_[P[:, i], P[:1, i]]) for i in range(3)], 1); fq = np.fft.rfft(P, axis=0); fq *= np.exp(-(np.arange(len(fq)) / 16.) ** 4)[:, None]; P = np.fft.irfft(fq, 256, axis=0).astype(F); near = cKDTree(v[loop]).query(P)[1]; loop = loop[near]; k = 256
@@ -241,6 +297,17 @@ def rim(v, q, loop, out=.0035, w=.0085, th=.0032, W=None):
     for _ in range(12): n = nrm(n + np.roll(n, 1, 0) + np.roll(n, -1, 0))
     t = nrm(np.roll(P, -1, 0) - np.roll(P, 1, 0)); b = np.cross(t, n); a = np.linspace(0, math.tau, 14, endpoint=False); vv = P[:, None] + n[:, None] * (np.sin(a) * th + out * 0)[None, :, None] + b[:, None] * (np.cos(a) * w)[None, :, None]
     i, j = np.meshgrid(np.arange(k), np.arange(14), indexing='ij'); f = np.stack([i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) % k * 14 + (j + 1) % 14, (i + 1) % k * 14 + j], -1).reshape(-1, 4); return vv.reshape(-1, 3), f, np.repeat(loop, 14)
+def lapels(v0, q, loop, low, notch):
+    """the collar and lapels of a coat, folded back over its front. on the coat at rest: returns (for every point: 6 coat points and their weights, how high it stands), quads. low, notch: heights in metres"""
+    P = v0[loop].astype(float); n = normals(v0, q)[loop]; k = len(P)
+    for _ in range(14): P = .5 * P + .25 * (np.roll(P, 1, 0) + np.roll(P, -1, 0)); n = nrm(n + np.roll(n, 1, 0) + np.roll(n, -1, 0))
+    b = np.cross(nrm(np.roll(P, -1, 0) - np.roll(P, 1, 0)), n)
+    for _ in range(20): b = nrm(b + np.roll(b, 1, 0) + np.roll(b, -1, 0))
+    c = v0[q].mean(1); T = cKDTree(c); b = b * (1 if T.query(P + b * .03)[0].mean() < T.query(P - b * .03)[0].mean() else -1); up = P[:, 2] > low; i0 = next(i for i in range(k) if up[i] and not up[i - 1]); ii = [(i0 + j) % k for j in range(int(up.sum()))]; P, b = P[ii], b[ii]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; e = np.linspace(0, d[-1], 220); P, b = (np.stack([np.interp(e, d, x[:, i]) for i in range(3)], 1) for x in (P, b))
+    for _ in range(60): P[1:-1] += .5 * (.5 * (P[:-2] + P[2:]) - P[1:-1]); b[1:-1] += .5 * (.5 * (b[:-2] + b[2:]) - b[1:-1])
+    b = nrm(b); z = P[:, 2]; fr = P[:, 1] < np.median(P[:, 1]) + .02
+    lap_ = .078 * np.clip((z - low) / (notch - low), 0, 1) ** .8; col = np.interp(z, (notch, notch + .012, notch + .05, z.max()), (.050, .054, .050, .046)); w = np.where(z < notch, lap_, col); w = w * (1 - .55 * np.exp(-((z - notch) / .0035) ** 2)); m = 12; t = np.linspace(-.04, 1, m); G = P[:, None] + b[:, None] * (w[:, None] * t[None])[..., None]; dd, ix = cKDTree(v0).query(G.reshape(-1, 3), k=14); W = 1 / (dd + .006) ** 2; W /= W.sum(1)[:, None]; h = np.broadcast_to(np.interp(t, (-.04, .0, .12, .9, 1), (.0, .0045, .0085, .0060, .0035))[None], (220, m)).reshape(-1)
+    i, j = np.meshgrid(np.arange(219), np.arange(m - 1), indexing='ij'); return ix, W.astype(F), h.astype(F), np.stack([i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j], -1).reshape(-1, 4)
 def finer(v, q, W):
     """one more round of subdivision for a garment, before it is simulated"""
     S, g = cc(q, len(v)); return (S @ v).astype(F), g, (S @ W).tocsr(), loops(g)
@@ -292,8 +359,13 @@ class Cloth:
         o, s.cs = _colours(e, n); s.e, s.r, s.k, s.col = e[o], r[o].astype(np.float64), k[o], cl[o]; s.w = np.ones(n) if pin is None else 1 - np.asarray(pin, float); s.w[s.w < .02] = 0
         s.near = cKDTree(bv).query(v)[1].astype(np.int64); L = lap(bq, len(bv)).tocsr(); mx = 8; s.nbr = np.full((len(bv), mx), -1, np.int64); 
         for i in range(len(bv)): c = L.indices[L.indptr[i]:L.indptr[i + 1]][:mx]; s.nbr[i, :len(c)] = c
-        d = ((v - bv[s.near]) * normals(bv, bq)[s.near]).sum(1); s.gap = np.minimum(gap, np.maximum(d * .8, .0015)); s.bq = bq; s.x = s.y = None
-    def step(s, bv, target, dt=1 / 48, sub=4, it=12, g=5., damp=.10, follow=.0):
+        d = ((v - bv[s.near]) * normals(bv, bq)[s.near]).sum(1); s.gap = np.minimum(gap, np.maximum(d * .8, .0015)); s.bq = bq; s.x = s.y = None; s.more = []
+    def also(s, p, q, near_z):
+        """another body the cloth rests on (a shoe): points at rest and quads. only cloth below near_z looks at it"""
+        L = lap(q, len(p)).tocsr(); nbr = np.full((len(p), 8), -1, np.int64)
+        for i in range(len(p)): c = L.indices[L.indptr[i]:L.indptr[i + 1]][:8]; nbr[i, :len(c)] = c
+        k = np.where(s.v[:, 2] < near_z)[0]; s.more.append(dict(q=q, nbr=nbr, k=k, near=cKDTree(p).query(s.v[k])[1].astype(np.int64)))
+    def step(s, bv, target, dt=1 / 48, sub=4, it=12, g=5., damp=.10, follow=.0, more=()):
         """one moment: the body is now bv, target is where the garment would be if it were painted on (only pinned points use it)"""
         bn = normals(bv, s.bq).astype(np.float64); bv = bv.astype(np.float64)
         target = target.astype(np.float64)
@@ -303,6 +375,8 @@ class Cloth:
             B = s.b0 + (bv - s.b0) * (q + 1) / sub; h = dt / sub; vel = (s.x - s.y) * (1 - damp); vm = np.linalg.norm(vel, axis=1, keepdims=True); vel *= np.minimum(1, .010 / (vm + 1e-9)); p = s.x.copy(); x = s.x + vel; x[:, 2] -= g * h * h; pin = s.w == 0; x[pin] = tg[pin]
             for _ in range(it):
                 _relax(x, s.e, s.r, s.k, s.col, s.cs, s.w); d = x - tg; l = np.linalg.norm(d, axis=1); x = tg + d * np.minimum(1, s.slack / (l + 1e-9))[:, None]; _touch(x, p, B, bn, s.near, s.nbr, s.gap, .35, s.w)
+                for M_, mv in zip(s.more, more):
+                    k_ = M_['k']; xk, pk = x[k_], p[k_]; _touch(xk, pk, mv[0], mv[1], M_['near'], M_['nbr'], np.full(len(k_), .0035), .5, s.w[k_]); x[k_] = xk
             s.y = p; s.x = x
         s.b0 = bv; s.t0 = target; return s.x.astype(F)
 
@@ -323,7 +397,7 @@ def strands(H, field, style, n=42000, steps=9, clump=.20, seed=4):
     q = np.linspace(0, 1, steps)[None, :, None]; pull = .74 * q ** 1.3; off = (root - root[cen][own])[:, None]; S = S * (1 - pull) + (G[own] + off * (1 - .72 * q)) * pull; w = r.normal(0, .012, (k, 1, 3)) * q + .010 * np.sin(q * 7 + r.uniform(0, 6, (k, 1, 1))) * r.normal(0, 1, (k, 1, 3)); return (S + w).astype(F)
 def fade_line(H):
     """the sharp line of a barber: straight across, a clean corner at the temple, down to a neat sideburn, close round the ear, a tapered nape"""
-    x, y, z = np.abs(H.u[:, 0]), H.u[:, 1], H.u[:, 2]; top = z - (2.30 + .06 * np.cos(x * 5) * (x < 1.2)); side = y - np.interp(z, (-1.0, -.4, .2, .7, 1.05, 1.45, 1.9, 2.3), (1.80, 1.74, 1.58, 1.30, .98, .78, .62, .42)); k = S01((x - 1.52) / .22); a = np.where(y > 1.9, 3., top * (1 - k) + side * k)
+    x, y, z = np.abs(H.u[:, 0]), H.u[:, 1], H.u[:, 2]; xs = H.u[:, 0]; top = z - (2.30 + .06 * np.cos(x * 5) * (x < 1.2) + .055 * np.sin(xs * 7.3 + 1) + .035 * np.sin(xs * 17 + .4) + .02 * np.sin(xs * 31) + .10 * np.exp(-((x - 1.35) / .3) ** 2)); side = y - np.interp(z, (-1.0, -.4, .2, .7, 1.05, 1.45, 1.9, 2.3), (1.80, 1.74, 1.58, 1.30, .98, .78, .62, .42)); k = S01((x - 1.52) / .22); a = np.where(y > 1.9, 3., top * (1 - k) + side * k)
     low = z - np.interp(y, (1.6, 2.1, 2.2, 3.15, 3.35, 3.8, 4.3, 5.0, 7), (-.72, -.66, .05, .05, -1.05, -1.75, -2.25, -2.45, -2.45)); return np.minimum(np.minimum(a, low), np.where(y > 1.5, (pinna(H) - .07) * 1.2, 9))
 def fade_amount(u):
     """how much hair the clippers left: 0 skin, 1 full. grows upwards from the ear and the nape"""
@@ -336,12 +410,12 @@ def centres(p, d, r):
     for j in r.permutation(len(p)):
         if left[j]: c.append(j); left[T.query_ball_point(p[j], d * r.uniform(.65, 1.35))] = False
     return np.array(c)
-def textured(H, seed=6, n_top=46000, n_side=34000, steps=10):
+def textured(H, seed=6, n_top=46000, n_side=40000, steps=10):
     """a textured fade: clipped sides, a long top that stands up in loose pointed pieces and leans forward and to one side. two sets of strands (n, k, 3) in E"""
     r = np.random.default_rng(seed); L = fade_line(H); tl = top_line(H.u); q = np.linspace(0, 1, steps)
-    p, e = scatter(H, np.minimum(L + .02, tl + .10), n_top, r); keep = r.random(len(p)) < S01(e / .10 + .25); p = p[keep]
+    p, e = scatter(H, np.minimum(L + .02, tl + .10), n_top, r); keep = r.random(len(p)) < S01(e / .22 + .10); p = p[keep]
     def comb(p, big):
-        _, n = H.snap(p); x, y, z = p.T; m = len(p); fr = S01((2.2 - y) / 2.4); ed = S01((np.abs(x) - 1.0) / 1.0); cr = S01((y - 3.0) / 1.5); up = nrm(n * .45 + A(0, 0, 1) * (.9 - .35 * cr)[:, None] + A(0, .30, 0) * fr[:, None]); lean = np.stack([.58 - .42 * S01((x + .1) / 1.4), -.72 + .74 * fr + .20 * cr, -.12 * np.ones(m) - .30 * cr], 1); up = nrm(up - np.stack([.20 * S01((x - .6) / 1.0), 0 * x, 0 * x], 1)); ln = (1.12 + .62 * fr) * (1 - .16 * ed) * (1 - .14 * cr)
+        _, n = H.snap(p); x, y, z = p.T; m = len(p); fr = S01((2.2 - y) / 2.4); ed = S01((np.abs(x) - 1.0) / 1.0); cr = S01((y - 3.0) / 1.5); up = nrm(n * .45 + A(0, 0, 1) * (.9 - .35 * cr)[:, None] + A(0, .30, 0) * fr[:, None]); lean = np.stack([.58 - .42 * S01((x + .1) / 1.4), -.72 + .74 * fr + .20 * cr, -.12 * np.ones(m) - .30 * cr], 1); up = nrm(up - np.stack([.20 * S01((x - .6) / 1.0), 0 * x, 0 * x], 1)); ln = (1.12 + .62 * fr) * (1 - .16 * ed) * (1 - .14 * cr); lo_ = 1 - S01(top_line(p) / .75); lo_ = lo_ * S01((y + .2) / .9); ln = ln * (1 - .70 * lo_); up = nrm(up * (1 - .62 * lo_)[:, None] + n * (.30 * lo_)[:, None]); lean = lean * (1 - .5 * lo_)[:, None] + np.stack([0 * x, .30 * lo_, -.40 * lo_], 1)      # where the top meets the clipped side it lies down and gets short, so there is no shelf
         if big: up = nrm(up + r.normal(0, .12, (m, 3))); lean = lean + r.normal(0, .20, (m, 3)); ln = ln * r.uniform(.78, 1.16, m)
         return up, lean, ln
     def shape(p, up, lean, ln, bend): return p[:, None] + (up[:, None] * (q * (1 - .30 * q))[None, :, None] + lean[:, None] * (q ** 1.7)[None, :, None] * bend[:, None, None]) * ln[:, None, None]
@@ -349,11 +423,19 @@ def textured(H, seed=6, n_top=46000, n_side=34000, steps=10):
     o2 = cKDTree(p[c2]).query(p)[1]; u_, l_, n_ = comb(p, False); S = shape(p, u_, l_, n_ * r.uniform(.80, 1.05, len(p)), r.uniform(.8, 1.1, len(p))); of = (p - p[c2][o2])[:, None]; k2 = (.88 * q ** .75)[None, :, None]; T = S * (1 - k2) + (G2[o2] + of * (1 - .80 * q[None, :, None] ** 1.4)) * k2; m = len(p); cut_ = r.uniform(.84, 1.0, m); fly = r.random(m) < .035; T = p[:, None] + (T - p[:, None]) * cut_[:, None, None]; T = T + r.normal(0, .010, (m, 1, 3)) * q[None, :, None] + (fly[:, None, None] * r.normal(0, .16, (m, 1, 3))) * (q ** 2)[None, :, None]
     for j in range(1, steps):                                                                                       # nothing goes into the scalp
         d, i = H.T.query(T[:, j]); s_ = ((T[:, j] - H.P[i]) * H.N[i]).sum(1); T[:, j] += H.N[i] * np.maximum(.03 + .02 * j / steps - s_, 0)[:, None]
-    p, e = scatter(H, np.minimum(L + .02, -tl + .22), n_side, r); fa = fade_amount(p); keep = r.random(len(p)) < (.42 + .58 * fa) * S01(e / .08 + .35); p, fa = p[keep], fa[keep]; _, n = H.snap(p); bk = S01((p[:, 1] - 3.6) / 1.2); d = np.stack([0 * bk, .55 * (1 - bk), -.85 + 0 * bk], 1) + r.normal(0, .14, (len(p), 3)); d = nrm(d - n * (d * n).sum(1)[:, None]); ln = (.13 + .36 * fa ** 1.2) * (1 - .55 * S01((top_line(p) + .75) / .75)) * r.uniform(.75, 1.15, len(p)); q5 = np.linspace(0, 1, 5)[None, :, None]; B = p[:, None] + (n[:, None] * (.62 * q5 * (1 - .35 * q5)) + d[:, None] * q5 * .85) * ln[:, None, None]
+    p, e = scatter(H, np.minimum(L + .02, -tl + .50), n_side, r); fa = fade_amount(p); keep = r.random(len(p)) < (.42 + .58 * fa) * S01(e / .08 + .35); p, fa = p[keep], fa[keep]; _, n = H.snap(p); bk = S01((p[:, 1] - 3.6) / 1.2); d = np.stack([0 * bk, .55 * (1 - bk), -.85 + 0 * bk], 1) + r.normal(0, .14, (len(p), 3)); d = nrm(d - n * (d * n).sum(1)[:, None]); ln = (.13 + .36 * fa ** 1.2) * (1 - .15 * S01((top_line(p) + .75) / .75)) * r.uniform(.75, 1.15, len(p)); q5 = np.linspace(0, 1, 5)[None, :, None]; B = p[:, None] + (n[:, None] * (.62 * q5 * (1 - .35 * q5)) + d[:, None] * q5 * .85) * ln[:, None, None]
     return T.astype(F), B.astype(F)
+def skin_mat(name):
+    """pores, fine grain and a shine that is never even: all measured on the skin at rest (metres), so nothing swims when he moves"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; K = nt.links.new; c = N('ShaderNodeAttribute'); c.attribute_name = 'Col'; r = N('ShaderNodeAttribute'); r.attribute_name = 'rest'; b.inputs['Specular IOR Level'].default_value = .40; b.inputs['Subsurface Weight'].default_value = .26; b.inputs['Subsurface Radius'].default_value = (1, .34, .18); b.inputs['Subsurface Scale'].default_value = .009
+    def noise(sc, det=3): n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = det; K(r.outputs['Vector'], n.inputs['Vector']); return n.outputs[0]
+    v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 720; K(r.outputs['Vector'], v.inputs['Vector']); mr = N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .3; mr.inputs['From Max'].default_value = .7; mr.inputs['To Min'].default_value = .40; mr.inputs['To Max'].default_value = .62; K(noise(70, 5), mr.inputs['Value']); K(mr.outputs[0], b.inputs['Roughness'])
+    cv = N('ShaderNodeMapRange'); cv.inputs['From Min'].default_value = .3; cv.inputs['From Max'].default_value = .7; cv.inputs['To Min'].default_value = .93; cv.inputs['To Max'].default_value = 1.06; K(noise(330, 4), cv.inputs['Value']); x = N('ShaderNodeVectorMath'); x.operation = 'SCALE'; K(c.outputs['Color'], x.inputs[0]); K(cv.outputs[0], x.inputs['Scale']); K(x.outputs[0], b.inputs['Base Color']); prev = None
+    for h, st, di in ((noise(110), .30, .0009), (v.outputs['Distance'], .32, .00035), (noise(1500), .25, .0002)): p = N('ShaderNodeBump'); p.inputs['Strength'].default_value = st; p.inputs['Distance'].default_value = di; K(h, p.inputs['Height']); prev and K(prev, p.inputs['Normal']); prev = p.outputs[0]
+    K(prev, b.inputs['Normal']); return m
 def strand_mat(name, c, rough=.34):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; o = nt.nodes['Material Output']; h = nt.nodes.new('ShaderNodeBsdfHairPrincipled'); h.parametrization = 'COLOR'; h.inputs['Color'].default_value = (*lin(c).tolist(), 1); h.inputs['Roughness'].default_value = rough; h.inputs['Radial Roughness'].default_value = .45; h.inputs['Random Roughness'].default_value = .25; h.inputs['Coat'].default_value = .0
-    i = nt.nodes.new('ShaderNodeHairInfo'); v = nt.nodes.new('ShaderNodeHueSaturation'); r = nt.nodes.new('ShaderNodeMapRange'); r.inputs['To Min'].default_value = .70; r.inputs['To Max'].default_value = 1.45; v.inputs['Color'].default_value = (*lin(c).tolist(), 1); nt.links.new(i.outputs['Random'], r.inputs['Value']); nt.links.new(r.outputs[0], v.inputs['Value']); nt.links.new(v.outputs[0], h.inputs['Color']); b.inputs['Roughness'].default_value = .42; b.inputs['Specular IOR Level'].default_value = .35; nt.links.new(v.outputs[0], b.inputs['Base Color']); x = nt.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value = .05; nt.links.new(b.outputs[0], x.inputs[1]); nt.links.new(h.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs['Surface']); return m
+    i = nt.nodes.new('ShaderNodeHairInfo'); v = nt.nodes.new('ShaderNodeHueSaturation'); r = nt.nodes.new('ShaderNodeMapRange'); r.inputs['To Min'].default_value = .70; r.inputs['To Max'].default_value = 1.45; v.inputs['Color'].default_value = (*lin(c).tolist(), 1); nt.links.new(i.outputs['Random'], r.inputs['Value']); nt.links.new(r.outputs[0], v.inputs['Value']); nt.links.new(v.outputs[0], h.inputs['Color']); b.inputs['Roughness'].default_value = .34; b.inputs['Specular IOR Level'].default_value = .55; nt.links.new(v.outputs[0], b.inputs['Base Color']); x = nt.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value = .05; nt.links.new(b.outputs[0], x.inputs[1]); nt.links.new(h.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs['Surface']); return m
 def mk_hair(name, P, mat_, r0=.00016):
     n, k = P.shape[:2]; c = bpy.data.hair_curves.new(name); c.add_curves([k] * n); c.position_data.foreach_set('vector', P.astype(F).ravel()); a = c.attributes.get('radius') or c.attributes.new('radius', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.tile(r0 * np.interp(np.linspace(0, 1, k), (0, .6, 1), (1, .9, .25)), n).astype(F)); c.materials.append(mat_); o = bpy.data.objects.new(name, c); bpy.context.scene.collection.objects.link(o); return o
 # ------------------------------------------------------------------ shoes, built round the person's own foot
