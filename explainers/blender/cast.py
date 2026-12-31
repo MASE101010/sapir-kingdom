@@ -71,7 +71,7 @@ class Person:
         if s.tc: hide |= s.tc(w0) > .012
         mk('body', skin_dq(H.w, s.M, WF), QF[~hide[QF].all(1)], m['skin'], paint(s.H0, c, s.shut), [('rest', w0)])
         if not barefoot:                                                                                            # socks: the ankle, a hair thinner than the skin so it never comes through the shoe
-            f = QF[(w0[QF][:, :, 2] < .32).all(1) & (w0[QF][:, :, 2] > .055).all(1)]; mk('sock', skin_dq((H.w - normals(H.w, QF) * (.006 * (w0[:, 2] < .10) + .001)[:, None]).astype(F), s.M, WF), f, s.m['sock'])
+            f = QF[(w0[QF][:, :, 2] < .32).all(1) & (w0[QF][:, :, 2] > .085).all(1)]; mk('sock', skin_dq((H.w - normals(H.w, QF) * (.012 * (w0[:, 2] < .12) + .001)[:, None]).astype(F), s.M, WF), f, s.m['sock'])
         for p, q, k in eyeballs(s.H0, c, look): mk('eye', hd(p), q, m['eye'], k)
         for p, q in cornea(s.H0, look): o = mk('cornea', hd(p), q, m['clear']); o.visible_shadow = False
         if not s.shut:
