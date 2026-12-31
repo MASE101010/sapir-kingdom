@@ -21,17 +21,17 @@ def moustache(H):
             t = np.linspace(0, 1, 16); x = -.10 + (x1 + .10) * t; z = z0 + (z1 - z0) * t ** 1.9; d, i = T.query(np.stack([s * x, z], 1), k=30); y = H.P[f][i][..., 1].min(1); y = np.polyval(np.polyfit(t, y, 3), t); p = np.stack([s * x, y - o, z], 1); n = nrm(np.stack([s * .75 * t, -np.ones(16), .25 * np.ones(16)], 1)); L.append(lock(H, p.astype(F), n.astype(F), w * np.interp(t, (0, .15, .6, 1), (.8, 1, .8, .08)), .20 * np.interp(t, (0, .2, .7, 1), (.8, 1, .75, .15)), 5 * j + s))
     return joinl(L)
 MAN = dict(name='man', shape=A0, kw=dict(eyes=1.38, head=1.16, tall=1.80), skin=(226, 160, 126), stubble=.18, hair=(38, 25, 20), hair_hi=(92, 62, 46), iris=(118, 74, 40), top=quiff, tee=((38, 116, 120), dict(neck=.034, hem=-.055, gap=.012, belly=.02)), pants=(48, 66, 102))
-VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.007, belly=.008, sleeve=.8)), coat=(238, 238, 232), pants=(96, 78, 64), glasses=True)
+VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.009, belly=.012, sleeve=.8)), coat=(238, 238, 232), pants=(96, 78, 64), glasses=True)
 class Person:
     def __init__(s, c, face='calm'):
         s.c = c; s.v, s.ey = person(c['shape'], **c['kw']); s.b1 = S1 @ s.v; v = s.v; s.set_face(face); s.G = []; pz = joint(v, 'pelvis.L')[2]; nz = joint(v, 'neck01')[2]
         t, g = trousers(v, leg=.030); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.tt = t; s.G.append(['pants', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.14, pin=S01((p[:, 2] - pz - .02) / .02), slack=.03), (.016, .009, .009)])
-        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.11, gap=.006 + .010 * S01((pz + .10 - p[:, 2]) / .05), slack=.003 + .045 * S01((nz - .20 - p[:, 2]) / .22)), (.009, .009, .007, .007)])
+        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.028, bend=.10, gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
         s.tc = None
         if c.get('coat'):
-            t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.022, belly=.016); nk = joint(v, 'neck01')
+            t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.026, belly=.020); nk = joint(v, 'neck01')
             def tc(p): x, y, z = p.T; w = .030 + .05 * S01((nk[2] - .05 - z) / .5) + .25 * np.maximum(0, z - nk[2] + .07); return np.where(y < nk[1] - .01 + .09 * (z < pz + .01), np.minimum(t0(p), (np.abs(x) - w) * 1.), t0(p))
-            p, q, W, l = cut(v, tc, g0, loose=60); p, q, W, l = finer(p, q, W); s.tc = tc; s.G.append(['coat', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.03, bend=.16, gap=.016, slack=.004 + .05 * S01((nz - .20 - p[:, 2]) / .22)), (.006,) * 6])
+            p, q, W, l = cut(v, tc, g0, loose=60); p, q, W, l = finer(p, q, W); s.tc = tc; s.G.append(['coat', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.03, bend=.16, gap=.021, slack=.004 + .05 * S01((nz - .05 - p[:, 2]) / .2)), (.006,) * 6])
     def set_face(s, face):
         f = EX[face] if isinstance(face, str) else face; s.shut = min(1, f.get('x/eye-*-closure', 0)); s.vf, s.ef = person({**s.c['shape'], **sides(f)}, **s.c['kw']); s.H = Head(s.vf, [(c, r) for c, r in s.ey]); s.H0 = Head(s.v, s.ey)
     def mats(s):
