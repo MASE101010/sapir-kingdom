@@ -8,8 +8,8 @@ for l in open(D + '/3dobjs/base.obj'):
     elif l.startswith('f '): G.setdefault(g, []).append([int(x.split('/')[0]) - 1 for x in l.split()[1:]])
 V = np.array(V, np.float32); out = {'V': V}
 for k in ('body', 'helper-tights', 'helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue', 'helper-l-eye', 'helper-r-eye'): out['F_' + k] = np.array([f if len(f) == 4 else f + [f[-1]] for f in G[k]], np.int32)
-T = D + '/targets/'; M = 'macrodetails/'; want = [M + f'caucasian-male-{a}' for a in ('young', 'child')] + [M + f'universal-male-{a}-averagemuscle-{w}weight' for a in ('young', 'child') for w in ('average', 'min')] + [M + f'universal-male-young-maxmuscle-{w}weight' for w in ('average', 'min')] + [M + f'proportions/male-{a}-averagemuscle-averageweight-idealproportions' for a in ('young', 'child')]
-for d in ('head', 'eyes', 'nose', 'mouth', 'chin', 'cheek', 'forehead', 'eyebrows', 'ears', 'neck', 'expression/units/caucasian'): want += [d + '/' + os.path.basename(f)[:-7] for f in sorted(glob.glob(T + d + '/*.target'))]
+T = D + '/targets/'; M = 'macrodetails/'; SX = [(g, a) for g in ('male', 'female') for a in ('young', 'old', 'child')]; want = [M + f'{e}-{g}-{a}' for g, a in SX for e in ('caucasian', 'african')] + [M + f'universal-{g}-{a}-{u}muscle-{w}weight' for g, a in SX for u in ('min', 'average', 'max') for w in ('min', 'average', 'max')] + [M + f'proportions/{g}-{a}-averagemuscle-averageweight-idealproportions' for g, a in SX]
+for d in ('head', 'eyes', 'nose', 'mouth', 'chin', 'cheek', 'forehead', 'eyebrows', 'ears', 'neck', 'torso', 'stomach', 'armslegs', 'hip', 'expression/units/caucasian'): want += [d + '/' + os.path.basename(f)[:-7] for f in sorted(glob.glob(T + d + '/*.target'))]
 names, I, X, P = [], [], [], [0]
 for w in want:
     f = T + w + '.target'
