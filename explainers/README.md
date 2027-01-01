@@ -55,6 +55,7 @@ dub's own word timings. Scripts live in `tts.json` (the text sent to ElevenLabs,
   "יצא" came out "yatse". Put it back as found afterwards. The history holds other chats' items too (dub.yml looks 200 back).
 - 24.12: דְּלִי with a dagesh came out "deli". Write דלי plain or דְלִי, and בַּדְלִי (no dagesh in the ד): "dli", "badli". Latin letters (DLI) are spelled out as "di-el".
 - למטה and למעלה are written in plain regular spelling, with no nikud (Michael, 29.12).
+- 1.1.2027: write ינסו plain, with no nikud (Michael): יְנַסּוּ came out with the stress in the middle. שרוך: send סְרוֹךְ. נמתח: send ונמתח plain. לוודא: לְוַדֵּא.
 - 25.12: no fades or dissolves between scenes, straight cuts (FADE = 0 in every new story file).
 
 - 25.12 (9008): import `fast` right after `rig` in a new story: shapes without bpy.ops (2,200 objects in 3 s instead of 5 minutes). Coplanar faces render black: always offset by a few mm. Dub: ענתה came out onta (write עַנְתָה), תִּבְחֲרוּ came out tivxeru (write תִּבְחָארוּ), מעודדות lost its m (write מְעוֹדֵדוֹת). Never edit tracked files while out/get.sh runs: its pull fails.

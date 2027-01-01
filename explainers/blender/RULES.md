@@ -66,3 +66,18 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - The body's net is very dense at three small points (chest, navel); a shirt cut from it keeps a point there that no ironing removes. `even()` in cast.py spreads the threads again and `membrane()` takes the points off the body the cloth feels. Look at every shirt from close before a final render.
 - A snake's shadow: one column that leans in from behind its person, never a neck that goes out and comes back (it reads as two humps).
 - Story flags come after `--`: `python3 story9012.py -- --list 57 --pct 45`; without it the whole film starts rendering.
+
+## Michael's list for better 3D and sound (1.1.2027): go over it before every new fable
+Already in the engine: rigged people with cloth that follows the body, cloth simulation, inverse kinematics (`reach`), blend shapes (faces), subdivision, subsurface scattering in the skin, cornea reflections, global illumination and refraction (Cycles), area and rim lights, measured proportions, emission (the ruler). Hair is real strands, which is better than hair cards.
+Weak today, the work for the next film, in this order:
+1. Set dressing: 15 to 25 props in a room, things that tell who lives there, nothing repeated; a view behind the window.
+2. PBR: every material gets its own roughness map and normal map (wood, wall paint, cotton, denim, ceramic), not one flat value. Photoscanned CC0 textures (Poly Haven, ambientCG) once those hosts are allowed for the workspace.
+3. High poly modelling: bevelled edges on every object, folds in curtains and bedding, modelled seams.
+4. Light: one motivated key per set (window, lamp), a soft fill, a rim on every person; the background a stop darker than the face.
+5. Colour grade: compare ACES with AgX on three stills of each set, one look for the whole film.
+6. Physics simulation for everything that falls or hangs.
+7. Procedural geometry for buildings (ledges, windows, spires) when a story goes outdoors.
+Only for real-time games, no use in Cycles: GPU instancing as a speed trick (we do use instances for many copies), planar reflections (Cycles has true ones).
+Sound: foley for every touch and step, sync points on words and cuts, two or three layers for each big hit, an ambience bed for every place that changes on the cut (`fable_sound_9012.py` has the first ones), mix levels (voice first, music about 10 dB under, effects between). "User gesture" belongs to web pages (sound starts after a tap), not to films.
+
+Pronunciation: ינסו is sent to the voice plain, with no nikud (Michael, 1.1). With nikud the stress moved to the middle (yeNAsu). שרוך is sent as סְרוֹךְ and shown as שרוך.

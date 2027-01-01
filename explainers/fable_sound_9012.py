@@ -42,4 +42,17 @@ put(fx, rustle(.5), L[13] + .15, .25, -.4); [put(fx, slap(), x, .3, p) for x, p 
 rule(L[15], L[16] - .1); put(fx, slither(1.6), L[15] + .6, .7, -.4); put(fx, slither(1.4), L[16], .8, .4); env_ = word(16, 'שאתם', 1); put(fx, hiss(.6), env_ + .1, .35, .5); put(fx, hiss(.6), env_ + .6, .35, -.5)
 clap(L[17] + .1, e1 - .2, 90, .28); clap(e1 - .2, e1 + .5, 10, .14); [put(fx, bell(m, 1.1), L[17] + .5 + i * .08, .14) for i, m in enumerate((84, 88, 91, 96))]; put(fx, whoosh(.6, 200, 2400), e1 - .4, .9); put(fx, thud(46), e1 + .1, 1.1); put(fx, hiss(1.0), e1 + .2, .55, .4); put(fx, hiss(.9), e1 + .45, .5, -.4)
 t0 = L[18] + (L[19] - L[18]) * .38; put(fx, rustle(.5), t0, .3); [heart(x, .5) for x in np.arange(t0 + .3, L[19] - .2, .72)]; put(fx, slither(1.0), t0 + .4, .5, .3); put(fx, hiss(1.0), DUR - 1.15, .55); put(fx, thud(50), DUR - .55, .5)
+# ---- the bed: every place has its own air under everything, and it changes on the cut (Michael, 1.1: ambience bed)
+def air(d, lo, hi, g): x = fade(flt(nz(d), 'band', [lo, hi]), .06, .06); return x * g
+def crowdnoise(d):                                                                                                 # a hall full of people, no words
+    t = T(d); x = np.zeros(len(t))
+    for k in range(14): f = rng.uniform(260, 900); x += flt(nz(d), 'band', [f, f * 1.35]) * np.maximum(0, np.sin(2 * np.pi * rng.uniform(1.6, 3.6) * t + rng.random() * 6)) ** 2
+    return fade(x, .15, .25) * .10
+def hum(d, f=100): t = T(d); return fade(sum(np.sin(2 * np.pi * f * k * t + k) / k ** 1.5 for k in (1, 2, 3, 5)), .05, .05) * .05
+bed0, clin, life, stage = L[4] - .12, L[6] - .12, L[13] - .15, L[17] - .12
+for a_, b_ in ((0, bed0), (L[5] - .12, clin)): put(fx, air(b_ - a_, 120, 700, .05), a_, 1); [put(fx, flt(tick(i % 2), 'low', 2500), x, .07, -.6) for i, x in enumerate(np.arange(a_ + .2, b_ - .1, .5))]      # the living room and its clock
+for a_, b_ in ((bed0, L[5] - .12), (meas, L[11] - .12)): put(fx, air(b_ - a_, 90, 420, .05), a_, 1); put(fx, fade(cricket(b_ - a_), .05, .05), a_, .55, .6)                                                           # night behind the window
+for a_, b_ in ((clin, meas), (L[11] - .12, life)): put(fx, air(b_ - a_, 200, 1100, .035), a_, 1); put(fx, hum(b_ - a_), a_, .35, .3)                                                                                # the clinic: air and a lamp
+put(fx, air(stage - life, 150, 900, .045), life, 1); put(fx, crowdnoise(L[18] - stage), stage, 1.0); put(fx, air(DUR - L[18], 110, 500, .05), L[18], 1)
+steps(L[13] + .05, L[13] + 1.0, 3, .5, .8, .4); put(fx, rustle(.35, 700, 3500), L[13] + 1.05, .3, .4)                                                                                                              # he walks up, the shirt moves
 exec('\n'.join(src[m0:]))
