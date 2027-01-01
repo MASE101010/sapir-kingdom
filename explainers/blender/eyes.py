@@ -50,3 +50,31 @@ def glints(mk_=None):
             e1 = nrm(np.cross(up, h)); e2 = np.cross(h, e1); N = 15; gx, gz = np.meshgrid(np.linspace(-1, 1, N), np.linspace(-1, 1, N), indexing='ij'); d = h + (gx[..., None] * ha * e1 + gz[..., None] * hb * e2); d = nrm(d.reshape(-1, 3)); al = np.arccos(np.clip(d @ ax, -1, 1)); f = 1.004 + .085 * S01((.62 - al) / .5) + .004; v = C + d * (f * R * .965)[:, None]; sd = (np.abs(gx) ** 4 + np.abs(gz) ** 4).ravel() ** .25; so = S01((1 - sd) / .30) * st; i, j = np.meshgrid(np.arange(N - 1), np.arange(N - 1), indexing='ij'); q = np.stack([i * N + j, (i + 1) * N + j, (i + 1) * N + j + 1, i * N + j + 1], -1).reshape(-1, 4)
             o = mk('glint', v.astype(F), q, glint_mat()); at = o.data.attributes.new('soft', 'FLOAT', 'POINT'); at.data.foreach_set('value', so.astype(F)); o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     GL.clear()
+# ------------------------------------------------------------------ the edge of the lids, as it is seen: where the eyeball ends and the skin begins
+from mathutils.bvhtree import BVHTree
+def lid_line(H, n=44):
+    """for each eye: (upper, lower) edges of the opening as (k, 3) points and their angle from the middle, on the face as it is now"""
+    out = []
+    for (C, R), s in zip(H.ey, (1, -1)):
+        k = np.linalg.norm(H.w - C, axis=1) < R * 2.2; f = QF[k[QF].all(1)]; u, g = np.unique(f, return_inverse=True); B = BVHTree.FromPolygons(H.w[u].tolist(), g.reshape(f.shape).tolist()); dr = lambda fi, el: A(math.sin(fi) * math.cos(el) * s, -math.cos(fi) * math.cos(el), math.sin(el)); cov = lambda fi, el: B.ray_cast(V((C + dr(fi, el) * R * .97).tolist()), V(dr(fi, el).tolist()), R * .6)[0] is not None; up, lo = [], []
+        for fi in np.linspace(-1.05, 1.20, n):
+            E_ = np.linspace(-.75, .95, 52); c = np.array([cov(fi, e) for e in E_]); o = np.where(~c)[0]
+            if len(o) < 2: continue
+            runs = np.split(o, np.where(np.diff(o) > 1)[0] + 1); r = max(runs, key=len)
+            if len(r) < 2 or r[0] == 0 or r[-1] == len(E_) - 1: continue
+            for i, sg, L in ((r[-1], 1, up), (r[0], -1, lo)):
+                a, b = E_[i], E_[i + sg]
+                for _ in range(6): m = (a + b) / 2; a, b = (a, m) if cov(fi, m) else (m, b)
+                L.append((fi, (a + b) / 2))
+        sm = lambda L: np.array(L) if len(L) < 7 else np.stack([np.array(L)[:, 0], np.convolve(np.pad(np.array(L)[:, 1], 2, 'edge'), np.array([1, 2, 3, 2, 1]) / 9, 'valid')], 1); up, lo = sm(up), sm(lo); pt = lambda L, rr: np.array([C + dr(f_, e_) * R * rr for f_, e_ in L]) if len(L) else np.zeros((0, 3)); out.append((pt(up, 1.07), pt(lo, 1.06), up, lo))
+    return out
+def lashes(H, c, seed=8):
+    """hairs that grow out of the edge of the lid and follow its arch: forward, a little down, then up; they fan out at the sides. a few short ones below. (n, k, 3) in metres"""
+    r = np.random.default_rng(seed); L = []; q = np.linspace(0, 1, 7)[:, None]; ln, nu, nl = {**dict(len=.20, up=74, low=26), **c.get('lash', {})}.values(); E = H.E
+    for (up, lo, au, al), s in zip(lid_line(H), (1, -1)):
+        for P, a, n, sg in ((up, au, nu, 1), (lo, al, nl, -1)):
+            if len(P) < 6: continue
+            t = np.linspace(0, 1, len(P))
+            for x in r.uniform(.04, .99, n):
+                p = np.array([np.interp(x, t, P[:, j]) for j in range(3)]); fi = np.interp(x, t, a[:, 0]); w = .55 + .45 * math.sin(math.pi * min(1, x * .9 + .10)) + .18 * S01((x - .6) / .3); l = ln * E * w * r.uniform(.72, 1.08) * (1 if sg > 0 else .42); out = nrm(A(s * (math.sin(fi) * 1.1 + .10) + r.normal(0, .10), -math.cos(fi), 0)); L.append(p + out * l * (q * .95) + A(0, 0, sg) * l * (.62 * q ** 2 - .16 * q))
+    return np.array(L, F) if L else np.zeros((0, 7, 3), F)
