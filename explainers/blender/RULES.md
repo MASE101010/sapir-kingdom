@@ -61,3 +61,8 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - The message comes first (Michael, 1.1): watch the source fable to its very end, and write down its moral and its real-life part before writing a script. A fable without the turn to the viewer's own life is not finished.
 - A smile needs more than the corners of the mouth: cheeks up, angles up, the upper lip lifted so the upper teeth show (`BIG` in shots9012.py). The teeth sit 6 mm lower than the base mesh puts them. Look at every expression big, in front, before filming it.
 - A shadow can tell the truth about a person: `shadow` / `rise_sh` draw a snake's shadow behind someone, and `ghost` takes his own shadow away.
+
+## Clothes on a body (1.1.2027)
+- The body's net is very dense at three small points (chest, navel); a shirt cut from it keeps a point there that no ironing removes. `even()` in cast.py spreads the threads again and `membrane()` takes the points off the body the cloth feels. Look at every shirt from close before a final render.
+- A snake's shadow: one column that leans in from behind its person, never a neck that goes out and comes back (it reads as two humps).
+- Story flags come after `--`: `python3 story9012.py -- --list 57 --pct 45`; without it the whole film starts rendering.

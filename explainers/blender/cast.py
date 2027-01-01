@@ -34,13 +34,29 @@ VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=
 import json
 BODIES = json.load(open(HERE + '/bodies.json'))                                     # shapes found by measure.py from the measures of real men
 def figure(c, face={}): d, k, f = BODIES[c.get('body', c['name'])]; return person(d, **{**k, **c.get('size', {})}, face={**f, **both(c.get('looks', {})), **sides(face)})
+def membrane(p, L_, w, again=40):
+    """the points with w > .5 are stretched like a drum between those around them (solved at once), then the rim is softened"""
+    import scipy.sparse as sp_; from scipy.sparse.linalg import spsolve
+    p = p.astype(np.float64).copy(); i = np.where(w > .5)[0]; o = np.where(w <= .5)[0]; A_ = (sp_.identity(len(p)) - L_.astype(np.float64)).tocsr()[i]; p[i] = spsolve(A_[:, i].tocsc(), -(A_[:, o] @ p[o]))
+    for _ in range(again): p += (L_ @ p - p) * (.5 * np.minimum(1, 2 * w))[:, None]
+    return p
+def even(p, q, loops_, back):
+    """the body's net is very dense at three small points of the front (chest, navel); a shirt made from it kept a point there that no ironing removed. the threads are spread evenly again"""
+    p = p.astype(np.float64).copy(); L_ = lap(q, len(p)); e = np.concatenate([q[:, [i, (i + 1) % 4]] for i in range(4)]); d = np.linalg.norm(p[e[:, 0]] - p[e[:, 1]], axis=1); m = np.bincount(e.ravel(), np.repeat(d, 2), len(p)) / np.maximum(np.bincount(e.ravel(), minlength=len(p)), 1)
+    lo, hi = p[:, 2].min() + .05, p[:, 2].max() - .14; k = np.where((m < .45 * np.median(m)) & (p[:, 1] < back) & (np.abs(p[:, 0]) < .17) & (p[:, 2] > lo) & (p[:, 2] < hi))[0]; C = []
+    for i in k[np.argsort(m[k])]:
+        if all(np.linalg.norm(p[i] - c) > .05 for c in C): C.append(p[i].copy())
+    w = np.zeros(len(p)); [np.maximum(w, 1 - S01((np.linalg.norm(p - c, axis=1) - .035) / .03), out=w) for c in C]
+    for l in loops_: w[l] = 0
+    p = membrane(p, L_, w)
+    print('even', np.round(C, 3).tolist()); return p.astype(F), [c.astype(F) for c in C]
 class Person:
     def __init__(s, c, face='calm'):
         s.c = c; s.v, s.ey = figure(c); s.b1 = S1 @ s.v; v = s.v; z_ = s.b1[:, 2]; s_ = joint(v, 'upperarm01.L'); s.chest = (.6 * S01((s_[0] * .98 - np.abs(s.b1[:, 0])) / .03) * S01((s_[2] - .02 - z_) / .06) * S01((z_ - joint(v, 'pelvis.L')[2] - .17) / .08))[:, None].astype(F); s.set_face(face); s.G = []; pz = joint(v, 'pelvis.L')[2]; nz = joint(v, 'neck01')[2]
         import measure as ms; b_ = ms.body(v); t, g = trousers(v, leg=c.get('leg', .046), wide=.006); p, q, W, l = cut(v, t, g); p = tailor(v, p, q, l, c['girths'], b_['_cr'], b_['_kn']); p, q, W, l = finer(p, q, W); s.tt = t; s.G.append(['pants', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.016, bend=.30, across=.75, pin=S01((p[:, 2] - pz - .02) / .02), slack=.022 + .03 * S01((.30 - p[:, 2]) / .2)), (.016, .009, .009)]); s.shoes = {sd: shoe(v, sd, c['shoes']) for sd in 'LR'}; s.bare = False; s.legs = leg_map(v, s.G[0][1], b_['_cr'])
         for sd in 'LR':
             for n, p_, q_, _ in s.shoes[sd][:2]: s.G[0][5].also(p_, q_, .22)
-        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g, loose=90); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.10, across=1., gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
+        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g, loose=90); p, s.dots = even(p, q, l, joint(v, 'spine03')[1]); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.10, across=1., gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
         s.tc = None
         if c.get('coat'):
             t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.026, belly=.020); nk = joint(v, 'neck01')
@@ -59,7 +75,12 @@ class Person:
     def cloth(s, M):
         """one frame: the body is at M, the clothes follow"""
         s.M = M; B = skin_dq(s.b1, s.M, W1)
-        B2 = B.copy()
+        if not hasattr(s, 'flat'):                                                                                    # a shirt lies on the chest, it does not show the points of it: they are taken off the body that the cloth feels
+            b_ = s.b1; w_ = np.zeros(len(b_), F); f_ = b_.copy()
+            for c_ in s.dots: w_ = np.maximum(w_, 1 - S01((np.linalg.norm(b_ - c_, axis=1) - .02) / .03))
+            f_ = membrane(b_, L1, w_)
+            s.flat = (f_ - b_).astype(F)
+        B2 = (B + s.flat @ s.M[BN['spine02']][:3, :3].T.astype(F)).astype(F)
         for _ in range(30): B2 += (L1 @ B2 - B2) * s.chest
         sh = []
         for sd in 'LR':
@@ -98,7 +119,7 @@ class Person:
                 for _ in range(14 if n == 'coat' else 12): y_ = x + (L_ @ x - x) * .5; x[free] = y_[free]
                 if n == 'tee':                                                                                  # no creases under the chest: that part is ironed longer
                     zc = joint(s.v, 'upperarm01.L')[2]; w_ = (S01((zc - .02 - v0[:, 2]) / .06) * S01((v0[:, 2] - zc + .40) / .10) * S01((.20 - np.abs(v0[:, 0])) / .04) * (v0[:, 1] < joint(s.v, 'spine03')[1]) * free)[:, None].astype(F)
-                    for _ in range(60): x = x + (L_ @ x - x) * .5 * w_
+                    for _ in range(90): x = x + (L_ @ x - x) * .5 * w_
             X[n] = x
         if 'pants' in X:                                                                                             # the waistband stays under the shirt
             tx, tq = X['tee'], next(g[2] for g in s.G if g[0] == 'tee'); tn = normals(tx, tq); d_, i_ = cKDTree(tx).query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); ed = np.zeros(len(tx), bool); [ed.__setitem__(k_, True) for k_ in next(g[4] for g in s.G if g[0] == 'tee')]; k_ = (d_ < .035) & (s_ > -.007) & ~ed[i_]; X['pants'] = X['pants'] - (tn[i_] * (s_ + .007)[:, None]) * k_[:, None]
