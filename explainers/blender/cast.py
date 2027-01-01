@@ -53,18 +53,21 @@ class Person:
         if c.get('coat'): s.m['coat'] = mat(n + 'coat', c['coat'], .8, sheen=.2, bump=(('n', 700, .2, .0005),))
         if c.get('glasses'): s.m['frame'] = mat('frame', (44, 34, 32), .25, coat=.6)
         s.m['clear'] = clear_mat(); s.m['sock'] = mat(n + 'sock', c.get('sock', (52, 54, 60)), .9, sheen=.3); s.m['fine'] = strand_mat(n + 'fine', c.get('fine', (46, 30, 22)), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
+    def cloth(s, M):
+        """one frame: the body is at M, the clothes follow"""
+        s.M = M; B = skin_dq(s.b1, s.M, W1)
+        B2 = B.copy()
+        for _ in range(30): B2 += (L1 @ B2 - B2) * s.chest
+        sh = []
+        for sd in 'LR':
+            bn = BN[f'foot.{sd}']
+            for n_, p_, q_, _ in s.shoes[sd][:2] if not s.bare else (): w_ = p_ @ s.M[bn][:3, :3].T + s.M[bn][:3, 3]; sh.append((w_.astype(np.float64), normals(w_, q_).astype(np.float64)))
+        for g in s.G: g.append(None) if len(g) == 7 else 0; g[7] = g[5].step(B if g[0] == 'pants' else B2, skin_dq(g[1], s.M, g[3]), more=sh)
     def settle(s, turns, root=Matrix(), n=60, move=.6):
         """goes from the standing pose into turns and lets the clothes come to rest"""
         rq = Matrix(root).to_quaternion(); rt = Matrix(root).to_translation()
         for i in range(n):
-            k = float(S01(i / (n * move))); T = {b: (tuple(x * k for x in q) if np.ndim(q) == 1 else np.array(Matrix(np.array(q).tolist()).to_quaternion().slerp((1, 0, 0, 0), 1 - k).to_matrix())) for b, q in turns.items()}; M = pose(s.v, T); R = np.array(Matrix.Translation(rt * k) @ Matrix((1, 0, 0, 0) and rq.slerp((1, 0, 0, 0), 1 - k).to_matrix()).to_4x4()); s.M = R @ M; B = skin_dq(s.b1, s.M, W1)
-            B2 = B.copy()
-            for _ in range(30): B2 += (L1 @ B2 - B2) * s.chest
-            sh = []
-            for sd in 'LR':
-                bn = BN[f'foot.{sd}']
-                for n_, p_, q_, _ in s.shoes[sd][:2]: w_ = p_ @ s.M[bn][:3, :3].T + s.M[bn][:3, 3] + (A(0, 0, -99) if s.bare else 0); sh.append((w_.astype(np.float64), normals(w_, q_).astype(np.float64)))
-            for g in s.G: g.append(None) if len(g) == 7 else 0; g[7] = g[5].step(B if g[0] == 'pants' else B2, skin_dq(g[1], s.M, g[3]), more=sh)
+            k = float(S01(i / (n * move))); T = {b: (tuple(x * k for x in q) if np.ndim(q) == 1 else np.array(Matrix(np.array(q).tolist()).to_quaternion().slerp((1, 0, 0, 0), 1 - k).to_matrix())) for b, q in turns.items()}; M = pose(s.v, T); R = np.array(Matrix.Translation(rt * k) @ Matrix((1, 0, 0, 0) and rq.slerp((1, 0, 0, 0), 1 - k).to_matrix()).to_4x4()); s.cloth(R @ M)
         return s
     def draw(s, look=(0, 0), barefoot=False):
         c, m, H = s.c, s.m, s.H; h = s.M[BN['head']]; hd = lambda p: (p @ h[:3, :3].T + h[:3, 3]).astype(F); w0 = s.H0.w; hide = (s.ts(w0) > .010) | (s.tt(w0) > .010) | (w0[:, 2] < (.30 if not barefoot else -1))
@@ -84,7 +87,7 @@ class Person:
         if c.get('hairs'):
             for q_, w_ in ((brow_hairs(s.H0, c, H), .00011), (stubble(s.H0, H), .000045), (lashes(s.H0, H, c), .00016)): mk_hair('fine', hd(q_.reshape(-1, 3) * H.E + H.c).reshape(q_.shape), m['fine'], w_)
         for n, (p, q, t) in L.items(): mk(n, hd(p * H.E + H.c), q, m['hair'], None, [('comb', t)])
-        if c.get('glasses'): s.glasses(hd)
+        if c.get('glasses') and not getattr(s, 'noglasses', False): s.glasses(hd if getattr(s, 'gx', None) is None else (lambda p: (p @ s.gx[:3, :3].T + s.gx[:3, 3]).astype(F)))
         X = {}
         for n, v0, q, W, l, cl, rims, x in s.G:                                                                      # small dents are ironed out of the soft garments, then what is under the coat stays under it
             if n in ('tee', 'coat'):
