@@ -57,3 +57,5 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - People act with their hands: `armto` / `reach` in story9012.py finds the arm for a hand target, and keeps the elbow beside the body and the forearm out of the belly (`body` must print about 0).
 - A new shot about every two seconds, the camera low, near and never nailed down (`cam(hand=)`). One strong warm key, a cool edge, dark enough walls.
 - Clothes are simulated while the film runs, each shot from its first frame; bare feet mean no shoe collision.
+- A thing that is held is led by the fingers: `pinch` closes thumb and first finger on it, the arm is solved for that point, and the thing hangs from it and tips by its own weight (`s_glasses`). It comes off the ears forward first, then down.
+- The message comes first (Michael, 1.1): watch the source fable to its very end, and write down its moral and its real-life part before writing a script. A fable without the turn to the viewer's own life is not finished.

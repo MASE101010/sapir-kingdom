@@ -45,7 +45,10 @@ class Person:
         if c.get('coat'):
             t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.026, belly=.020); nk = joint(v, 'neck01')
             def tc(p): x, y, z = p.T; w = .030 + .05 * S01((nk[2] - .05 - z) / .5) + .25 * np.maximum(0, z - nk[2] + .07); return np.where(y < nk[1] - .01 + .09 * (z < pz + .01), np.minimum(t0(p), (np.abs(x) - w) * 1.), t0(p))
-            p, q, W, l = cut(v, tc, g0, loose=60); p, q, W, l = finer(p, q, W); s.tc = tc; s.G.append(['coat', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.03, bend=.16, gap=.021, slack=.004 + .05 * S01((nz - .05 - p[:, 2]) / .2)), (.006,) * 6])
+            p, q, W, l = cut(v, tc, g0, loose=60); 
+            for sg, sd in ((1, 'L'), (-1, 'R')):                                                                     # a sleeve that narrows to the wrist
+                e_, w_ = joint(v, 'lowerarm01.' + sd), joint(v, 'wrist.' + sd); d_ = w_ - e_; L2 = d_ @ d_; u_ = ((p - e_) @ d_) / L2; on = (p[:, 0] * sg > .25) & (u_ > -.1); ax_ = e_ + u_[:, None] * d_; r_ = np.linalg.norm(p - ax_, axis=1); lim = np.interp(u_, (-.1, .3, 1.), (.085, .066, .050)); k_ = np.where(on, np.minimum(1, lim / (r_ + 1e-9)), 1); p = (ax_ + (p - ax_) * k_[:, None]).astype(F)
+            p, q, W, l = finer(p, q, W); s.tc = tc; s.G.append(['coat', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.03, bend=.16, gap=.021 - .012 * S01((np.abs(p[:, 0]) - .30) / .08), slack=(.004 + .05 * S01((nz - .05 - p[:, 2]) / .2)) * (1 - .62 * S01((np.abs(p[:, 0]) - .24) / .06))), (.006,) * 6])
     def set_face(s, face):
         f = EX[face] if isinstance(face, str) else face; s.shut = min(1, f.get('x/eye-*-closure', 0)); s.vf, s.ef = figure(s.c, f); s.H = Head(s.vf, [(c, r) for c, r in s.ey]); s.H0 = Head(s.v, s.ey)
     def mats(s):
@@ -97,6 +100,8 @@ class Person:
                     zc = joint(s.v, 'upperarm01.L')[2]; w_ = (S01((zc - .02 - v0[:, 2]) / .06) * S01((v0[:, 2] - zc + .40) / .10) * S01((.20 - np.abs(v0[:, 0])) / .04) * (v0[:, 1] < joint(s.v, 'spine03')[1]) * free)[:, None].astype(F)
                     for _ in range(60): x = x + (L_ @ x - x) * .5 * w_
             X[n] = x
+        if 'pants' in X:                                                                                             # the waistband stays under the shirt
+            tx, tq = X['tee'], next(g[2] for g in s.G if g[0] == 'tee'); tn = normals(tx, tq); d_, i_ = cKDTree(tx).query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); ed = np.zeros(len(tx), bool); [ed.__setitem__(k_, True) for k_ in next(g[4] for g in s.G if g[0] == 'tee')]; k_ = (d_ < .035) & (s_ > -.007) & ~ed[i_]; X['pants'] = X['pants'] - (tn[i_] * (s_ + .007)[:, None]) * k_[:, None]
         if 'coat' in X:
             cx, cq = X['coat'], next(g[2] for g in s.G if g[0] == 'coat'); cn = normals(cx, cq); d_, i_ = cKDTree(cx).query(X['tee']); s_ = ((X['tee'] - cx[i_]) * cn[i_]).sum(1); eg = np.ones(len(cx), bool); [eg.__setitem__(k_, False) for k_ in next(g[4] for g in s.G if g[0] == 'coat')]; k_ = (d_ < .07) & (s_ > -.011) & eg[i_]; X['tee'] = X['tee'] - (cn[i_] * (s_ + .011)[:, None]) * k_[:, None]
         for n, v0, q, W, l, cl, rims, x in s.G:
