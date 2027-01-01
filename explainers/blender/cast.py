@@ -121,8 +121,9 @@ class Person:
                     zc = joint(s.v, 'upperarm01.L')[2]; w_ = (S01((zc - .02 - v0[:, 2]) / .06) * S01((v0[:, 2] - zc + .40) / .10) * S01((.20 - np.abs(v0[:, 0])) / .04) * (v0[:, 1] < joint(s.v, 'spine03')[1]) * free)[:, None].astype(F)
                     for _ in range(90): x = x + (L_ @ x - x) * .5 * w_
             X[n] = x
-        if 'pants' in X:                                                                                             # the waistband stays under the shirt
-            tx, tq = X['tee'], next(g[2] for g in s.G if g[0] == 'tee'); tn = normals(tx, tq); d_, i_ = cKDTree(tx).query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); ed = np.zeros(len(tx), bool); [ed.__setitem__(k_, True) for k_ in next(g[4] for g in s.G if g[0] == 'tee')]; k_ = (d_ < .035) & (s_ > -.007) & ~ed[i_]; X['pants'] = X['pants'] - (tn[i_] * (s_ + .007)[:, None]) * k_[:, None]
+        if 'pants' in X:                                                                                             # the waistband stays well under the shirt, also when a raised arm pulls the shirt up and in
+            tx, tq = X['tee'], next(g[2] for g in s.G if g[0] == 'tee'); tn = normals(tx, tq); ed = np.zeros(len(tx), bool); [ed.__setitem__(k_, True) for k_ in next(g[4] for g in s.G if g[0] == 'tee')]; tr_ = cKDTree(tx)
+            for _ in range(3): d_, i_ = tr_.query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); k_ = (d_ < .05) & (s_ > -.015) & ~ed[i_]; X['pants'] = X['pants'] - (tn[i_] * (s_ + .0155)[:, None]) * k_[:, None]
         if 'coat' in X:
             cx, cq = X['coat'], next(g[2] for g in s.G if g[0] == 'coat'); cn = normals(cx, cq); d_, i_ = cKDTree(cx).query(X['tee']); s_ = ((X['tee'] - cx[i_]) * cn[i_]).sum(1); eg = np.ones(len(cx), bool); [eg.__setitem__(k_, False) for k_ in next(g[4] for g in s.G if g[0] == 'coat')]; k_ = (d_ < .07) & (s_ > -.011) & eg[i_]; X['tee'] = X['tee'] - (cn[i_] * (s_ + .011)[:, None]) * k_[:, None]
         for n, v0, q, W, l, cl, rims, x in s.G:

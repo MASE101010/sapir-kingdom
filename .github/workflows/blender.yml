@@ -6,11 +6,12 @@ on:
       id: { description: 'story id (explainers/blender/story<id>.py)', required: true, default: '9001' }
       pct: { description: 'resolution percent of 1080x1920', default: '67' }
       samples: { description: 'Cycles samples', default: '24' }
+      frames: { description: 'only these frames (1007-1073,1122-1208), laid over those of from_run', default: '' }
       from_run: { description: 'only join: take the frames of this earlier run id', default: '' }
 permissions: { contents: write, actions: read }
 jobs:
   render:
-    if: ${{ inputs.from_run == '' }}
+    if: ${{ inputs.from_run == '' || inputs.frames != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy: { fail-fast: false, matrix: { chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] } }
@@ -20,19 +21,22 @@ jobs:
         with: { python-version: '3.13' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1
       - run: pip install -q bpy numba scipy pillow scikit-image
-      - run: timeout 325m python explainers/blender/story${{ inputs.id }}.py -- --chunk ${{ matrix.chunk }}/20 --out frames --samples ${{ inputs.samples }} --pct ${{ inputs.pct }} | grep -v "^Fra\|Saved\|Time:" || true
+      - run: timeout 325m python explainers/blender/story${{ inputs.id }}.py -- --chunk ${{ matrix.chunk }}/20 --out frames --samples ${{ inputs.samples }} --pct ${{ inputs.pct }} --frames "${{ inputs.frames }}" | grep -v "^Fra\|Saved\|Time:" || true
       - run: ls frames | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: 'frames-${{ matrix.chunk }}', path: frames, retention-days: 2 }
   join:
     needs: render
-    if: ${{ always() && (inputs.from_run != '' || needs.render.result == 'success') }}
+    if: ${{ always() && ((inputs.from_run != '' && inputs.frames == '') || needs.render.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: frames, pattern: 'frames-*', merge-multiple: true, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
+      - if: ${{ inputs.frames != '' }}
+        uses: actions/download-artifact@v4
+        with: { path: frames, pattern: 'frames-*', merge-multiple: true }
       - run: |
           command -v ffmpeg || { pip install -q --break-system-packages imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg; }   # from PyPI: the apt mirror hung here twice
           rm -f frames/x*   # straight cuts between the scenes, no dissolves (Michael, 24.12)

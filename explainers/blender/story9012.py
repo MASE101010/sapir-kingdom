@@ -186,6 +186,7 @@ def frame_at(f):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); NF = int(END * FPS); fr = range(0, NF, EVERY)
     if arg('chunk', ''): a, b = map(int, arg('chunk', '').split('/')); fr = [f for f in range(a * NF // b, (a + 1) * NF // b) if f % EVERY == 0]
+    if arg('frames', ''): fr = [f for r in arg('frames', '').split(',') for f in range(int(r.split('-')[0]), int(r.split('-')[1]) + 1)]; fr = fr[a * len(fr) // b:(a + 1) * len(fr) // b] if arg('chunk', '') else fr
     if arg('list', ''): fr = [int(float(x) * FPS) if '.' in x else int(x) for x in arg('list', '').split(',')]
     print('frames', len(fr), 'of', NF, [round(c, 2) for c in CUTS])
     for f in fr:
