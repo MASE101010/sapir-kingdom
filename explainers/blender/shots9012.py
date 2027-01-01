@@ -121,7 +121,7 @@ def s_listen(t):         # the vet listens
 def s_hug(t):            # he is not hugging you
     show('clinic'); W_.inputs[0].default_value = (.42, .55, .68, 1); W_.inputs[1].default_value = .30; a = CUTS[SHOT[0]]; P = actor('vet'); P.noglasses = True; m1, m2 = talk(t, (10, 0, 6)); vet_clinic(t, mixf(('grave', 1.1), ({'x/eyebrows-*-down': .4}, k_(t, a + .8, a + 1.2)), m1, m2, blink(t, 1)), T=lambda u: plus(REST(P), head=(5 + 4 * k_(u, a + .6, a + 1.2), 0, -10 + 8 * math.sin((u - a) * 7) * pulse(u, a + .05, a + 1.1, .2))), look=(-.16, .0)); P.noglasses = False; h = headof(P); cam(go(t, a, a + 1.4, (.12, -.50, 1.54), (.17, -.36, 1.54)), (h[0], h[1], h[2] - .05), 42, 3.2, h)
 # ---- an empty wall: for measuring, and for shadows
-CUR[0] = 'plain'; PW = 1.30; soft((9, 9, .1), (0, 0, -.05), planks('floorD', (150, 108, 76), (134, 94, 64)), 0); soft((9, .1, 3.8), (0, PW + .05, 1.85), mat('wallD', (206, 158, 112), .95), 0); soft((9, .03, .12), (0, PW - .01, .06), wh, .008)
+CUR[0] = 'plain'; PW = 1.30; soft((9, 9, .1), (0, 0, -.05), planks('floorD', (150, 108, 76), (134, 94, 64)), 0); soft((9, .1, 6), (0, PW + .05, 2.95), mat('wallD', (206, 158, 112), .95), 0); soft((9, .03, .12), (0, PW - .01, .06), wh, .008)
 PL = dict(key=lamp((-2.2, -2.8, 3.0), (0, .4, 1.2), 150, 1.0, (1, .92, .80)), cool=lamp((2.6, -1.8, 1.8), (0, .4, 1.1), 26, 1.6, (.62, .78, 1)), wall=lamp((0, -.3, 3.4), (0, 1.3, 1.5), 70, 1.6, (1, .90, .76)), rim=lamp((1.9, 1.0, 2.5), (0, .3, 1.3), 30, .5, (1, .86, .70)))
 def plain(n=0., extra=()):
     show('plain', *extra)
