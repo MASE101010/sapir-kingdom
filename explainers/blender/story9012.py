@@ -114,9 +114,9 @@ def pinch(v, side, gap=.0155):
 def reach(P, base, side, target, palm=None, root=Matrix(), w=.02, near=False, lead=None, start=None):
     """two bones and a wrist find the target (a world point for the middle of the palm); palm: where the inside of the hand looks"""
     R = np.array(root.to_4x4().inverted()); g = R[:3, :3] @ A(*target) + R[:3, 3]; pd = None if palm is None else nrm(R[:3, :3] @ A(*palm)); nm = ['upperarm01.' + side, 'lowerarm01.' + side, 'wrist.' + side]; x0 = np.array([base.get(n, (0, 0, 0)) for n in nm], float).ravel(); v = P.v; a, b_, c = (joint(v, f'finger{k}-1.{side}') for k in (2, 3, 5)); wr = joint(v, 'wrist.' + side); n0 = nrm(np.cross(b_ - wr, c - a)) * (-1 if side == 'L' else 1); mid = wr * .45 + b_ * .55; hb = BN['wrist.' + side]; mid = mid if lead is None else lead; x0 = x0 if start is None else np.array(start, float)
-    el = joint(v, 'lowerarm01.' + side); cy = float(joint(v, 'spine03')[1]); ub, lb = BN['upperarm02.' + side], BN['lowerarm01.' + side]; sg = 1 if side == 'L' else -1
+    el = joint(v, 'lowerarm01.' + side); cy = float(joint(v, 'spine03')[1]); sz = float(joint(v, 'upperarm01.' + side)[2]); ub, lb = BN['upperarm02.' + side], BN['lowerarm01.' + side]; sg = 1 if side == 'L' else -1
     def body(Q):                                                          # the elbow stays beside the body and not behind it, the forearm never goes through the belly
-        e = Q[ub][:3, :3] @ el + Q[ub][:3, 3]; o = [max(0, .25 - sg * e[0]) * 30, max(0, e[1] - cy - .05) * 30]
+        e = Q[ub][:3, :3] @ el + Q[ub][:3, 3]; o = [max(0, .25 - sg * e[0]) * 30, max(0, e[1] - cy - .05) * 30, max(0, e[2] - sz + .12) * 9]
         for u in (.25, .5, .75, 1): q = Q[lb][:3, :3] @ (el * (1 - u) + wr * u) + Q[lb][:3, 3]; o.append(max(0, 1 - math.hypot(q[0] / .24, (q[1] - cy) / .20)) * 14 * (q[2] < 1.45))
         return o
     def f(x): Q = pose(v, {**base, **{n: tuple(x[3 * i:3 * i + 3]) for i, n in enumerate(nm)}}); M = Q[hb]; p = M[:3, :3] @ mid + M[:3, 3]; r = [(p - g) * 40, (x - x0) * w * np.repeat((.6, .6, 1.6), 3), np.array(body(Q))]; return np.concatenate(r + ([(M[:3, :3] @ n0 - pd) * 1.6] if pd is not None else []))

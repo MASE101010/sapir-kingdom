@@ -78,13 +78,20 @@ def person(shape, eyes=1.16, head=1.08, tall=1.80, face=None):
     return cv(v2).astype(F), [(cv(big(c_[None]))[0], R * eyes * head * k) for c_, R in ey]
 def joint(v, b, e='head'): b = BN[b] if isinstance(b, str) else b; N = Z['N' + e]; return v[Z['J' + e][N[b]:N[b + 1]]].mean(0)
 def skeleton(v): return np.stack([joint(v, i) for i in range(len(BONES))]), np.stack([joint(v, i, 'tail') for i in range(len(BONES))])
+_SK = {}
+def bones_of(v):
+    k = (len(v), float(v[0, 0]), float(v[3000, 2]), float(v[9000, 1]), float(v[12000, 2]), float(v[6000, 0]))
+    if k not in _SK: _SK[k] = skeleton(v)[0]
+    return _SK[k]
 def pose(v, turns):
     """turns: {bone: 3x3 or (x, y, z) degrees, about world axes at rest, about the bone's head}; children follow. gives 4x4 for every bone"""
-    H, _ = skeleton(v); M = np.zeros((len(BONES), 4, 4)); 
+    H = bones_of(v); M = np.zeros((len(BONES), 4, 4)); E4 = np.eye(4)
     for i, b in enumerate(BONES):
-        L = np.eye(4); q = turns.get(b)
+        q = turns.get(b); pa = M[PAR[i]] if PAR[i] >= 0 else E4
+        if q is None: M[i] = pa; continue
+        L = np.eye(4)
         if q is not None: R = np.array(q) if np.ndim(q) == 2 else np.array(Matrix.Rotation(math.radians(q[2]), 3, 'Z') @ Matrix.Rotation(math.radians(q[1]), 3, 'Y') @ Matrix.Rotation(math.radians(q[0]), 3, 'X')); L[:3, :3] = R; L[:3, 3] = H[i] - R @ H[i]
-        M[i] = (M[PAR[i]] if PAR[i] >= 0 else np.eye(4)) @ L
+        M[i] = pa @ L
     return M
 def skinned(v, M):
     """dual quaternion skinning: joints keep their volume"""

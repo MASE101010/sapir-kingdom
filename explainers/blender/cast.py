@@ -1,7 +1,7 @@
 """The people of the fables, dressed and posed: an original cast on top of human.py. python3 explainers/blender/cast.py <out> renders the sheet."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from human import *
-import teen
+import teen, eyes, elder
 def clear_mat():
     m = bpy.data.materials.get('clear')
     if m: return m
@@ -31,6 +31,8 @@ def moustache(H):
 C0 = both({'m/caucasian-male-young': 1, 'm/universal-male-young-averagemuscle-averageweight': 1, 'cheek/*-cheek-bones-decr': .40, 'cheek/*-cheek-volume-incr': .16, 'head/head-oval': .30, 'head/head-age-decr': .20, 'chin/chin-width-incr': .34, 'chin/chin-prominent-incr': .32, 'chin/chin-bones-incr': .10, 'chin/chin-height-incr': .12, 'forehead/forehead-temple-incr': .3, 'eyes/*-eye-scale-incr': .60, 'eyes/*-eye-height2-incr': .40, 'eyes/*-eye-bag-decr': .5, 'neck/neck-scale-horiz-incr': .35, 'mouth/mouth-lowerlip-volume-incr': .25, 'mouth/mouth-upperlip-volume-incr': .10, 'mouth/mouth-scale-horiz-incr': .15, 'nose/nose-scale-depth-decr': .10, 'torso/torso-muscle-pectoral-decr': .5, 'torso/torso-vshape-incr': .15})
 MAN = dict(name='man', shape=C0, kw=dict(eyes=1.05, head=1.08, tall=1.80), skin=(214, 150, 116), warm=(196, 88, 64), blush=.16, lid=.12, stubble=.16, stub=(74, 66, 68), lip=(178, 100, 86), strand=(24, 21, 22), fine=(22, 18, 18), mottle=1., girths=(60, 42, 37), worn=.55, brow=dict(w=.125, n=330, z0=.57, z1=.67, z2=.52), hair=(20, 18, 19), hair_hi=(50, 46, 48), iris=(104, 72, 46), cut='fade', top=None, hairs=True, tee=((44, 92, 98), dict(neck=.026, hem=-.004, gap=.010, belly=.014, sleeve=.56)), pants=(58, 78, 112), shoes=dict(upper=(236, 234, 228), accent=(52, 92, 88), line=(120, 118, 114), sole=(244, 243, 238), lace=(250, 250, 247)))
 VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.009, belly=.012, sleeve=.5)), coat=(238, 238, 232), pants=(96, 78, 64), girths=(60, 44, 38), glasses=True, shoes=dict(upper=(92, 60, 42), accent=(74, 46, 32), line=(46, 28, 20), sole=(58, 44, 36), lace=(64, 44, 34)))
+VET.update(old=dict(tash=.72), strand=(226, 224, 222), fine=(120, 112, 108), liner=(150, 84, 70), lid=.16, mottle=1., iris=(86, 120, 142), warm=(200, 92, 72))
+SAGE = {**VET, 'name': 'sage', 'body': 'vet', 'old': dict(tash=.80, beard=2.5), 'iris': (98, 70, 48), 'glasses': False, 'skin': (206, 146, 112)}
 import json
 BODIES = json.load(open(HERE + '/bodies.json'))                                     # shapes found by measure.py from the measures of real men
 def figure(c, face={}): d, k, f = BODIES[c.get('body', c['name'])]; return person(d, **{**k, **c.get('size', {})}, face={**f, **both(c.get('looks', {})), **sides(face)})
@@ -68,7 +70,7 @@ class Person:
     def set_face(s, face):
         f = EX[face] if isinstance(face, str) else face; s.shut = min(1, f.get('x/eye-*-closure', 0)); s.vf, s.ef = figure(s.c, f); s.H = Head(s.vf, [(c, r) for c, r in s.ey]); s.H0 = Head(s.v, s.ey)
     def mats(s):
-        c = s.c; n = c['name']; s.m = dict(skin=skin_mat(n + 'skin'), eye=mat(n + 'eye', None, .08, coat=1, spec=.6), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=denim(n + 'pants', c['pants'], c.get('worn', 0.), stitched='worn' in c), teeth=mat(n + 'teeth', (232, 224, 210), .28, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
+        c = s.c; n = c['name']; s.m = dict(skin=skin_mat(n + 'skin'), eye=mat(n + 'eye', None, .32, coat=.25, spec=.35, sss=.06), corner=mat(n + 'corner', (196, 104, 96), .22, coat=.6, sss=.3), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=denim(n + 'pants', c['pants'], c.get('worn', 0.), stitched='worn' in c), teeth=mat(n + 'teeth', (232, 224, 210), .28, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
         if c.get('coat'): s.m['coat'] = mat(n + 'coat', c['coat'], .8, sheen=.2, bump=(('n', 700, .2, .0005),))
         if c.get('glasses'): s.m['frame'] = mat('frame', (44, 34, 32), .25, coat=.6)
         s.m['clear'] = clear_mat(); s.m['sock'] = mat(n + 'sock', c.get('sock', (52, 54, 60)), .9, sheen=.3); s.m['fine'] = strand_mat(n + 'fine', c.get('fine', (46, 30, 22)), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
@@ -99,7 +101,9 @@ class Person:
         mk('body', skin_dq(H.w, s.M, WF), QF[~hide[QF].all(1)], m['skin'], paint(s.H0, c, s.shut), [('rest', w0)])
         if not barefoot:                                                                                            # socks: the ankle, a hair thinner than the skin so it never comes through the shoe
             f = QF[(w0[QF][:, :, 2] < .32).all(1) & (w0[QF][:, :, 2] > .085).all(1)]; mk('sock', skin_dq((H.w - normals(H.w, QF) * (.012 * (w0[:, 2] < .12) + .001)[:, None]).astype(F), s.M, WF), f, s.m['sock'])
-        for p, q, k in eyeballs(s.H0, c, look): mk('eye', hd(p), q, m['eye'], k)
+        for p, q, k in eyes.eyeballs(s.H0, c, look): mk('eye', hd(p), q, m['eye'], k)
+        if not s.shut: eyes.remember(s.H0, look, h)
+        for p, q in eyes.corners(s.H0): mk('corner', hd(p), q, m['corner'])
         for p, q in cornea(s.H0, look): o = mk('cornea', hd(p), q, m['clear']); o.visible_shadow = False
         if not s.shut:
             for p, q in tears(H): o = mk('tear', hd(p), q, m['clear']); o.visible_shadow = False
@@ -107,7 +111,12 @@ class Person:
         if c.get('cut'):
             if not hasattr(s, 'hs'): s.hs = textured(s.H0)
             for S_, w_ in zip(s.hs, (.00017, .00013)): mk_hair('strands', hd(S_.reshape(-1, 3) * s.H0.E + s.H0.c).reshape(S_.shape), m['strand'], w_)
-        L = dict(**({} if c.get('cut') else dict(cap=cap(s.H0, c), top=c['top'](H if c['top'] is moustache else s.H0))), **({} if c.get('hairs') else dict(brow=brow(s.H0, c, H))))
+        if c.get('old'):                                                                                             # white hair, brows, moustache and beard, hair by hair
+            o_ = c['old']
+            if not hasattr(s, 'os'): s.os = dict(ring=elder.ring(s.H0), brow=elder.bushy(s.H0, c), **({'tash': elder.tash(s.H0, ln=o_['tash'])} if o_.get('tash') else {}), **({'beard': elder.beard(s.H0, long=o_['beard'])} if o_.get('beard') else {}))
+            for n_, S_ in s.os.items(): S_ = elder.carry(s.H0, s.H, S_); mk_hair('strands', hd(S_.reshape(-1, 3) * s.H0.E + s.H0.c).reshape(S_.shape), m['strand'], dict(ring=.00015, brow=.00014, tash=.00016, beard=.00017)[n_])
+            q_ = lashes(s.H0, H, c); mk_hair('fine', hd(q_.reshape(-1, 3) * H.E + H.c).reshape(q_.shape), m['fine'], .00013)
+        L = dict(**({} if c.get('cut') or c.get('old') else dict(cap=cap(s.H0, c), top=c['top'](H if c['top'] is moustache else s.H0))), **({} if c.get('hairs') or c.get('old') else dict(brow=brow(s.H0, c, H))))
         if c.get('hairs'):
             for q_, w_ in ((brow_hairs(s.H0, c, H), .00011), (stubble(s.H0, H), .000045), (lashes(s.H0, H, c), .00016)): mk_hair('fine', hd(q_.reshape(-1, 3) * H.E + H.c).reshape(q_.shape), m['fine'], w_)
         for n, (p, q, t) in L.items(): mk(n, hd(p * H.E + H.c), q, m['hair'], None, [('comb', t)])

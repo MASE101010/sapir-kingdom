@@ -81,3 +81,8 @@ Only for real-time games, no use in Cycles: GPU instancing as a speed trick (we 
 Sound: foley for every touch and step, sync points on words and cuts, two or three layers for each big hit, an ambience bed for every place that changes on the cut (`fable_sound_9012.py` has the first ones), mix levels (voice first, music about 10 dB under, effects between). "User gesture" belongs to web pages (sound starts after a tap), not to films.
 
 Pronunciation: ינסו is sent to the voice plain, with no nikud (Michael, 1.1). With nikud the stress moved to the middle (yeNAsu). שרוך is sent as סְרוֹךְ and shown as שרוך.
+
+## Eyes, old people, touch (2.1.2027, after Michael's notes on the snake film)
+- Eyes come from `eyes.py`: a sunken concave iris with fibres, a dark soft rim, a soft pupil, a pink inner corner, and a window of light mirrored in the cornea. Call `eyes.glints()` after the camera is set in every frame, or the eyes look dead. The upper lid covers the top of the iris; white above it means fear.
+- Old people's hair, brows, moustache and beard are strands (`elder.py`, `old=dict(tash=, beard=)`), never clay pieces.
+- Nobody's hand enters another body, at any moment of its way. `contact.py`: `way()` takes the hand through points in the room with the elbow low, `Wall(Q, M)` is the other person at that moment, `clear()` solves the arm until the whole hand is outside and closes each finger until it lies on the surface, `deepest(P, Q)` measures after the clothes: more than 3 mm means fix it before the render.
