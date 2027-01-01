@@ -44,7 +44,7 @@ RUGM = mat('rugA', (74, 128, 130), 1, sheen=.5, bump=()); o = lathe([(0, .022), 
 soft((1.25, .42, .62), (-1.15, 1.70, .31), wood, .02); [soft((.56, .02, .50), (x, 1.485, .32), mat('draw', (150, 98, 60), .45), .01) for x in (-1.45, -.85)]; [lathe([(0, 0), (.014, 0), (.018, .012), (0, .02)], (x, 1.47, .36), brass) for x in (-1.22, -1.08)]
 lathe([(0, 0), (.09, 0), (.095, .01), (.02, .03), (.014, .26), (0, .26)], (-1.5, 1.66, .62), brass); lathe([(.10, .24), (.15, .24), (.10, .46), (.098, .46), (.148, .245)], (-1.5, 1.66, .62), mat('shade', (246, 226, 184), .8, sss=.4)); [soft((.05 + .012 * (i % 3), .17, .22 + .03 * (i % 2)), (-.95 + i * .065, 1.68, .735 + .015 * (i % 2)), mat('bk%d' % i, c, .7), .006) for i, c in enumerate(((180, 72, 60), (232, 180, 70), (60, 112, 130), (214, 206, 190), (96, 76, 110)))]
 plant(1.25, 1.45, 1.25, 15, 3); frame(.15, 1.94, 1.75, .74, .92, mat('artA', (84, 140, 138), .8)); frame(-1.05, 1.94, 1.62, .50, .62, mat('artB', (222, 136, 92), .8))
-lamp((-2.2, -2.4, 2.7), (0, 0, .5), 150, 1.3, (1, .92, .80)); lamp((2.6, -1.4, 1.8), (0, 0, .6), 42, 1.8, (.78, .88, 1)); lamp((1.2, 1.5, 2.9), (0, -.2, .8), 50, .8, (1, .86, .70))
+lamp((-2.2, -2.4, 2.7), (0, 0, .5), 150, 1.3, (1, .92, .80)); lamp((2.6, -1.4, 1.8), (0, 0, .6), 24, 1.8, (.78, .88, 1)); lamp((1.2, 1.5, 2.9), (0, -.2, .8), 50, .8, (1, .86, .70))
 DISH = [dish(x, y, r) for x, y, r in ((.20, -.88, .6), (-.36, -.92, 2.4), (.72, -.56, 4.0), (-.74, -.64, 1.2), (.02, -1.12, .1), (.98, -.18, 5.1), (-.98, -.26, 3.0))]
 # the bedroom
 CUR[0] = 'bed'
@@ -64,15 +64,15 @@ CUR[0] = 'ruler'; RUL = glow('rul', (255, 168, 10), 1.5); RY0, RY1 = -.90, 1.03;
 CUR[0] = 'door'; soft((.10, 1.02, 2.16), (2.35, -.35, 1.08), wood, .02); soft((.11, .86, 2.02), (2.335, -.35, 1.03), mat('doorm', (212, 196, 172), .5), .02)
 # the clinic
 CUR[0] = 'clinic'
-soft((9, 9, .1), (0, 0, -.05), mat('floorC', (196, 206, 208), .35), 0); soft((9, .1, 3.4), (0, 1.7, 1.65), mat('wallC', (176, 212, 206), .9), 0); soft((9, .025, .9), (0, 1.645, .45), mat('wallC2', (236, 238, 232), .5), .004); soft((9, .05, .05), (0, 1.64, .92), mat('rail', (92, 152, 146), .5), .01)
+soft((9, 9, .1), (0, 0, -.05), mat('floorC', (196, 206, 208), .35), 0); soft((9, .1, 3.4), (0, 1.7, 1.65), mat('wallC', (122, 172, 170), .9), 0); soft((9, .025, .9), (0, 1.645, .45), mat('wallC2', (236, 238, 232), .5), .004); soft((9, .05, .05), (0, 1.64, .92), mat('rail', (92, 152, 146), .5), .01)
 TZ = .90; soft((1.56, .66, .035), (0, -.06, TZ - .0175), steel, .014); [soft((.05, .05, TZ - .03), (x, y, (TZ - .03) / 2), steel, .01) for x in (-.66, .66) for y in (-.30, .18)]; soft((1.50, .60, .012), (0, -.06, TZ + .002), mat('pad', (96, 150, 168), .55), .006); TZ += .009
 soft((1.0, .34, .05), (1.05, 1.5, 1.52), wh, .01); [lathe([(0, 0), (.045, 0), (.045, .12), (.035, .14), (.035, .16), (0, .16)], (.72 + i * .15, 1.48, 1.545), mat('jar%d' % i, c, .25, coat=.5)) for i, c in enumerate(((230, 150, 90), (96, 160, 190), (236, 232, 224), (200, 96, 92)))]
 frame(-.95, 1.64, 1.72, .62, .84, mat('artD', (246, 244, 236), .7)); PAW = mat('paw', (86, 150, 146), .7); [put(mk('paw', *(lambda a: (np.r_[[[-.95 + x, 1.617, 1.72 + z]], np.stack([-.95 + x + r1 * np.cos(a), 0 * a + 1.617, 1.72 + z + r2 * np.sin(a)], 1)].astype(F), np.array([(0, 1 + i, 1 + (i + 1) % 32, 1 + (i + 1) % 32) for i in range(32)])[:, :3]))(np.linspace(0, math.tau, 32, endpoint=False)), PAW)) for x, z, r1, r2 in ((0, -.07, .085, .07), (-.10, .05, .030, .042), (-.035, .10, .032, .045), (.035, .10, .032, .045), (.10, .05, .030, .042))]
-lamp((-1.8, -2.4, 2.8), (0, 0, 1.2), 120, 1.2, (1, .96, .90)); lamp((2.4, -1.8, 2.0), (0, .2, 1.2), 46, 1.8, (.80, .90, 1)); lamp((.8, 1.3, 2.9), (0, .1, 1.3), 46, .9, (.92, .98, 1)); lamp((-1.3, 1.2, 2.4), (-.3, .2, 1.4), 20, .8, (1, .9, .8))
+lamp((-2.3, -1.9, 2.7), (0, .1, 1.2), 125, .9, (1, .93, .82)); lamp((2.6, -1.5, 1.9), (0, .2, 1.2), 20, 1.6, (.62, .80, 1)); lamp((1.3, 1.3, 2.7), (0, .2, 1.3), 62, .7, (.80, .92, 1)); lamp((-1.4, 1.2, 2.4), (-.3, .2, 1.4), 30, .6, (1, .86, .70))
 CUR[0] = 'xray'; XB = glow('xb', (26, 54, 96), 1.0); XL = glow('xl', (206, 232, 255), 1.7); XM = glow('xm', (255, 168, 10), 1.5); soft((.9, .05, 1.16), (0, 1.60, 1.62), dk, .015); soft((.82, .052, 1.08), (0, 1.597, 1.62), XB, .004)
 def xp(s): return A(.26 * math.sin(s * 5.1 + .5) * (1 - .25 * s), 1.566, 1.20 + .86 * s)
 xs = np.linspace(0, 1, 120); XP = np.array([xp(s) for s in xs]); XT = nrm(np.gradient(XP, axis=0)); XN = np.cross(XT, A(0, 1, 0)); XW = np.interp(xs, (0, .12, .35, .62, .86, .93, .97, 1), (.008, .03, .085, .085, .035, .036, .030, .008)); pipe(XP, .0045, XL); [pipe(np.stack([P + n * sg * w * t - T * .030 * t * t for t in np.linspace(0, 1, 8)]), .0019, XL, m=6) for P, T, n, w in zip(XP[6:108:2], XT[6:108:2], XN[6:108:2], XW[6:108:2]) for sg in (1, -1)]; [pipe(XP + XN * (sg * XW * 1.10)[:, None], .0016, XL, m=6) for sg in (1, -1)]
-CUR[0] = 'xman'; c_ = xp(.49); tx = nrm(xp(.50) - xp(.48)); nx = np.cross(tx, A(0, 1, 0)); X_ = lambda a, b: c_ + tx * a * .9 + nx * b * .9 + A(0, -.006, 0); lathe_ = lambda a, b, r: put(mk('xh', *(lambda q: (np.r_[[X_(a, b)], np.array([X_(a + r * math.cos(z), b + r * math.sin(z)) for z in q])].astype(F), np.array([(0, 1 + i, 1 + (i + 1) % 32) for i in range(32)])))(np.linspace(0, math.tau, 32, endpoint=False)), XM)); lathe_(.105, 0, .026); pipe([X_(.07, 0), X_(-.02, 0)], .010, XM); [pipe([X_(.06, 0), X_(.0, sg * .045)], .006, XM) for sg in (1, -1)]; [pipe([X_(-.02, 0), X_(-.12, sg * .024)], .0075, XM) for sg in (1, -1)]
+CUR[0] = 'xman'; c_ = xp(.49); tx = nrm(xp(.50) - xp(.48)); nx = np.cross(tx, A(0, 1, 0)); X_ = lambda a, b: c_ + tx * a * 1.35 + nx * b * 1.35 + A(0, -.006, 0); lathe_ = lambda a, b, r: put(mk('xh', *(lambda q: (np.r_[[X_(a, b)], np.array([X_(a + r * math.cos(z), b + r * math.sin(z)) for z in q])].astype(F), np.array([(0, 1 + i, 1 + (i + 1) % 32) for i in range(32)])))(np.linspace(0, math.tau, 32, endpoint=False)), XM)); lathe_(.108, 0, .034); pipe([X_(.07, 0), X_(-.02, 0)], .017, XM); [pipe([X_(.06, 0), X_(.0, sg * .045)], .009, XM) for sg in (1, -1)]; [pipe([X_(-.02, 0), X_(-.12, sg * .024)], .011, XM) for sg in (1, -1)]
 W0 = bpy.data.worlds.new('w'); S.world = W0; W0.use_nodes = True; W_ = W0.node_tree.nodes['Background']; W_.inputs[0].default_value = (.5, .58, .66, 1); W_.inputs[1].default_value = .5
 def show(*n):
     for k, os_ in SETS.items(): [setattr(o, 'hide_render', k not in n) for o in os_]
@@ -104,11 +104,16 @@ def talk(t, *ij):                                                        # the m
         for w in LN[i]['words'][p:q]:
             n = max(1, round((w['e'] - w['s']) / .19)); u = (t - w['s'] + .02) / (w['e'] - w['s'] + .04)
             if 0 < u < 1: v = math.sin(math.pi * ((u * n) % 1)) ** .8; r = (sum(map(ord, w['d'])) + int(u * n) * 7) % 5; a = max(a, v * (.34 + .10 * r)); b = max(b, v * (r % 2))
-    return ({'x/mouth-open': .60, 'x/mouth-pursing': 0.}, a), ({'x/mouth-pursing': .45, 'x/mouth-protusion': .3}, a * b)
+    return ({'x/mouth-open': .58, 'x/mouth-upward-retraction': .34}, a), ({'x/mouth-pursing': .45, 'x/mouth-protusion': .3}, a * b)
 def reach(P, base, side, target, palm=None, root=Matrix(), w=.02, near=False):
     """two bones and a wrist find the target (a world point for the middle of the palm); palm: where the inside of the hand looks"""
     R = np.array(root.to_4x4().inverted()); g = R[:3, :3] @ A(*target) + R[:3, 3]; pd = None if palm is None else nrm(R[:3, :3] @ A(*palm)); nm = ['upperarm01.' + side, 'lowerarm01.' + side, 'wrist.' + side]; x0 = np.array([base.get(n, (0, 0, 0)) for n in nm], float).ravel(); v = P.v; a, b_, c = (joint(v, f'finger{k}-1.{side}') for k in (2, 3, 5)); wr = joint(v, 'wrist.' + side); n0 = nrm(np.cross(b_ - wr, c - a)) * (-1 if side == 'L' else 1); mid = wr * .45 + b_ * .55; hb = BN['wrist.' + side]
-    def f(x): M = pose(v, {**base, **{n: tuple(x[3 * i:3 * i + 3]) for i, n in enumerate(nm)}})[hb]; p = M[:3, :3] @ mid + M[:3, 3]; r = [(p - g) * 40, (x - x0) * w * np.repeat((.6, .6, 1.6), 3)]; return np.concatenate(r + ([(M[:3, :3] @ n0 - pd) * 1.6] if pd is not None else []))
+    el = joint(v, 'lowerarm01.' + side); cy = float(joint(v, 'spine03')[1]); ub, lb = BN['upperarm02.' + side], BN['lowerarm01.' + side]; sg = 1 if side == 'L' else -1
+    def body(Q):                                                          # the elbow stays beside the body and not behind it, the forearm never goes through the belly
+        e = Q[ub][:3, :3] @ el + Q[ub][:3, 3]; o = [max(0, .25 - sg * e[0]) * 30, max(0, e[1] - cy - .05) * 30]
+        for u in (.25, .5, .75, 1): q = Q[lb][:3, :3] @ (el * (1 - u) + wr * u) + Q[lb][:3, 3]; o.append(max(0, 1 - math.hypot(q[0] / .24, (q[1] - cy) / .20)) * 14 * (q[2] < 1.45))
+        return o
+    def f(x): Q = pose(v, {**base, **{n: tuple(x[3 * i:3 * i + 3]) for i, n in enumerate(nm)}}); M = Q[hb]; p = M[:3, :3] @ mid + M[:3, 3]; r = [(p - g) * 40, (x - x0) * w * np.repeat((.6, .6, 1.6), 3), np.array(body(Q))]; return np.concatenate(r + ([(M[:3, :3] @ n0 - pd) * 1.6] if pd is not None else []))
     q = None
     for st in (x0, x0 + A(-60, 0, 0, -60, 0, 0, 0, 0, 0), x0 + A(-30, 20 if side == 'L' else -20, 0, -90, 0, 0, 0, 0, 0))[:1 if near else 3]:                                        # from three starting arms, damped steps of whole degrees
         x, lam = np.array(st, float), 1.; r = f(x); e = r @ r
@@ -118,7 +123,7 @@ def reach(P, base, side, target, palm=None, root=Matrix(), w=.02, near=False):
             else: done = lam > 1e5; lam *= 5
             if done: break
         if q is None or e < best: q, best = x, e
-    print('reach', side, 'left', round(float(np.linalg.norm(f(q)[:3]) / 40 * 100), 1), 'cm', np.round(q)); return {**base, **{n: tuple(q[3 * i:3 * i + 3]) for i, n in enumerate(nm)}}
+    Q = pose(v, {**base, **{n: tuple(q[3 * i:3 * i + 3]) for i, n in enumerate(nm)}}); print('reach', side, 'body', round(sum(body(Q)), 2), 'left', round(float(np.linalg.norm(f(q)[:3]) / 40 * 100), 1), 'cm', np.round(q)); return {**base, **{n: tuple(q[3 * i:3 * i + 3]) for i, n in enumerate(nm)}}
 SHOT = [0]; FR = [0]
 def act(n, t, fn, look=(0, 0), face='calm', bare=False, draw=True):
     """fn(time) -> (turns, root). plays the clothes from the first frame of the shot up to t"""
@@ -158,14 +163,15 @@ def beside(wave=0., x0=.22, y1=1.00, ln=1.98, t=0., n=110):               # lyin
     for _ in range(18): m = (a + b) / 2; l = np.linalg.norm(np.diff(shape(m), axis=0), axis=1).sum(); a, b = (m, b) if l < ln else (a, m)
     P = shape(a); P[:, 2] = np.interp(P[:, 1], (-1.05, .58, .72, .84, 1.1), (MT + .045, MT + .048, MT + .120, MT + .160, MT + .165)); return P
 CAM = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(CAM); S.camera = CAM; CAM.data.sensor_fit = 'VERTICAL'; CAM.data.sensor_height = 24; CAM.data.clip_start = .03; CAM.data.dof.use_dof = True
-def cam(p, at, lens=40, f=5.6, focus=None): p, at = V(p), V(at); CAM.location = p; CAM.rotation_euler = (at - p).to_track_quat('-Z', 'Y').to_euler(); CAM.data.lens = lens; CAM.data.dof.focus_distance = ((V(focus) if focus is not None else at) - p).length; CAM.data.dof.aperture_fstop = f
+def cam(p, at, lens=40, f=5.6, focus=None, hand=1.):                      # a held camera: it breathes, it is never nailed to the floor
+    u = FR[0] / FPS + SHOT[0] * 7.3; d = (V(at) - V(p)).length * .0045 * hand; w = lambda a, b: math.sin(u * a + b) * .6 + math.sin(u * a * 2.3 + b * 2) * .4; p = V(p) + V((w(1.3, 0), w(1.0, 2), w(1.1, 4))) * d; at = V(at) + V((w(1.7, 1), 0, w(1.5, 3))) * d; CAM.location = p; CAM.rotation_euler = (at - p).to_track_quat('-Z', 'Y').to_euler(); CAM.data.lens = lens; CAM.data.dof.focus_distance = ((V(focus) if focus is not None else at) - p).length; CAM.data.dof.aperture_fstop = f
 def go(t, a, b, p0, p1): k = k_(t, a, b); return tuple(mix(x, y, k) for x, y in zip(p0, p1))
 br = lambda t: math.sin(t * 1.9)
 def alive(T, t, s=0, a=1.): return plus(T, spine02=(-.7 * br(t + s) * a, 0, .5 * math.sin(t * .8 + s)), **{'clavicle_L': (0, .8 * br(t + s) * a, 0), 'clavicle_R': (0, -.8 * br(t + s) * a, 0)}, head=(.8 * math.sin(t * 1.1 + s), .8 * math.sin(t * .7 + s), 1.2 * math.sin(t * .9 + 2 + s)))
 headof = lambda P: (lambda h: V((P.M[BN['head']] @ np.r_[h, 1])[:3]))(P.H0.c if hasattr(P, 'H0') else P.ey[0][0])
 exec(open(HERE + '/shots9012.py').read())
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SAMPLES; S.cycles.use_denoising = True; S.cycles.max_bounces = 6; S.cycles.diffuse_bounces = 3; S.cycles.glossy_bounces = 2; S.cycles.transmission_bounces = 2; S.cycles.transparent_max_bounces = 12
-S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1920, PCT; S.render.fps = FPS; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .25; S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 95
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1920, PCT; S.render.fps = FPS; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - High Contrast'; S.view_settings.exposure = .25; S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 95
 STILL = set(bpy.data.objects); NM0 = [set(bpy.data.meshes), set(bpy.data.hair_curves)]
 def frame_at(f):
     for o in [o for o in bpy.data.objects if o not in STILL]: bpy.data.objects.remove(o)

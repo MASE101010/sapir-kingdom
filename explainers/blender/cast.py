@@ -93,6 +93,9 @@ class Person:
             if n in ('tee', 'coat'):
                 x = x.copy(); L_ = lap(q, len(x)); free = np.ones(len(x), bool); [free.__setitem__(k_, False) for k_ in l]
                 for _ in range(14 if n == 'coat' else 12): y_ = x + (L_ @ x - x) * .5; x[free] = y_[free]
+                if n == 'tee':                                                                                  # no creases under the chest: that part is ironed longer
+                    zc = joint(s.v, 'upperarm01.L')[2]; w_ = (S01((zc - .02 - v0[:, 2]) / .06) * S01((v0[:, 2] - zc + .40) / .10) * S01((.20 - np.abs(v0[:, 0])) / .04) * (v0[:, 1] < joint(s.v, 'spine03')[1]) * free)[:, None].astype(F)
+                    for _ in range(60): x = x + (L_ @ x - x) * .5 * w_
             X[n] = x
         if 'coat' in X:
             cx, cq = X['coat'], next(g[2] for g in s.G if g[0] == 'coat'); cn = normals(cx, cq); d_, i_ = cKDTree(cx).query(X['tee']); s_ = ((X['tee'] - cx[i_]) * cn[i_]).sum(1); eg = np.ones(len(cx), bool); [eg.__setitem__(k_, False) for k_ in next(g[4] for g in s.G if g[0] == 'coat')]; k_ = (d_ < .07) & (s_ > -.011) & eg[i_]; X['tee'] = X['tee'] - (cn[i_] * (s_ + .011)[:, None]) * k_[:, None]

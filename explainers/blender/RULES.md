@@ -52,3 +52,8 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - Arms hang almost straight, fingers close together and curl a little more towards the little finger, the thumb lies near the palm. No claws.
 - Eyes: a clear cornea in front of the iris, a wet line on the lower lid. Skin: pores, uneven shine, colour that varies, all in rest coordinates. Beard and brows are real hairs.
 - The man's hair is black. A hairline is never a ruler line, and the long top has no shelf over the clipped side.
+
+## People in motion (1.1, learned from the film Michael sent)
+- People act with their hands: `armto` / `reach` in story9012.py finds the arm for a hand target, and keeps the elbow beside the body and the forearm out of the belly (`body` must print about 0).
+- A new shot about every two seconds, the camera low, near and never nailed down (`cam(hand=)`). One strong warm key, a cool edge, dark enough walls.
+- Clothes are simulated while the film runs, each shot from its first frame; bare feet mean no shoe collision.
