@@ -6,7 +6,7 @@ def clear_mat():
     m = bpy.data.materials.get('clear')
     if m: return m
     m = bpy.data.materials.new('clear'); m.use_nodes = True; nt = m.node_tree; o = nt.nodes['Material Output']; g = nt.nodes.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .03; t = nt.nodes.new('ShaderNodeBsdfTransparent'); f = nt.nodes.new('ShaderNodeFresnel'); f.inputs['IOR'].default_value = 1.38; x = nt.nodes.new('ShaderNodeMixShader'); h = nt.nodes.new('ShaderNodeMath'); h.operation = 'MULTIPLY'; h.inputs[1].default_value = .6; nt.links.new(f.outputs[0], h.inputs[0]); nt.links.new(h.outputs[0], x.inputs[0]); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(g.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs['Surface']); return m
-EX = {'calm': {'x/mouth-corner-puller': .16}, 'smile': {'x/mouth-corner-puller': .60, 'x/eye-*-opened-up': .40, 'x/eyebrows-*-up': .25}, 'proud': {'x/mouth-corner-puller': .75, 'x/eye-*-slit': .3, 'x/eyebrows-*-up': .2}, 'worry': {'x/eyebrows-*-inner-up': .9, 'x/mouth-depression': .35, 'x/eye-*-opened-up': .5}, 'shock': {'x/eye-*-opened-up': 1.0, 'x/eyebrows-*-up': .9, 'x/mouth-open': .45, 'x/eyebrows-*-inner-up': .5}, 'grave': {'x/eyebrows-*-down': .45, 'x/eyebrows-*-inner-up': .25, 'x/mouth-depression': .30, 'x/eye-*-opened-up': .25}, 'sleep': {'x/eye-*-closure': 1.16, 'x/mouth-corner-puller': .25}}
+EX = {'calm': {'x/mouth-corner-puller': .16}, 'smile': {'x/mouth-corner-puller': 1.0, 'mouth/mouth-angles-up': .45, 'cheek/l-cheek-trans-up': .35, 'cheek/r-cheek-trans-up': .35, 'x/eye-*-opened-up': .40, 'x/eyebrows-*-up': .25}, 'proud': {'x/mouth-corner-puller': .75, 'x/eye-*-slit': .3, 'x/eyebrows-*-up': .2}, 'worry': {'x/eyebrows-*-inner-up': .9, 'x/mouth-depression': .35, 'x/eye-*-opened-up': .5}, 'shock': {'x/eye-*-opened-up': 1.0, 'x/eyebrows-*-up': .9, 'x/mouth-open': .45, 'x/eyebrows-*-inner-up': .5}, 'grave': {'x/eyebrows-*-down': .45, 'x/eyebrows-*-inner-up': .25, 'x/mouth-depression': .30, 'x/eye-*-opened-up': .25}, 'sleep': {'x/eye-*-closure': 1.16, 'x/mouth-corner-puller': .25}}
 A0 = both({'m/caucasian-male-young': 1, 'm/universal-male-young-averagemuscle-averageweight': .6, 'm/universal-male-young-maxmuscle-averageweight': .4, 'head/head-square': .30, 'head/head-rectangular': .12, 'chin/chin-width-incr': .5, 'chin/chin-prominent-incr': .4, 'chin/chin-bones-incr': .4, 'chin/chin-height-incr': .25, 'cheek/*-cheek-bones-incr': .25, 'nose/nose-scale-depth-incr': .15, 'nose/nose-point-width-incr': .2, 'eyebrows/eyebrows-trans-forward': .3, 'neck/neck-scale-horiz-incr': .45, 'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-upperlip-volume-incr': .2, 'eyes/*-eye-height2-incr': .6})
 B0 = both({'m/caucasian-male-old': .72, 'm/caucasian-male-young': .28, 'm/universal-male-old-averagemuscle-averageweight': .5, 'm/universal-male-old-averagemuscle-maxweight': .5, 'head/head-round': .4, 'nose/nose-volume-incr': .5, 'nose/nose-scale-horiz-incr': .5, 'nose/nose-scale-depth-incr': .3, 'ears/*-ear-scale-incr': .4, 'cheek/*-cheek-volume-incr': .5, 'chin/chin-width-incr': .25, 'eyes/*-eye-bag-incr': .15, 'mouth/mouth-scale-horiz-incr': .3, 'eyes/*-eye-height2-incr': .5})
 def quiff(H):
@@ -33,7 +33,7 @@ MAN = dict(name='man', shape=C0, kw=dict(eyes=1.05, head=1.08, tall=1.80), skin=
 VET = dict(name='vet', shape=B0, kw=dict(eyes=1.30, head=1.18, tall=1.70), skin=(222, 158, 130), warm=(204, 84, 66), hair=(150, 148, 146), hair_hi=(232, 230, 226), root=.35, iris=(74, 108, 128), hl=(0, 0, 1.55), top=moustache, brow=dict(w=.26, th=.17, z0=.80, z1=.98, z2=.74), tee=((150, 184, 208), dict(neck=.022, hem=-.03, gap=.009, belly=.012, sleeve=.5)), coat=(238, 238, 232), pants=(96, 78, 64), girths=(60, 44, 38), glasses=True, shoes=dict(upper=(92, 60, 42), accent=(74, 46, 32), line=(46, 28, 20), sole=(58, 44, 36), lace=(64, 44, 34)))
 import json
 BODIES = json.load(open(HERE + '/bodies.json'))                                     # shapes found by measure.py from the measures of real men
-def figure(c, face={}): d, k, f = BODIES[c['name']]; return person(d, **k, face={**f, **sides(face)})
+def figure(c, face={}): d, k, f = BODIES[c.get('body', c['name'])]; return person(d, **{**k, **c.get('size', {})}, face={**f, **both(c.get('looks', {})), **sides(face)})
 class Person:
     def __init__(s, c, face='calm'):
         s.c = c; s.v, s.ey = figure(c); s.b1 = S1 @ s.v; v = s.v; z_ = s.b1[:, 2]; s_ = joint(v, 'upperarm01.L'); s.chest = (.6 * S01((s_[0] * .98 - np.abs(s.b1[:, 0])) / .03) * S01((s_[2] - .02 - z_) / .06) * S01((z_ - joint(v, 'pelvis.L')[2] - .17) / .08))[:, None].astype(F); s.set_face(face); s.G = []; pz = joint(v, 'pelvis.L')[2]; nz = joint(v, 'neck01')[2]
@@ -52,7 +52,7 @@ class Person:
     def set_face(s, face):
         f = EX[face] if isinstance(face, str) else face; s.shut = min(1, f.get('x/eye-*-closure', 0)); s.vf, s.ef = figure(s.c, f); s.H = Head(s.vf, [(c, r) for c, r in s.ey]); s.H0 = Head(s.v, s.ey)
     def mats(s):
-        c = s.c; n = c['name']; s.m = dict(skin=skin_mat(n + 'skin'), eye=mat(n + 'eye', None, .08, coat=1, spec=.6), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=denim(n + 'pants', c['pants'], c.get('worn', 0.), stitched='worn' in c), teeth=mat(n + 'teeth', (244, 238, 228), .25, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
+        c = s.c; n = c['name']; s.m = dict(skin=skin_mat(n + 'skin'), eye=mat(n + 'eye', None, .08, coat=1, spec=.6), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=denim(n + 'pants', c['pants'], c.get('worn', 0.), stitched='worn' in c), teeth=mat(n + 'teeth', (232, 224, 210), .28, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
         if c.get('coat'): s.m['coat'] = mat(n + 'coat', c['coat'], .8, sheen=.2, bump=(('n', 700, .2, .0005),))
         if c.get('glasses'): s.m['frame'] = mat('frame', (44, 34, 32), .25, coat=.6)
         s.m['clear'] = clear_mat(); s.m['sock'] = mat(n + 'sock', c.get('sock', (52, 54, 60)), .9, sheen=.3); s.m['fine'] = strand_mat(n + 'fine', c.get('fine', (46, 30, 22)), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
@@ -82,7 +82,7 @@ class Person:
         for p, q in cornea(s.H0, look): o = mk('cornea', hd(p), q, m['clear']); o.visible_shadow = False
         if not s.shut:
             for p, q in tears(H): o = mk('tear', hd(p), q, m['clear']); o.visible_shadow = False
-        for n in ('helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue'): f = Z['F_' + n].astype(np.int64); o = mk('teeth', hd(s.vf), f, m['tongue' if 'ton' in n else 'teeth']); o.modifiers.new('s', 'SUBSURF').render_levels = 2
+        for n in ('helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue'): f = Z['F_' + n].astype(np.int64); o = mk('teeth', hd(s.vf + (A(0, .006, -.0065) if 'upper' in n else A(0, .010, -.0125))), f, m['tongue' if 'ton' in n else 'teeth']); o.modifiers.new('s', 'SUBSURF').render_levels = 2
         if c.get('cut'):
             if not hasattr(s, 'hs'): s.hs = textured(s.H0)
             for S_, w_ in zip(s.hs, (.00017, .00013)): mk_hair('strands', hd(S_.reshape(-1, 3) * s.H0.E + s.H0.c).reshape(S_.shape), m['strand'], w_)
@@ -107,7 +107,7 @@ class Person:
         for n, v0, q, W, l, cl, rims, x in s.G:
             x = X[n]
             if n == 'tee' and 'coat' in X: q = q[~(np.abs(v0[q][:, :, 0]) > .165).any(1)]; k_ = [abs(v0[lp][:, 0].mean()) < .08 for lp in l]; l, rims = [a_ for a_, b_ in zip(l, k_) if b_], [a_ for a_, b_ in zip(rims, k_) if b_]      # nobody sees the sleeves inside the sleeves
-            if n == 'pants': pass
+            if n == 'pants': hz = next(g[1] for g in s.G if g[0] == 'tee')[:, 2].min() + .07; q = q[~(v0[q][:, :, 2] > hz).all(1)]                     # what the shirt always covers is not there, so it cannot show through
             if n == 'coat':
                 if not hasattr(s, 'lp'): lo_ = max(l, key=len); zt = v0[lo_][:, 2].max(); s.lp = lapels(v0, q, lo_, zt - .36, zt - .13)
                 ix, w_, h_, f_ = s.lp; y_ = (x[ix] * w_[..., None]).sum(1) + nrm((normals(x, q)[ix] * w_[..., None]).sum(1)) * h_[:, None]; y_ = y_.reshape(220, -1, 3)

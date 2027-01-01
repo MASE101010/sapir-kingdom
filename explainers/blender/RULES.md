@@ -59,3 +59,5 @@ Sources: Blender manual (cloth, collisions), UCSD CSE169 on skinning, Blender St
 - Clothes are simulated while the film runs, each shot from its first frame; bare feet mean no shoe collision.
 - A thing that is held is led by the fingers: `pinch` closes thumb and first finger on it, the arm is solved for that point, and the thing hangs from it and tips by its own weight (`s_glasses`). It comes off the ears forward first, then down.
 - The message comes first (Michael, 1.1): watch the source fable to its very end, and write down its moral and its real-life part before writing a script. A fable without the turn to the viewer's own life is not finished.
+- A smile needs more than the corners of the mouth: cheeks up, angles up, the upper lip lifted so the upper teeth show (`BIG` in shots9012.py). The teeth sit 6 mm lower than the base mesh puts them. Look at every expression big, in front, before filming it.
+- A shadow can tell the truth about a person: `shadow` / `rise_sh` draw a snake's shadow behind someone, and `ghost` takes his own shadow away.
