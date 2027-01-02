@@ -19,14 +19,17 @@ class Arm:
         d = s.side; T = dict(base); rv = np.array(x[:3]); a = np.linalg.norm(rv); T[f'upperarm01.{d}'] = R_(a, rv / a) if a > 1e-6 else np.eye(3); cl = base.get(f'clavicle.{d}', (0, 0, 0)); T[f'clavicle.{d}'] = (cl[0], cl[1] + (-x[3] if d == 'L' else x[3]), cl[2]); T[f'lowerarm01.{d}'] = R_(x[4], s.h); T[f'lowerarm02.{d}'] = R_(x[5] * .55, s.f); T[f'wrist.{d}'] = R_(x[5] * .45, s.f) @ R_(x[6], s.w) @ R_(x[7], s.n)
         for k in range(2, 6): m, q = x[8 + 2 * (k - 2)], x[9 + 2 * (k - 2)]; T[f'finger{k}-1.{d}'] = R_(m, s.knu) @ np.array(s.G0[f'finger{k}-1.{d}']); T[f'finger{k}-2.{d}'] = R_(q, s.knu); T[f'finger{k}-3.{d}'] = R_(q * .62, s.knu)
         T[f'finger1-1.{d}'] = R_(x[16], s.hd * s.sg) @ R_(x[17], s.knu); T[f'finger1-2.{d}'] = R_(x[17] * .5, s.knu); T[f'finger1-3.{d}'] = R_(x[17] * .5, s.knu); return T
-    def solve(s, base, root, x0=None, wall=None, at=None, palm=None, point=None, stay=0., wat=40., touch=0., elbow=1., it=40, show=''):
+    def solve(s, base, root, x0=None, wall=None, at=None, palm=None, point=None, stay=0., wat=40., touch=0., elbow=1., it=40, show='', fing=None, tip=None):
         """at: a room point for the middle of the palm. palm: where its inside looks. point: where the fingers point. wall + touch: lie on that body"""
-        R = np.array(Matrix(root).to_4x4()); x0 = s.MID.copy() if x0 is None else np.array(x0, float); hb, eb = BN['wrist.' + s.side], BN['lowerarm01.' + s.side]; el = s.j('lowerarm01'); sh = s.j('upperarm01'); wr = s.j('wrist'); cy = float(joint(s.P.v, 'spine03')[1]); ref = x0.copy()
+        R = np.array(Matrix(root).to_4x4()); x0 = s.MID.copy() if x0 is None else np.array(x0, float); hb, eb = BN['wrist.' + s.side], BN['lowerarm01.' + s.side]; el = s.j('lowerarm01'); sh = s.j('upperarm01'); wr = s.j('wrist'); cy = float(joint(s.P.v, 'spine03')[1]); ref = x0.copy(); MID = s.MID.copy()
+        if fing is not None: MID[8:16] = np.tile(np.array(fing, float)[:2], 4); x0[8:16] = MID[8:16]
+        tb = BN[f'finger3-3.{s.side}']; tl = s.j('finger3-3', 'tail')
         def f(x):
-            M = pose(s.P.v, s.turns(x, base)); H = M[hb]; r = [(x - s.MID) * s.CM * 1., (x - ref) * stay, np.maximum(np.abs(x[6]) - 25, 0)[None] * .10, np.maximum(np.abs(x[5]) - 50, 0)[None] * .05]
+            M = pose(s.P.v, s.turns(x, base)); H = M[hb]; r = [(x - MID) * s.CM * (1. if fing is None else np.r_[np.ones(8), np.full(8, 6.), 1, 1]), (x - ref) * stay, np.maximum(np.abs(x[6]) - 25, 0)[None] * .10, np.maximum(np.abs(x[5]) - 50, 0)[None] * .05]
             e = M[eb][:3, :3] @ el + M[eb][:3, 3]; r.append(np.array([max(0, .20 - s.sg * e[0]) * 20, max(0, e[1] - cy - .06) * 20, max(0, e[2] - sh[2] + .05) * 12 * elbow])); w_ = H[:3, :3] @ wr + H[:3, 3]
             for u in (.35, .7, 1.): q = e * (1 - u) + w_ * u; r.append(np.array([max(0, 1 - math.hypot(q[0] / .21, (q[1] - cy) / .18)) * 14 * (q[2] < 1.42)]))
             if at is not None: r.append((R[:3, :3] @ (H[:3, :3] @ s.mid + H[:3, 3]) + R[:3, 3] - A(*at)) * wat)
+            if tip is not None: r.append((R[:3, :3] @ (M[tb][:3, :3] @ tl + M[tb][:3, 3]) + R[:3, 3] - A(*tip)) * wat)
             if palm is not None: r.append((R[:3, :3] @ H[:3, :3] @ s.n - nrm(A(*palm))) * 1.1)
             if point is not None: r.append((R[:3, :3] @ H[:3, :3] @ s.hd - nrm(A(*point))) * .9)
             if wall is not None:

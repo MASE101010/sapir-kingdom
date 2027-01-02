@@ -47,6 +47,7 @@ def glints(mk_=None):
             h = nrm(vw + nrm(vw + rt * sx + up * sz)); g = math.acos(np.clip(h @ ax, -1, 1)); lim = .36 if st == 1 else .40
             if g > lim: h = nrm(ax * math.sin(g - lim) + h * math.sin(lim)) if g < 1.2 else None
             if h is None: continue
+            dim = 1 - .75 * float(S01((g - lim) / .45)); ha, hb, st = ha * (.55 + .45 * dim), hb * (.55 + .45 * dim), st * dim
             e1 = nrm(np.cross(up, h)); e2 = np.cross(h, e1); N = 15; gx, gz = np.meshgrid(np.linspace(-1, 1, N), np.linspace(-1, 1, N), indexing='ij'); d = h + (gx[..., None] * ha * e1 + gz[..., None] * hb * e2); d = nrm(d.reshape(-1, 3)); al = np.arccos(np.clip(d @ ax, -1, 1)); f = 1.004 + .085 * S01((.62 - al) / .5) + .004; v = C + d * (f * R * .965)[:, None]; sd = (np.abs(gx) ** 4 + np.abs(gz) ** 4).ravel() ** .25; so = S01((1 - sd) / .30) * st; i, j = np.meshgrid(np.arange(N - 1), np.arange(N - 1), indexing='ij'); q = np.stack([i * N + j, (i + 1) * N + j, (i + 1) * N + j + 1, i * N + j + 1], -1).reshape(-1, 4)
             o = mk('glint', v.astype(F), q, glint_mat()); at = o.data.attributes.new('soft', 'FLOAT', 'POINT'); at.data.foreach_set('value', so.astype(F)); o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     GL.clear()

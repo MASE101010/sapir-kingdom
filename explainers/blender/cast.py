@@ -1,7 +1,7 @@
 """The people of the fables, dressed and posed: an original cast on top of human.py. python3 explainers/blender/cast.py <out> renders the sheet."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from human import *
-import teen, eyes, elder
+import teen, eyes, elder, robe
 def clear_mat():
     m = bpy.data.materials.get('clear')
     if m: return m
@@ -61,7 +61,7 @@ class Person:
         import measure as ms; b_ = ms.body(v); t, g = trousers(v, leg=c.get('leg', .046), wide=.006); p, q, W, l = cut(v, t, g); p = tailor(v, p, q, l, c['girths'], b_['_cr'], b_['_kn']); p, q, W, l = finer(p, q, W); s.tt = t; s.G.append(['pants', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.016, bend=.30, across=.75, pin=S01((p[:, 2] - pz - .02) / .02), slack=.022 + .03 * S01((.30 - p[:, 2]) / .2)), (.016, .009, .009)]); s.shoes = {sd: shoe(v, sd, c['shoes']) for sd in 'LR'}; s.bare = False; s.legs = leg_map(v, s.G[0][1], b_['_cr'])
         for sd in 'LR':
             for n, p_, q_, _ in s.shoes[sd][:2]: s.G[0][5].also(p_, q_, .22)
-        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g, loose=90); p, s.dots = even(p, q, l, joint(v, 'spine03')[1]); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.10, across=1., gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)), (.009, .009, .007, .007)])
+        col, k = c['tee']; t, g = tee(v, **k); p, q, W, l = cut(v, t, g, loose=90); p, s.dots = even(p, q, l, joint(v, 'spine03')[1]); rb = c.get('robe'); p, q, W, s.wz, s.zb = robe.belted(v, p, q, W, l, **rb) if rb else (p, q, W, None, 0); p, q, W, l = finer(p, q, W); s.ts = t; s.G.append(['tee', p, q, W, l, Cloth(p, q, W, s.b1, Q1, loose=.035, bend=.10, across=1., gap=.006 + .011 * S01((pz + .17 - p[:, 2]) / .05), slack=(.004 + .045 * S01((nz - .05 - p[:, 2]) / .18)) * (1 - .8 * np.exp(-((p[:, 2] - (s.wz or 9)) / .035) ** 2)) + (.11 * S01((s.wz - .03 - p[:, 2]) / .25) if rb else 0)), (.009, .009, .007, .007)])
         s.tc = None
         if c.get('coat'):
             t0, g0 = tee(v, sleeve=1.86, neck=.026, hem=-.16, gap=.026, belly=.020); nk = joint(v, 'neck01')
@@ -76,13 +76,13 @@ class Person:
         c = s.c; n = c['name']; s.m = dict(skin=skin_mat(n + 'skin'), eye=mat(n + 'eye', None, .32, coat=.25, spec=.35, sss=.06), corner=mat(n + 'corner', (196, 104, 96), .22, coat=.6, sss=.3), hair=hair_mat(n + 'hair', c['hair'], c['hair_hi']), tee=mat(n + 'tee', c['tee'][0], .85, sheen=.35, bump=(('n', 90, .25, .002), ('n', 900, .25, .0006))), pants=denim(n + 'pants', c['pants'], c.get('worn', 0.), stitched='worn' in c), teeth=mat(n + 'teeth', (232, 224, 210), .28, sss=.2), tongue=mat(n + 'tongue', (190, 84, 84), .4, sss=.3))
         if c.get('coat'): s.m['coat'] = mat(n + 'coat', c['coat'], .8, sheen=.2, bump=(('n', 700, .2, .0005),))
         if c.get('glasses'): s.m['frame'] = mat('frame', (44, 34, 32), .25, coat=.6)
-        s.m['clear'] = clear_mat(); s.m['sock'] = mat(n + 'sock', c.get('sock', (52, 54, 60)), .9, sheen=.3); s.m['lash'] = strand_mat(n + 'lash', c.get('lashc', c.get('fine', (46, 30, 22)))); s.m['fine'] = strand_mat(n + 'fine', c.get('fine', (46, 30, 22)), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
+        s.m['clear'] = clear_mat(); s.m['belt'] = mat(n + 'belt', c.get('belt', (96, 62, 38)), .8, sheen=.3, bump=(('n', 300, .4, .0008),)); s.m['sock'] = mat(n + 'sock', c.get('sock', (52, 54, 60)), .9, sheen=.3); s.m['lash'] = strand_mat(n + 'lash', c.get('lashc', c.get('fine', (46, 30, 22)))); s.m['fine'] = strand_mat(n + 'fine', c.get('fine', (46, 30, 22)), .4); s.m['strand'] = strand_mat(n + 'strand', c.get('strand', c['hair'])); s.m['shoe'] = mat(n + 'shoe', None, .42, coat=.12, spec=.45)
     def cloth(s, M):
         """one frame: the body is at M, the clothes follow"""
         s.M = M; B = skin_dq(s.b1, s.M, W1)
         if not hasattr(s, 'flat'):                                                                                    # a shirt lies on the chest, it does not show the points of it: they are taken off the body that the cloth feels
             b_ = s.b1; w_ = np.zeros(len(b_), F); f_ = b_.copy()
-            for c_ in s.dots: w_ = np.maximum(w_, 1 - S01((np.linalg.norm(b_ - c_, axis=1) - .02) / .03))
+            for c_ in s.dots: w_ = np.maximum(w_, 1 - S01((np.linalg.norm(b_ - c_, axis=1) - .025) / .045))
             f_ = membrane(b_, L1, w_)
             s.flat = (f_ - b_).astype(F)
         B2 = (B + s.flat @ s.M[BN['spine02']][:3, :3].T.astype(F)).astype(F)
@@ -117,6 +117,9 @@ class Person:
         if c.get('curls'):
             if not hasattr(s, 'cs'): s.cs = elder.curls(s.H0, **c['curls'])
             mk_hair('strands', hd(s.cs.reshape(-1, 3) * s.H0.E + s.H0.c).reshape(s.cs.shape), m['strand'], .00016)
+        if c.get('hat'):
+            if not hasattr(s, 'ht'): s.ht = elder.hat(s.H0, **(c['hat'][1] if len(c['hat']) > 1 else {})); s.m['hat'] = mat(c['name'] + 'hat', c['hat'][0], .9, sheen=.4, bump=(('n', 260, .4, .0008),))
+            for p, q in s.ht: o = mk('hat', hd(p), q, m.get('hat', s.m['hat'])); d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
         if c.get('old'):                                                                                             # white hair, brows, moustache and beard, hair by hair
             o_ = c['old']
             if not hasattr(s, 'os'): s.os = dict(ring=elder.ring(s.H0), brow=elder.bushy(s.H0, c), **({'tash': elder.tash(s.H0, ln=o_['tash'])} if o_.get('tash') else {}), **({'beard': elder.beard(s.H0, long=o_['beard'])} if o_.get('beard') else {}))
@@ -137,23 +140,27 @@ class Person:
                 if n == 'tee':                                                                                  # no creases under the chest: that part is ironed longer
                     zc = joint(s.v, 'upperarm01.L')[2]; w_ = (S01((zc - .02 - v0[:, 2]) / .06) * S01((v0[:, 2] - zc + .40) / .10) * S01((.20 - np.abs(v0[:, 0])) / .04) * (v0[:, 1] < joint(s.v, 'spine03')[1]) * free)[:, None].astype(F)
                     for _ in range(90): x = x + (L_ @ x - x) * .5 * w_
+                    wd_ = np.zeros(len(x), F)
+                    for c_ in s.dots: wd_ = np.maximum(wd_, 1 - S01((np.linalg.norm(v0 - c_, axis=1) - .03) / .05))
+                    x = membrane(x, L_, wd_ * free, 25).astype(F)                                           # the three dense spots of the net are stretched flat in the finished cloth too
             X[n] = x
         if 'pants' in X:                                                                                             # the waistband stays well under the shirt, also when a raised arm pulls the shirt up and in
             tx, tq = X['tee'], next(g[2] for g in s.G if g[0] == 'tee'); tn = normals(tx, tq); ed = np.zeros(len(tx), bool); [ed.__setitem__(k_, True) for k_ in next(g[4] for g in s.G if g[0] == 'tee')]; tr_ = cKDTree(tx)
-            for _ in range(3): d_, i_ = tr_.query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); k_ = (d_ < .05) & (s_ > -.015) & ~ed[i_]; X['pants'] = X['pants'] - (tn[i_] * (s_ + .0155)[:, None]) * k_[:, None]
+            for _ in range(3): d_, i_ = tr_.query(X['pants']); s_ = ((X['pants'] - tx[i_]) * tn[i_]).sum(1); k_ = (d_ < .05) & (s_ > -.015) & ~ed[i_] & ((s.wz or -9) < tx[i_, 2] + 9) & (next(g[1] for g in s.G if g[0] == 'pants')[:, 2] > (s.wz - .06 if s.wz else -9)); X['pants'] = X['pants'] - (tn[i_] * (s_ + .0155)[:, None]) * k_[:, None]
         if 'coat' in X:
             cx, cq = X['coat'], next(g[2] for g in s.G if g[0] == 'coat'); cn = normals(cx, cq); d_, i_ = cKDTree(cx).query(X['tee']); s_ = ((X['tee'] - cx[i_]) * cn[i_]).sum(1); eg = np.ones(len(cx), bool); [eg.__setitem__(k_, False) for k_ in next(g[4] for g in s.G if g[0] == 'coat')]; k_ = (d_ < .07) & (s_ > -.011) & eg[i_]; X['tee'] = X['tee'] - (cn[i_] * (s_ + .011)[:, None]) * k_[:, None]
         for n, v0, q, W, l, cl, rims, x in s.G:
             x = X[n]
             if n == 'tee' and 'coat' in X: q = q[~(np.abs(v0[q][:, :, 0]) > .165).any(1)]; k_ = [abs(v0[lp][:, 0].mean()) < .08 for lp in l]; l, rims = [a_ for a_, b_ in zip(l, k_) if b_], [a_ for a_, b_ in zip(rims, k_) if b_]      # nobody sees the sleeves inside the sleeves
-            if n == 'pants': hz = next(g[1] for g in s.G if g[0] == 'tee')[:, 2].min() + .07; q = q[~(v0[q][:, :, 2] > hz).all(1)]                     # what the shirt always covers is not there, so it cannot show through
+            if n == 'pants': hz = next(g[1] for g in s.G if g[0] == 'tee')[:, 2].min() + (.015 if s.wz else .07); q = q[~(v0[q][:, :, 2] > hz).all(1)]                     # what the shirt always covers is not there, so it cannot show through
             if n == 'coat':
                 if not hasattr(s, 'lp'): lo_ = max(l, key=len); zt = v0[lo_][:, 2].max(); s.lp = lapels(v0, q, lo_, zt - .36, zt - .13)
                 ix, w_, h_, f_ = s.lp; y_ = (x[ix] * w_[..., None]).sum(1) + nrm((normals(x, q)[ix] * w_[..., None]).sum(1)) * h_[:, None]; y_ = y_.reshape(220, -1, 3)
                 for _ in range(8): y_[1:-1, :-3] += .5 * (.5 * (y_[:-2, :-3] + y_[2:, :-3]) - y_[1:-1, :-3])
                 y_ = y_.reshape(-1, 3); o = mk('lapel', y_.astype(F), f_, m['coat']); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .0026; d.offset = 0; d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
             o = mk(n, x, q, m[n], None, [('rest', v0)] + ([('leg', s.legs)] if n == 'pants' else [])); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .0022 if n != 'coat' else .0034; d.offset = -1 if n != 'coat' else 0; d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
-            for lp, wd in zip(l, rims): a, b, i = rim(x, q, lp, w=wd); mk(n + 'r', a, b, m[n], None, [('rest', v0[i])] + ([('leg', s.legs[i] * A(1, 1, 0) + A(.05, 0, .1))] if n == 'pants' else [])) if not (n == 'pants' and lp is not l[0]) else None
+            for lp, wd in zip(l, rims): a, b, i = rim(x, q, lp, w=wd); mk(n + 'r', a, b, m[n], None, [('rest', v0[i])] + ([('leg', s.legs[i] * A(1, 1, 0) + A(.05, 0, .1))] if n == 'pants' else [])) if not (n == 'pants' and (lp is not l[0] or (s.wz and v0[lp][:, 2].mean() > s.zb))) else None
+            if n == 'tee' and s.wz: a, b = robe.belt(x, q, v0, s.wz); o = mk('belt', a, b, m['belt']); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .006; d.offset = 1; d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
         for sd in 'LR' if not barefoot else ():
             b = BN[f'foot.{sd}']; R, t = s.M[b][:3, :3], s.M[b][:3, 3]
             for n, p, q, k in s.shoes[sd]: o = mk(n, (p @ R.T + t).astype(F), q, m['shoe'], k)
