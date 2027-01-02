@@ -217,6 +217,8 @@ async function generalPosts(env) {
   const general = id => !(days[id] < 5000); general.day = id => days[id]; return general;
 }
 const GENERAL = [u => `@${u} תודה! שמח שזה עניין אותך 🙌`, u => `@${u} איזה כיף לקרוא את זה, יש עוד הרבה כאלה בדרך`, u => `@${u} בדיוק בשביל תגובות כאלה אני מכין את הסרטונים 😄`, u => `@${u} תודה! איזה נושא בא לך שאסביר בפעם הבאה?`];
+// the tournament of the cities (days 9301 and on): cheer for the city they wrote
+const CITY = [u => `@${u} נרשם! הזירה כבר רועדת ⚔️`, u => `@${u} איזו אש! נראה מי יעז להתמודד מולכם 🔥`, u => `@${u} הזירה שמעה אותך, תביא חברים להצביע איתך 👑`, u => `@${u} אחלה בחירה, בפרקים הבאים נגלה כמה רחוק זה יגיע 👀`];
 const POLITE = [u => `@${u} בואו נשמור על אווירה טובה פה 🙏`, u => `@${u} פה מדברים על מדע, ומשאירים את השאר בחוץ 😉`];
 async function generalReply(env, a, day, token) {
   const h = [...String(a.id)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -224,5 +226,6 @@ async function generalReply(env, a, day, token) {
   const site = env.SITE_URL ?? 'https://sapir-kingdom.pages.dev';
   const ep = day ? await fetch(`${site}/episodes/day${day}.json`, { cf: { cacheTtl: 600 } }).then(r => r.json()).catch(() => ({})) : await fetch(`${G}/${a.media}?fields=caption&access_token=${token}`).then(r => r.json()).catch(() => ({}));
   const s = await smartReply(env, { about: [ep.title, ep.caption, ep.about].filter(Boolean).join('\n'), u: a.u, text: a.text });
-  return s ? `@${a.u} ${s}`.slice(0, 300) : GENERAL[h % GENERAL.length](a.u);
+  const fixed = /טורניר הערים/.test(ep.caption ?? '') ? CITY : GENERAL;
+  return s ? `@${a.u} ${s}`.slice(0, 300) : fixed[h % fixed.length](a.u);
 }
