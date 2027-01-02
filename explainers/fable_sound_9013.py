@@ -74,4 +74,5 @@ put(fx, air(K[12] - K[11], 150, 900, .04), K[11], 1)
 for a_, b_ in ((K[12], K[13]), (K[14], K[15])):
     put(fx, air(b_ - a_, 90, 700, .045), a_, 1); t = T(b_ - a_); put(fx, fade(sum(np.sin(2 * np.pi * 100 * k * t) / k ** 1.6 for k in (1, 2, 3)), .05, .05) * .03, a_, .5)
     u = np.arange(a_, b_ - .12, .005); p_ = (u * .55) % 1; r_ = (2.6 * (p_ - .5)) % 1; hit_ = [u[i] for i in range(1, len(u)) if r_[i - 1] < .40 <= r_[i] and r_[i] - r_[i - 1] < .2]; [put(fx, beep(), x, .22, .35) for x in hit_]
+s_ = np.percentile(np.abs(fx), 99.7); fx = np.tanh(fx / s_) * s_                                       # no single crackle or touch jumps out
 exec('\n'.join(src[m0:]))
